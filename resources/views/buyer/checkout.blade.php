@@ -15,13 +15,6 @@
     <p class="text-[16px] text-[#6B7366]">Periksa alamat pengiriman dan konfirmasi pesanan durian Anda.</p>
 </div>
 
-@if (session('error'))
-    <div class="mb-6 p-4 rounded-[14px] bg-[#FBDDC6] border border-[#EFC3A3] text-[#8C4A1A] text-[14px] flex items-center gap-2.5 shadow-xs">
-        <span class="material-symbols-outlined text-[20px] text-[#BA1A1A]">error</span>
-        <span>{{ session('error') }}</span>
-    </div>
-@endif
-
 @if (isset($errors) && $errors->any())
     <div class="mb-6 p-4 rounded-[14px] bg-[#FBDDC6] border border-[#EFC3A3] text-[#8C4A1A] text-[14px] shadow-xs">
         <div class="flex items-center gap-2 font-semibold mb-1">

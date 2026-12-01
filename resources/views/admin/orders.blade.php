@@ -20,13 +20,6 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="p-4 rounded-[14px] bg-[#E3F1DC] border border-[#CFE6C5] text-[#1F3318] text-[14px] flex items-center gap-2.5 shadow-xs">
-            <span class="material-symbols-outlined text-[20px] text-[#3F5B34]">check_circle</span>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
     <!-- 2. KARTU FILTER -->
     <div class="custom-card flex flex-col gap-4 !p-6">
         <!-- Baris Atas: Input Pencarian & Dropdown Tipe -->

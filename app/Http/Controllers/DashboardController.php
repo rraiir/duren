@@ -47,10 +47,18 @@ class DashboardController extends Controller
         $cancelledOrders = 0;
 
         if ($user->isBuyer()) {
+            $user->load(['primaryAddress', 'addresses']);
             $totalOrders     = Order::where('user_id', $user->id)->count();
             $completedOrders = Order::where('user_id', $user->id)->where('status', 'completed')->count();
             $activeOrders    = Order::where('user_id', $user->id)
-                ->whereIn('status', ['waiting_payment', 'waiting_verification', 'waiting_shipping_fee', 'processing', 'shipped'])
+                ->whereIn('status', [
+                    Order::STATUS_WAITING_PRICE_APPROVAL,
+                    Order::STATUS_WAITING_PAYMENT,
+                    Order::STATUS_WAITING_VERIFICATION,
+                    'waiting_shipping_fee',
+                    Order::STATUS_PROCESSING,
+                    Order::STATUS_SHIPPED,
+                ])
                 ->count();
             $cancelledOrders = Order::where('user_id', $user->id)->where('status', 'cancelled')->count();
         }
@@ -80,7 +88,7 @@ class DashboardController extends Controller
             ->count();
 
         $activeCount = Order::where('user_id', $userId)
-            ->whereIn('status', ['waiting_shipping_fee', 'processing', 'shipped'])
+            ->whereIn('status', ['waiting_price_approval', 'waiting_shipping_fee', 'processing', 'shipped'])
             ->count();
 
         $completedCount = Order::where('user_id', $userId)

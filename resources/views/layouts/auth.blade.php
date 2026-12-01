@@ -172,6 +172,6 @@
         @yield('content')
     </div>
 
+    @stack('scripts')
 </body>
-@stack('scripts')
 </html>

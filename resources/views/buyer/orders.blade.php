@@ -9,13 +9,6 @@
     <p class="text-[16px] text-[#6B7366] mt-1">Pantau status pesanan durian Anda, konfirmasi pembayaran, dan berikan ulasan.</p>
 </div>
 
-@if (session('success'))
-    <div class="mb-6 p-4 rounded-[14px] bg-[#E3F1DC] border border-[#CFE6C5] text-[#1F3318] text-[14px] flex items-center gap-2.5 shadow-xs">
-        <span class="material-symbols-outlined text-[20px] text-[#3F5B34]">check_circle</span>
-        <span>{{ session('success') }}</span>
-    </div>
-@endif
-
 <!-- Filter Chip Status -->
 <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-6">
     <button class="order-filter-btn px-4 py-2 rounded-full text-[13px] font-semibold bg-[#E3F1DC] text-[#1F3318] border border-transparent whitespace-nowrap cursor-pointer" data-filter="all" type="button">
