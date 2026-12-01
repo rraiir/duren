@@ -46,14 +46,46 @@
             </div>
 
             {{-- Alamat --}}
+            @php
+                $savedAddresses = $user->addresses ?? collect();
+                $primaryAddr = $user->primaryAddress ?? $savedAddresses->first();
+            @endphp
             <div class="p-4 rounded-[14px] bg-[#F8FAF2] border border-[#E4E9DA] md:col-span-2">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="material-symbols-outlined text-[18px] text-[#4A5246]">location_on</span>
-                    <span class="text-[12px] font-medium text-[#6B7366] uppercase tracking-wide">Alamat Pengiriman</span>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px] text-[#4A5246]">location_on</span>
+                        <span class="text-[12px] font-medium text-[#6B7366] uppercase tracking-wide">Alamat Pengiriman</span>
+                    </div>
+                    @if($primaryAddr)
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#E3F1DC] text-[#1F3318] text-[11px] font-semibold">
+                            Alamat Utama ({{ $primaryAddr->label }})
+                        </span>
+                    @endif
                 </div>
-                <p class="text-[16px] font-semibold text-[#1F261D]">
-                    {{ $user->address ?: 'Belum diisi' }}
-                </p>
+
+                @if($primaryAddr)
+                    <p class="text-[15px] font-semibold text-[#1F261D]">
+                        {{ $primaryAddr->recipient_name }} • {{ $primaryAddr->phone }}
+                    </p>
+                    <p class="text-[14px] text-[#4A5246] mt-0.5 leading-relaxed">
+                        {{ $primaryAddr->address_line }}
+                    </p>
+                    @if($savedAddresses->count() > 1)
+                        <div class="mt-3 pt-3 border-t border-[#E4E9DA] space-y-1.5">
+                            <span class="text-[11px] font-medium text-[#6B7366] uppercase tracking-wide block">Alamat Tersimpan Lainnya ({{ $savedAddresses->count() - 1 }})</span>
+                            @foreach($savedAddresses->where('id', '!=', $primaryAddr->id) as $otherAddr)
+                                <p class="text-[13px] text-[#4A5246]">
+                                    <span class="font-semibold text-[#1F261D]">{{ $otherAddr->label }}:</span>
+                                    {{ $otherAddr->recipient_name }} ({{ $otherAddr->phone }}) — {{ $otherAddr->address_line }}
+                                </p>
+                            @endforeach
+                        </div>
+                    @endif
+                @else
+                    <p class="text-[16px] font-semibold text-[#1F261D]">
+                        {{ $user->address ?: 'Belum diisi (otomatis tersimpan saat checkout pertama)' }}
+                    </p>
+                @endif
             </div>
 
             {{-- Status Akun --}}

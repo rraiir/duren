@@ -17,13 +17,6 @@
         </button>
     </div>
 
-    @if (session('success'))
-        <div class="p-4 rounded-[14px] bg-[#E3F1DC] border border-[#CFE6C5] text-[#1F3318] text-[14px] flex items-center gap-2.5 shadow-xs">
-            <span class="material-symbols-outlined text-[20px] text-[#3F5B34]">check_circle</span>
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-
     @if ($errors->any())
         <div class="p-4 rounded-[14px] bg-[#FBDDC6] border border-[#EFC3A3] text-[#8C4A1A] text-[14px] shadow-xs">
             <div class="flex items-center gap-2 font-semibold mb-1">

@@ -20,20 +20,6 @@
     </a>
 </div>
 
-@if (session('success'))
-    <div class="mb-6 p-4 rounded-[14px] bg-[#E3F1DC] border border-[#CFE6C5] text-[#1F3318] text-[14px] flex items-center gap-2.5 shadow-xs">
-        <span class="material-symbols-outlined text-[20px] text-[#3F5B34]">check_circle</span>
-        <span>{{ session('success') }}</span>
-    </div>
-@endif
-
-@if (session('info'))
-    <div class="mb-6 p-4 rounded-[14px] bg-[#FAF1CE] border border-[#ECDDA1] text-[#5C4A12] text-[14px] flex items-center gap-2.5 shadow-xs">
-        <span class="material-symbols-outlined text-[20px] text-[#7A6420]">info</span>
-        <span>{{ session('info') }}</span>
-    </div>
-@endif
-
 <!-- Header Title & Status -->
 <div class="flex flex-col gap-1 pb-6">
     <div class="flex items-center gap-3 flex-wrap">

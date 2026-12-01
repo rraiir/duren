@@ -68,6 +68,6 @@
         </div>
     </main>
 
+    @stack('scripts')
 </body>
 </html>
-@stack('scripts')
