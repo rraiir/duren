@@ -1,58 +1,68 @@
 # DuREN
 
-Web penjualan durian utuh dengan manajemen stok ready dan pre-order, pembayaran QRIS, serta panel administrasi terpadu.
+Web penjualan durian utuh dengan manajemen stok ready dan pre-order, tawar harga dengan persetujuan admin, pembayaran QRIS, multi-alamat pembeli, ulasan produk, serta panel administrasi terpadu.
 
 ## Kebutuhan Sistem
 
-- PHP 8.3 ke atas (disarankan PHP 8.5)
+### Opsi A: Menggunakan Docker (Direkomendasikan)
+- Docker Desktop (Windows/macOS) atau Docker Engine + plugin Docker Compose (Linux)
+- Port `8080` (web) dan `3307` (database MySQL container) tersedia
+
+### Opsi B: Lingkungan Lokal Tanpa Docker
+- PHP 8.4 ke atas (disarankan PHP 8.5)
 - Composer
 - Node.js & npm
 - MySQL / MariaDB (port 3306)
 
-## Cara Menjalankan Proyek
+## Cara Menjalankan dengan Docker
 
-1. **Clone repository & masuk ke direktori proyek:**
-   ```bash
-   cd duren
-   ```
-
-2. **Impor Database:**
-   - Buat database MySQL dengan nama `duren`.
-   - Impor file `database.sql` ke dalam database `duren`.
-
-3. **Salin berkas lingkungan:**
+1. **Salin berkas lingkungan & bangun aset frontend (jika belum ada):**
    ```bash
    cp .env.example .env
-   ```
-   Sesuaikan konfigurasi database serta kredensial akun admin di `.env`:
-   ```env
-   ADMIN_PHONE=62812xxxxxxxx
-   ADMIN_PASSWORD=password_admin
+   npm install && npm run build
    ```
 
-4. **Instal dependensi PHP & JavaScript:**
+2. **Bangun dan jalankan seluruh container (`app`, `web`, `db`):**
    ```bash
+   docker compose up -d --build
+   ```
+   *(Container `db` akan mengimpor `duren_full.sql` secara otomatis pada startup pertama)*
+
+3. **Pasang dependensi PHP dan siapkan izin penyimpanan di dalam container `app`:**
+   ```bash
+   docker compose exec app composer install
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan storage:link
+   docker compose exec app chmod -R 777 storage bootstrap/cache
+   ```
+
+4. **Periksa status container:**
+   ```bash
+   docker compose ps
+   ```
+   Aplikasi dapat diakses melalui browser di `http://localhost:8080`.
+
+5. **Menghentikan & menguji persistensi volume database:**
+   ```bash
+   docker compose down
+   docker compose up -d
+   ```
+   *(Gunakan `docker compose down -v` hanya jika ingin menghapus seluruh data volume database)*
+
+## Cara Menjalankan Secara Lokal
+
+1. **Impor Database:**
+   - Impor berkas `duren_full.sql` ke MySQL / MariaDB lokal.
+
+2. **Konfigurasi lingkungan & instal dependensi:**
+   ```bash
+   cp .env.example .env
    composer install
-   npm install
-   ```
-
-5. **Generate Application Key:**
-   ```bash
+   npm install && npm run build
    php artisan key:generate
    ```
 
-6. **Seed Akun Admin:**
-   ```bash
-   php artisan db:seed
-   ```
-
-7. **Kompilasi aset antarmuka:**
-   ```bash
-   npm run build
-   ```
-   *(atau `npm run dev` untuk mode pengembangan)*
-
-8. **Jalankan server aplikasi:**
+3. **Jalankan server aplikasi:**
    ```bash
    php artisan serve --port=8001
    ```
