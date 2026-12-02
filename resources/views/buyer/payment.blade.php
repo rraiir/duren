@@ -7,6 +7,7 @@
     $payDeadlineMinutes = \App\Models\Order::PAY_DEADLINE_MINUTES;
     $maxUploads = \App\Models\Order::MAX_PROOF_UPLOADS;
     $hasCustomQris = $setting && $setting->qris_image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($setting->qris_image_path);
+    $qrisSrc = $hasCustomQris ? asset('storage/' . $setting->qris_image_path) : asset('images/qris-duren.jpg');
     $canUpload = in_array($order->status, [\App\Models\Order::STATUS_WAITING_PAYMENT, 'payment_rejected'], true)
         && $order->proof_upload_count < $maxUploads;
     $waAdmin = $setting->admin_whatsapp ?: ($waAdminSistem ?? config('duren.wa_admin'));
@@ -52,26 +53,14 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
             <div class="glass-card-inset p-5 flex flex-col items-center justify-center">
-                <div class="w-[190px] h-[190px] bg-white rounded-[16px] p-2.5 flex items-center justify-center border border-[#D7DDD0]">
-                    @if($hasCustomQris)
-                        <img src="{{ asset('storage/' . $setting->qris_image_path) }}" alt="Kode QRIS Resmi DuREN" class="w-full h-full object-contain rounded-[10px]">
-                    @else
-                        <svg class="w-[155px] h-[155px] text-[#1B1E19]" fill="currentColor" viewBox="0 0 100 100" aria-hidden="true">
-                            <rect fill="none" height="28" rx="4" stroke="currentColor" stroke-width="6" width="28" x="2" y="2"></rect>
-                            <rect fill="currentColor" height="14" rx="2" width="14" x="9" y="9"></rect>
-                            <rect fill="none" height="28" rx="4" stroke="currentColor" stroke-width="6" width="28" x="70" y="2"></rect>
-                            <rect fill="currentColor" height="14" rx="2" width="14" x="77" y="9"></rect>
-                            <rect fill="none" height="28" rx="4" stroke="currentColor" stroke-width="6" width="28" x="2" y="70"></rect>
-                            <rect fill="currentColor" height="14" rx="2" width="14" x="9" y="77"></rect>
-                            <rect height="10" rx="1" width="10" x="42" y="10"></rect>
-                            <rect height="14" rx="1" width="14" x="43" y="43"></rect>
-                            <rect height="10" rx="1" width="12" x="72" y="45"></rect>
-                            <rect height="12" rx="1" width="14" x="44" y="76"></rect>
-                            <rect height="14" rx="1" width="14" x="74" y="74"></rect>
-                        </svg>
-                    @endif
+                <div class="w-[210px] h-[210px] bg-white rounded-[16px] p-2.5 flex items-center justify-center border border-[#D7DDD0] shadow-xs">
+                    <img src="{{ $qrisSrc }}" alt="Kode QRIS Resmi DuREN" class="w-full h-full object-contain rounded-[10px]">
                 </div>
                 <span class="mt-2.5 text-[12px] font-bold text-[#1B1E19]">QRIS {{ $namaSistem ?? 'DuREN' }} Official</span>
+                <a href="{{ $qrisSrc }}" download="QRIS-DuREN-{{ $order->code }}.jpg" class="pill-btn-glass mt-2.5 px-3.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 text-[#2C502E]">
+                    <span class="material-symbols-outlined text-[15px]">download</span>
+                    <span>Unduh Gambar QRIS</span>
+                </a>
             </div>
 
             <div class="space-y-3">
