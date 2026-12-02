@@ -26,25 +26,26 @@
 </div>
 
 {{-- SEARCH & FILTER PILL STRIP --}}
-<div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-7">
-    <div class="flex flex-wrap items-center gap-2" id="filter-chips">
-        <a href="{{ route('buyer.catalog') }}" class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ empty($currentType) ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
+<search class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-7">
+    <nav aria-label="Filter jenis durian" class="flex flex-wrap items-center gap-2" id="filter-chips">
+        <a href="{{ route('buyer.catalog') }}" @if(empty($currentType)) aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ empty($currentType) ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
             Semua ({{ $products->count() }})
         </a>
-        <a href="{{ route('buyer.catalog', ['type' => 'ready']) }}" class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ $currentType === 'ready' ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
+        <a href="{{ route('buyer.catalog', ['type' => 'ready']) }}" @if($currentType === 'ready') aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ $currentType === 'ready' ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
             Ready Stock
         </a>
-        <a href="{{ route('buyer.catalog', ['type' => 'preorder']) }}" class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ $currentType === 'preorder' ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
+        <a href="{{ route('buyer.catalog', ['type' => 'preorder']) }}" @if($currentType === 'preorder') aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ $currentType === 'preorder' ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
             Pre-Order
         </a>
-    </div>
+    </nav>
 
     <div class="relative w-full md:w-[300px]">
-        <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
-        <input id="catalog-search" type="text" placeholder="Cari varian durian..."
+        <label for="catalog-search" class="sr-only">Cari varian durian</label>
+        <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
+        <input id="catalog-search" type="search" placeholder="Cari varian durian..." enterkeyhint="search"
                class="glass-input w-full h-11 pl-10 pr-4 !rounded-full text-[13.5px]">
     </div>
-</div>
+</search>
 
 {{-- SPLIT CONSUMER STOREFRONT LAYOUT (SPOTLIGHT DECK INTERAKTIF KIRI + KATALOG LIST KACA KANAN) --}}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
@@ -70,11 +71,10 @@
 
         @forelse ($products as $p)
             <article class="catalog-card glass-card glass-card-hover p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 {{ $p->stock == 0 ? 'opacity-70' : '' }}"
-                     data-id="{{ $p->id }}" data-name="{{ $p->name }} {{ $p->size }}" data-type="{{ $p->type }}"
-                     ondblclick="location.href='{{ route('buyer.product.show', $p->id) }}'">
+                     data-id="{{ $p->id }}" data-name="{{ $p->name }} {{ $p->size }}" data-type="{{ $p->type }}">
                 {{-- Thumbnail Foto Asli --}}
                 <a href="{{ route('buyer.product.show', $p->id) }}" class="w-full sm:w-[122px] h-[160px] sm:h-[122px] rounded-[20px] glass-card-inset overflow-hidden shrink-0 block">
-                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->size }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->size }}" loading="lazy" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
                 </a>
 
                 {{-- Detail Kiri-Tengah --}}
@@ -117,7 +117,7 @@
                 </div>
 
                 {{-- Kanan: Harga + Aksi Pil --}}
-                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D7DDD0]/70 shrink-0" onclick="event.stopPropagation()">
+                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D7DDD0]/70 shrink-0">
                     <div class="text-left sm:text-right">
                         <span class="text-[11px] font-semibold text-[#556052] block">Harga Utuh</span>
                         <span class="text-[19px] font-extrabold text-[#1B1E19]">{{ numberToRupiah($p->price) }}</span>
@@ -169,7 +169,7 @@
         const query = this.value.toLowerCase().trim();
         cards.forEach((card) => {
             const name = (card.getAttribute('data-name') || '').toLowerCase();
-            card.style.display = (!query || name.includes(query)) ? '' : 'none';
+            card.hidden = Boolean(query && !name.includes(query));
         });
     });
 </script>

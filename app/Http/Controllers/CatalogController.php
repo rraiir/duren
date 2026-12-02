@@ -14,7 +14,7 @@ class CatalogController extends Controller
     {
         $query = Product::where('is_active', true);
 
-        if ($request->filled('type') && in_array($request->type, ['ready', 'preorder'])) {
+        if ($request->filled('type') && in_array($request->type, Product::TYPES, true)) {
             $query->where('type', $request->type);
         }
 

@@ -2,12 +2,21 @@
 
 namespace Tests\Unit;
 
+use App\Http\Requests\StoreArticleRequest;
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateArticleRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use App\Models\Review;
 use PHPUnit\Framework\TestCase;
 
 class HelperTest extends TestCase
 {
+    public function test_update_form_requests_reuse_store_validation_rules(): void
+    {
+        $this->assertTrue(is_subclass_of(UpdateProductRequest::class, StoreProductRequest::class));
+        $this->assertTrue(is_subclass_of(UpdateArticleRequest::class, StoreArticleRequest::class));
+    }
     public function test_phone_normalization_handles_standard_indonesian_formats(): void
     {
         $this->assertSame('6281234567890', normalizePhoneNumber('0812-3456-7890'));

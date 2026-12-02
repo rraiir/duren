@@ -6,9 +6,8 @@
 @php
     $payDeadlineMinutes = \App\Models\Order::PAY_DEADLINE_MINUTES;
     $maxUploads = \App\Models\Order::MAX_PROOF_UPLOADS;
-    $hasCustomQris = $setting && $setting->qris_image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($setting->qris_image_path);
-    $qrisSrc = $hasCustomQris ? asset('storage/' . $setting->qris_image_path) : asset('images/qris-duren.jpg');
-    $canUpload = in_array($order->status, [\App\Models\Order::STATUS_WAITING_PAYMENT, 'payment_rejected'], true)
+    $qrisSrc = $setting ? $setting->qris_url : asset('images/qris-duren.jpg');
+    $canUpload = in_array($order->status, [\App\Models\Order::STATUS_WAITING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED], true)
         && $order->proof_upload_count < $maxUploads;
     $waAdmin = $setting->admin_whatsapp ?: ($waAdminSistem ?? config('duren.wa_admin'));
 @endphp

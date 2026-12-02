@@ -26,8 +26,7 @@
         <section class="lg:col-span-8 glass-card p-4 sm:p-6 divide-y divide-[#D7DDD0]/80">
             @foreach($cartItems as $item)
                 @php($product = $item->product)
-                <article class="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
-                         ondblclick="window.location='{{ route('buyer.product.show', $product->id) }}'" title="Klik 2x untuk buka detail">
+                <article class="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-center gap-4 min-w-0">
                         <a href="{{ route('buyer.product.show', $product->id) }}" class="w-20 h-20 rounded-[18px] glass-card-inset overflow-hidden shrink-0 block">
                             <img src="{{ $product->photo_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
@@ -49,7 +48,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between sm:justify-end gap-3" onclick="event.stopPropagation()">
+                    <div class="flex items-center justify-between sm:justify-end gap-3">
                         <div class="inline-flex items-center gap-1 bg-white/85 border border-[#D7DDD0] rounded-full px-1.5 py-1">
                             <form action="{{ route('buyer.cart.update', $item->id) }}" method="POST" class="inline">
                                 @csrf

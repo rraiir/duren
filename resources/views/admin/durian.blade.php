@@ -14,8 +14,8 @@
             <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kelola Katalog Durian</h1>
             <p class="text-[13.5px] text-[#556052] mt-1">Atur varian durian, ukuran, berat estimasi, stok, dan jadwal pre-order.</p>
         </div>
-        <button id="btnOpenDrawer" type="button" onclick="openDrawer()" class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
-            <span class="material-symbols-outlined text-[18px]">add</span>
+        <button id="btnOpenDrawer" type="button" data-durian-create class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
             <span>Tambah Durian Baru</span>
         </button>
     </div>
@@ -52,14 +52,17 @@
             </a>
         </div>
 
-        <form method="GET" action="{{ route('admin.durian') }}" class="relative w-full sm:w-[290px]">
-            @if(request('filter'))
-                <input type="hidden" name="filter" value="{{ request('filter') }}">
-            @endif
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
-            <input name="search" type="text" value="{{ request('search') }}" placeholder="Cari nama varian..."
-                   class="glass-input w-full h-10 pl-10 pr-4 !rounded-full text-[13px]">
-        </form>
+        <search class="w-full sm:w-[290px]">
+            <form method="GET" action="{{ route('admin.durian') }}" class="relative w-full">
+                @if(request('filter'))
+                    <input type="hidden" name="filter" value="{{ request('filter') }}">
+                @endif
+                <label for="adminDurianSearch" class="sr-only">Cari nama varian durian</label>
+                <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
+                <input id="adminDurianSearch" name="search" type="search" value="{{ request('search') }}" placeholder="Cari nama varian..."
+                       enterkeyhint="search" class="glass-input w-full h-10 pl-10 pr-4 !rounded-full text-[13px]">
+            </form>
+        </search>
     </div>
 
     {{-- TABEL DURIAN KACA (DENGAN THUMBNAIL FOTO ASLI) --}}
@@ -112,7 +115,7 @@
                             <td class="py-3.5 px-3"><x-badge-status :type="$p->is_active ? 'active' : 'inactive'" /></td>
                             <td class="py-3.5 px-3 text-right">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" data-durian='@json($productPayload)' onclick="openDrawer(JSON.parse(this.dataset.durian))"
+                                    <button type="button" data-durian='@json($productPayload)'
                                             aria-label="Ubah {{ $p->name }} {{ $p->size }}"
                                             class="pill-btn-dark h-8 px-4 text-[12px] cursor-pointer">
                                         Edit
@@ -145,11 +148,11 @@
     <div class="flex flex-col justify-between h-full w-full">
         <div class="p-6 border-b border-[#D7DDD0] flex items-center justify-between shrink-0">
             <div>
-                <h2 class="text-[19px] font-extrabold text-[#1B1E19]" id="drawerTitle">Tambah Durian</h2>
+                <h1 class="text-[19px] font-extrabold text-[#1B1E19]" id="drawerTitle">Tambah Durian</h1>
                 <p class="text-[12.5px] text-[#556052] mt-0.5" id="drawerSubtitle">Isi data varian durian baru.</p>
             </div>
-            <button aria-label="Tutup panel" onclick="closeDrawer()" type="button" class="pill-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer">
-                <span class="material-symbols-outlined text-[19px]">close</span>
+            <button aria-label="Tutup panel" data-durian-close type="button" class="pill-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer">
+                <span aria-hidden="true" class="material-symbols-outlined text-[19px]">close</span>
             </button>
         </div>
 
@@ -173,15 +176,15 @@
 
                 <div>
                     <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputName">Nama Varian</label>
-                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputName" name="name" placeholder="Contoh: Montong Parigi, Musang King" type="text" required>
+                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputName" name="name" placeholder="Contoh: Montong Parigi, Musang King" type="text" required autofocus>
                 </div>
 
                 <div>
                     <span class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Ukuran</span>
                     <div class="grid grid-cols-3 gap-2" id="sizeOptions">
-                        <button type="button" onclick="selectSize('S')" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">S</button>
-                        <button type="button" onclick="selectSize('M')" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">M</button>
-                        <button type="button" onclick="selectSize('L')" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">L</button>
+                        <button type="button" data-size-choice="S" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">S</button>
+                        <button type="button" data-size-choice="M" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">M</button>
+                        <button type="button" data-size-choice="L" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">L</button>
                     </div>
                 </div>
 
@@ -204,8 +207,8 @@
                 <div>
                     <span class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Tipe Ketersediaan</span>
                     <div class="grid grid-cols-2 gap-2">
-                        <button id="btnTypeReady" type="button" onclick="selectType('ready')" class="h-10 rounded-full text-[12.5px] cursor-pointer type-btn">Ready Stock</button>
-                        <button id="btnTypePreorder" type="button" onclick="selectType('preorder')" class="h-10 rounded-full text-[12.5px] cursor-pointer type-btn">Pre-Order</button>
+                        <button id="btnTypeReady" type="button" data-type-choice="ready" class="h-10 rounded-full text-[12.5px] cursor-pointer type-btn">Ready Stock</button>
+                        <button id="btnTypePreorder" type="button" data-type-choice="preorder" class="h-10 rounded-full text-[12.5px] cursor-pointer type-btn">Pre-Order</button>
                     </div>
                 </div>
 
@@ -226,7 +229,7 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="switchStatusLabel" class="text-[12px] font-bold text-[#2C502E]">Aktif</span>
-                        <button id="btnToggleActive" type="button" onclick="toggleActiveStatus()" aria-label="Toggle status aktif" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#2C502E] transition-colors">
+                        <button id="btnToggleActive" type="button" role="switch" aria-checked="true" aria-label="Toggle status aktif produk" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#2C502E] transition-colors">
                             <span id="switchKnob" class="translate-x-5 inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform"></span>
                         </button>
                     </div>
@@ -235,12 +238,13 @@
         </div>
 
         <div class="p-5 border-t border-[#D7DDD0] flex items-center gap-3 shrink-0">
-            <button type="button" onclick="closeDrawer()" class="pill-btn-glass flex-1 h-11 text-[13px] cursor-pointer">Batal</button>
-            <button type="button" onclick="submitDurianForm()" class="pill-btn-dark flex-1 h-11 text-[13px] cursor-pointer">Simpan Durian</button>
+            <button type="button" data-durian-close class="pill-btn-glass flex-1 h-11 text-[13px] cursor-pointer">Batal</button>
+            <button type="submit" form="durianForm" class="pill-btn-dark flex-1 h-11 text-[13px] cursor-pointer">Simpan Durian</button>
         </div>
     </div>
 </dialog>
 
+@push('scripts')
 <script>
     const durianDialog = document.getElementById('durianDialog');
     let currentActive = true;
@@ -281,10 +285,6 @@
         if (durianDialog && durianDialog.open) durianDialog.close();
     }
 
-    function submitDurianForm() {
-        document.getElementById('durianForm').submit();
-    }
-
     function selectSize(size) {
         document.getElementById('inputSizeHidden').value = size;
         document.querySelectorAll('#sizeOptions button').forEach((btn) => {
@@ -319,6 +319,7 @@
         const knob = document.getElementById('switchKnob');
         const btn = document.getElementById('btnToggleActive');
         const label = document.getElementById('switchStatusLabel');
+        btn.setAttribute('aria-checked', String(currentActive));
 
         if (currentActive) {
             knob.className = 'translate-x-5 inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform';
@@ -331,9 +332,14 @@
         }
     }
 
-    function toggleActiveStatus() {
-        setActiveStatus(!currentActive);
-    }
+    document.querySelector('[data-durian-create]')?.addEventListener('click', () => openDrawer());
+    document.querySelectorAll('[data-durian]').forEach((btn) => {
+        btn.addEventListener('click', () => openDrawer(JSON.parse(btn.dataset.durian)));
+    });
+    document.querySelectorAll('[data-durian-close]').forEach((btn) => btn.addEventListener('click', closeDrawer));
+    document.querySelectorAll('[data-size-choice]').forEach((btn) => btn.addEventListener('click', () => selectSize(btn.dataset.sizeChoice)));
+    document.querySelectorAll('[data-type-choice]').forEach((btn) => btn.addEventListener('click', () => selectType(btn.dataset.typeChoice)));
+    document.getElementById('btnToggleActive')?.addEventListener('click', () => setActiveStatus(!currentActive));
 
     @if ($errors->any())
         @php
@@ -352,4 +358,5 @@
         document.addEventListener('DOMContentLoaded', () => openDrawer(@json($oldDurianPayload)));
     @endif
 </script>
+@endpush
 @endsection

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Setting extends Model
 {
@@ -44,5 +45,17 @@ class Setting extends Model
     public static function current(): ?self
     {
         return static::find(1);
+    }
+
+    /**
+     * Dapatkan URL gambar QRIS aktif (unggulan unggahan admin atau foto bawaan).
+     */
+    public function getQrisUrlAttribute(): string
+    {
+        if ($this->qris_image_path && Storage::disk('public')->exists($this->qris_image_path)) {
+            return asset('storage/' . $this->qris_image_path);
+        }
+
+        return asset('images/qris-duren.jpg');
     }
 }

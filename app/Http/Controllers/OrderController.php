@@ -43,47 +43,41 @@ class OrderController extends Controller
         }
 
         // Filter tipe (ready / preorder)
-        if ($request->filled('type') && in_array($request->type, ['ready', 'preorder'])) {
+        if ($request->filled('type') && in_array($request->type, Product::TYPES, true)) {
             $query->where('type', $request->type);
         }
 
         // Filter status
-        switch ($activeFilter) {
-            case 'nego':
-                $query->where('status', 'waiting_price_approval');
-                break;
-            case 'verify':
-                $query->where('status', 'waiting_verification');
-                break;
-            case 'shipping':
-                $query->where('status', 'waiting_shipping_fee');
-                break;
-            case 'process':
-                $query->where('status', 'processing');
-                break;
-            case 'sent':
-                $query->where('status', 'shipped');
-                break;
-            case 'done':
-                $query->where('status', 'completed');
-                break;
-            case 'cancel':
-                $query->whereIn('status', ['cancelled', 'payment_rejected']);
-                break;
+        $statusFilterMap = [
+            'nego' => [Order::STATUS_WAITING_PRICE_APPROVAL],
+            'verify' => [Order::STATUS_WAITING_VERIFICATION],
+            'shipping' => [Order::STATUS_WAITING_SHIPPING_FEE],
+            'process' => [Order::STATUS_PROCESSING],
+            'sent' => [Order::STATUS_SHIPPED],
+            'done' => [Order::STATUS_COMPLETED],
+            'cancel' => [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED],
+        ];
+
+        if (isset($statusFilterMap[$activeFilter])) {
+            $query->whereIn('status', $statusFilterMap[$activeFilter]);
         }
 
         $orders = $query->orderByDesc('created_at')->get();
 
-        // Hitung badge counter
+        // Hitung badge counter dengan satu query terkelompok
+        $byStatus = Order::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
         $counts = [
-            'all' => Order::count(),
-            'nego' => Order::where('status', 'waiting_price_approval')->count(),
-            'verify' => Order::where('status', 'waiting_verification')->count(),
-            'shipping' => Order::where('status', 'waiting_shipping_fee')->count(),
-            'process' => Order::where('status', 'processing')->count(),
-            'sent' => Order::where('status', 'shipped')->count(),
-            'done' => Order::where('status', 'completed')->count(),
-            'cancel' => Order::whereIn('status', ['cancelled', 'payment_rejected'])->count(),
+            'all' => (int) $byStatus->sum(),
+            'nego' => (int) ($byStatus[Order::STATUS_WAITING_PRICE_APPROVAL] ?? 0),
+            'verify' => (int) ($byStatus[Order::STATUS_WAITING_VERIFICATION] ?? 0),
+            'shipping' => (int) ($byStatus[Order::STATUS_WAITING_SHIPPING_FEE] ?? 0),
+            'process' => (int) ($byStatus[Order::STATUS_PROCESSING] ?? 0),
+            'sent' => (int) ($byStatus[Order::STATUS_SHIPPED] ?? 0),
+            'done' => (int) ($byStatus[Order::STATUS_COMPLETED] ?? 0),
+            'cancel' => (int) (($byStatus[Order::STATUS_CANCELLED] ?? 0) + ($byStatus[Order::STATUS_PAYMENT_REJECTED] ?? 0)),
         ];
 
         return view('admin.orders', compact('orders', 'activeFilter', 'counts'));
@@ -113,7 +107,7 @@ class OrderController extends Controller
         $action = $request->input('action'); // 'accept' atau 'reject'
 
         if ($action === 'accept') {
-            $order->status = 'waiting_shipping_fee';
+            $order->status = Order::STATUS_WAITING_SHIPPING_FEE;
             $order->verified_at = Carbon::now();
             $order->reject_reason = null;
             $order->save();
@@ -129,7 +123,7 @@ class OrderController extends Controller
                 'reject_reason.required' => 'Alasan penolakan bukti bayar wajib diisi.',
             ]);
 
-            $order->status = 'payment_rejected';
+            $order->status = Order::STATUS_PAYMENT_REJECTED;
             $order->reject_reason = trim($request->reject_reason);
             $order->save();
 
@@ -147,7 +141,7 @@ class OrderController extends Controller
     {
         $order = Order::where('code', $code)->firstOrFail();
 
-        if ($order->status !== 'waiting_shipping_fee') {
+        if ($order->status !== Order::STATUS_WAITING_SHIPPING_FEE) {
             return back()->with('error', 'Pesanan tidak berada pada tahap menunggu pelunasan ongkir.');
         }
 
@@ -166,7 +160,7 @@ class OrderController extends Controller
     {
         $order = Order::where('code', $code)->firstOrFail();
 
-        if (! in_array($order->status, ['waiting_shipping_fee', Order::STATUS_PROCESSING, Order::STATUS_SHIPPED], true)) {
+        if (! in_array($order->status, [Order::STATUS_WAITING_SHIPPING_FEE, Order::STATUS_PROCESSING, Order::STATUS_SHIPPED], true)) {
             return back()->with('error', 'Pesanan belum siap untuk pengisian kurir & resi.');
         }
 
@@ -595,7 +589,7 @@ class OrderController extends Controller
             $order = (clone $baseQuery)->where('code', $code)->firstOrFail();
         } else {
             $order = (clone $baseQuery)
-                ->whereIn('status', [Order::STATUS_WAITING_PAYMENT, 'payment_rejected'])
+                ->whereIn('status', [Order::STATUS_WAITING_PAYMENT, Order::STATUS_PAYMENT_REJECTED])
                 ->orderByDesc('created_at')
                 ->first()
                 ?? (clone $baseQuery)->orderByDesc('created_at')->first();
@@ -623,7 +617,7 @@ class OrderController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        if (! in_array($order->status, [Order::STATUS_WAITING_PAYMENT, 'payment_rejected'], true)) {
+        if (! in_array($order->status, [Order::STATUS_WAITING_PAYMENT, Order::STATUS_PAYMENT_REJECTED], true)) {
             return back()->with('error', 'Pesanan ini tidak berada dalam status menunggu pembayaran.');
         }
 

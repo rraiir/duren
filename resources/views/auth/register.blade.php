@@ -53,10 +53,11 @@
                 <label for="regNameInput" class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Nama Lengkap</label>
                 <input id="regNameInput" name="name" type="text" autocomplete="name" enterkeyhint="next"
                        value="{{ old('name') }}" placeholder="Contoh: Budi Santoso" required autofocus
+                       @error('name') aria-invalid="true" aria-describedby="reg-name-error" @enderror
                        class="glass-input w-full h-[48px] px-4 text-[14px] @error('name') !border-[#B42318] @enderror">
                 @error('name')
-                    <p class="text-[12px] text-[#B42318] mt-1 font-semibold flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[15px]">error</span>
+                    <p id="reg-name-error" class="text-[12px] text-[#B42318] mt-1 font-semibold flex items-center gap-1">
+                        <span aria-hidden="true" class="material-symbols-outlined text-[15px]">error</span>
                         <span>{{ $message }}</span>
                     </p>
                 @enderror
@@ -66,14 +67,16 @@
                 <label for="regPhoneInput" class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Nomor WhatsApp Aktif</label>
                 <input id="regPhoneInput" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false"
                        value="{{ old('phone') }}" placeholder="Contoh: 081234567890" required
+                       aria-describedby="reg-phone-desc"
+                       @error('phone') aria-invalid="true" @enderror
                        class="glass-input w-full h-[48px] px-4 text-[14px] @error('phone') !border-[#B42318] @enderror">
                 @error('phone')
-                    <p class="text-[12px] text-[#B42318] mt-1 font-semibold flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[15px]">error</span>
+                    <p id="reg-phone-desc" class="text-[12px] text-[#B42318] mt-1 font-semibold flex items-center gap-1">
+                        <span aria-hidden="true" class="material-symbols-outlined text-[15px]">error</span>
                         <span>{{ $message }}</span>
                     </p>
                 @else
-                    <p class="text-[11.5px] text-[#556052] mt-1">Digunakan admin untuk konfirmasi ongkir instan &amp; garansi.</p>
+                    <p id="reg-phone-desc" class="text-[11.5px] text-[#556052] mt-1">Digunakan admin untuk konfirmasi ongkir instan &amp; garansi.</p>
                 @enderror
             </div>
 
@@ -82,15 +85,16 @@
                 <div class="relative flex items-center">
                     <input id="regPasswordInput" name="password" type="password" autocomplete="new-password" enterkeyhint="done" minlength="8"
                            placeholder="Minimal 8 karakter" required
+                           @error('password') aria-invalid="true" aria-describedby="reg-password-error" @enderror
                            class="glass-input w-full h-[48px] pl-4 pr-20 text-[14px] @error('password') !border-[#B42318] @enderror">
-                    <button id="toggleRegPwdBtn" type="button" onclick="toggleRegPassword()" aria-label="Tampilkan password" aria-pressed="false"
+                    <button id="toggleRegPwdBtn" type="button" data-toggle-password="regPasswordInput" aria-label="Tampilkan password" aria-pressed="false"
                             class="absolute right-3 px-3 py-1 rounded-full bg-[#DCEAD0] hover:bg-[#c5d8bc] text-[#2C502E] text-[11.5px] font-bold cursor-pointer transition-colors">
                         Lihat
                     </button>
                 </div>
                 @error('password')
-                    <p class="text-[12px] text-[#B42318] mt-1 font-semibold flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[15px]">error</span>
+                    <p id="reg-password-error" class="text-[12px] text-[#B42318] mt-1 font-semibold flex items-center gap-1">
+                        <span aria-hidden="true" class="material-symbols-outlined text-[15px]">error</span>
                         <span>{{ $message }}</span>
                     </p>
                 @enderror
@@ -99,7 +103,7 @@
             <div class="pt-3">
                 <button type="submit" class="pill-btn-dark w-full h-[52px] text-[14.5px] flex items-center justify-center gap-2 cursor-pointer">
                     <span>Daftar &amp; Jelajahi Katalog</span>
-                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </button>
             </div>
         </form>
@@ -110,21 +114,3 @@
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function toggleRegPassword() {
-        const pwd = document.getElementById('regPasswordInput');
-        const btn = document.getElementById('toggleRegPwdBtn');
-        if (pwd.type === 'password') {
-            pwd.type = 'text';
-            btn.textContent = 'Tutup';
-            btn.setAttribute('aria-pressed', 'true');
-        } else {
-            pwd.type = 'password';
-            btn.textContent = 'Lihat';
-            btn.setAttribute('aria-pressed', 'false');
-        }
-    }
-</script>
-@endpush

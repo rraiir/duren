@@ -15,11 +15,14 @@
             <p class="text-[14px] text-[#556052] mt-1">Artikel kurasi dari tim {{ $namaSistem ?? 'DuREN' }} tentang memilih durian matang, penyimpanan, dan klaim garansi.</p>
         </div>
 
-        <form method="GET" action="{{ route('articles.index') }}" class="relative w-full md:w-[320px]">
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
-            <input name="search" type="text" value="{{ request('search') }}" placeholder="Cari topik panduan..."
-                   class="glass-input w-full h-11 pl-10 pr-4 !rounded-full text-[13.5px]">
-        </form>
+        <search class="w-full md:w-[320px]">
+            <form method="GET" action="{{ route('articles.index') }}" class="relative w-full">
+                <label for="articleSearchInput" class="sr-only">Cari topik panduan durian</label>
+                <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
+                <input id="articleSearchInput" name="search" type="search" value="{{ request('search') }}" placeholder="Cari topik panduan..."
+                       enterkeyhint="search" class="glass-input w-full h-11 pl-10 pr-4 !rounded-full text-[13.5px]">
+            </form>
+        </search>
     </div>
 
     @php

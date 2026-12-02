@@ -23,7 +23,7 @@
     </div>
 @endif
 
-<form action="{{ route('buyer.checkout.process') }}" method="POST">
+<form action="{{ route('buyer.checkout.process') }}" method="POST" data-single-submit>
     @csrf
     <input type="hidden" name="from_cart" value="{{ !empty($fromCart) ? '1' : '0' }}">
     <input type="hidden" name="product_id" value="{{ $product->id ?? 1 }}">
@@ -52,7 +52,7 @@
                     <div class="space-y-3">
                         @if ($primaryAddress)
                             <label id="label-choice-primary" class="p-4 rounded-[18px] border flex items-start gap-3 cursor-pointer transition-all {{ old('address_choice', 'primary') === 'primary' ? 'border-[#2C502E] bg-white/95 ring-1 ring-[#2C502E]' : 'border-[#D7DDD0] bg-white/60 hover:bg-white/85' }}">
-                                <input type="radio" name="address_choice" value="primary" class="mt-1 accent-[#2C502E]" {{ old('address_choice', 'primary') === 'primary' ? 'checked' : '' }} onchange="updateAddressChoice('primary')">
+                                <input type="radio" name="address_choice" value="primary" class="mt-1 accent-[#2C502E]" {{ old('address_choice', 'primary') === 'primary' ? 'checked' : '' }}>
                                 <div class="flex-1">
                                     <div class="flex flex-wrap items-center gap-2 mb-1">
                                         <span class="px-2.5 py-0.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold">Alamat Utama</span>
@@ -66,11 +66,11 @@
 
                         @if ($addresses->count() > 1)
                             <label id="label-choice-saved" class="p-4 rounded-[18px] border flex items-start gap-3 cursor-pointer transition-all {{ old('address_choice') === 'saved' ? 'border-[#2C502E] bg-white/95 ring-1 ring-[#2C502E]' : 'border-[#D7DDD0] bg-white/60 hover:bg-white/85' }}">
-                                <input type="radio" name="address_choice" value="saved" class="mt-1 accent-[#2C502E]" {{ old('address_choice') === 'saved' ? 'checked' : '' }} onchange="updateAddressChoice('saved')">
+                                <input type="radio" name="address_choice" value="saved" class="mt-1 accent-[#2C502E]" {{ old('address_choice') === 'saved' ? 'checked' : '' }}>
                                 <div class="flex-1">
                                     <span class="font-bold text-[14px] text-[#1B1E19] block">Gunakan Alamat Tersimpan Lain</span>
                                     <div id="saved-address-selector" class="{{ old('address_choice') === 'saved' ? 'block' : 'hidden' }} mt-2">
-                                        <select name="saved_address_id" class="glass-input w-full h-10 px-3 text-[13px]">
+                                        <select name="saved_address_id" aria-label="Pilih alamat tersimpan" class="glass-input w-full h-10 px-3 text-[13px]">
                                             @foreach ($addresses as $addr)
                                                 <option value="{{ $addr->id }}" {{ old('saved_address_id') == $addr->id ? 'selected' : '' }}>
                                                     {{ $addr->label }} — {{ $addr->recipient_name }} ({{ $addr->phone }}): {{ Str::limit($addr->address_line, 48) }}
@@ -83,7 +83,7 @@
                         @endif
 
                         <label id="label-choice-new" class="p-4 rounded-[18px] border flex items-start gap-3 cursor-pointer transition-all {{ old('address_choice') === 'new' ? 'border-[#2C502E] bg-white/95 ring-1 ring-[#2C502E]' : 'border-[#D7DDD0] bg-white/60 hover:bg-white/85' }}">
-                            <input type="radio" name="address_choice" value="new" class="mt-1 accent-[#2C502E]" {{ old('address_choice') === 'new' ? 'checked' : '' }} onchange="updateAddressChoice('new')">
+                            <input type="radio" name="address_choice" value="new" class="mt-1 accent-[#2C502E]" {{ old('address_choice') === 'new' ? 'checked' : '' }}>
                             <div class="flex-1">
                                 <span class="font-bold text-[14px] text-[#1B1E19]">Kirim ke Alamat Baru / Hadiah</span>
                                 <p class="text-[12px] text-[#556052]">Alamat baru akan tersimpan otomatis di daftar akun Anda.</p>
@@ -182,8 +182,8 @@
                             Penawaran <strong>{{ numberToRupiah($proposedUnitPrice) }} / buah</strong> diajukan ke Admin toko sebelum tagihan QRIS dibuka.
                         </p>
                         <div>
-                            <label class="block text-[11.5px] font-bold text-[#695212] mb-1">Catatan ke Admin (Opsional)</label>
-                            <input type="text" name="negotiation_note" placeholder="Contoh: Pesan 3 buah sekalian..." class="glass-input w-full h-9 px-3 text-[12.5px]">
+                            <label for="negotiationNoteInput" class="block text-[11.5px] font-bold text-[#695212] mb-1">Catatan ke Admin (Opsional)</label>
+                            <input id="negotiationNoteInput" type="text" name="negotiation_note" placeholder="Contoh: Pesan 3 buah sekalian..." class="glass-input w-full h-9 px-3 text-[12.5px]">
                         </div>
                     </div>
                 @endif
@@ -253,5 +253,9 @@
             active.classList.add('border-[#2C502E]', 'bg-white/95', 'ring-1', 'ring-[#2C502E]');
         }
     }
+
+    document.querySelectorAll('input[name="address_choice"]').forEach((radio) => {
+        radio.addEventListener('change', () => updateAddressChoice(radio.value));
+    });
 </script>
 @endpush

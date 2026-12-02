@@ -4,7 +4,6 @@
 
 @section('content')
 @php
-    $heroProduct = $featuredProducts->first();
     $isBuyerLogged = auth()->check() && auth()->user()->role === 'buyer';
 @endphp
 
@@ -12,7 +11,7 @@
 <section class="relative overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24">
     {{-- Foto Kanopi Kebun Durian Nyata memudar halus ke #F1F3EC --}}
     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[640px] z-0 overflow-hidden">
-        <img src="{{ asset('images/hero-orchard.jpg') }}" alt="" class="w-full h-full object-cover object-top opacity-90">
+        <img src="{{ asset('images/hero-orchard.jpg') }}" alt="" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-top opacity-90">
         <div class="absolute inset-0 bg-gradient-to-b from-[#F1F3EC]/15 via-[#F1F3EC]/55 to-[#F1F3EC]"></div>
     </div>
 
@@ -147,7 +146,7 @@
             <a href="{{ $isBuyerLogged ? route('buyer.product.show', $p->id) : url('/login') }}" class="glass-card glass-card-hover p-4 flex flex-col justify-between group">
                 <div>
                     <div class="bg-[#F8FAF5] rounded-[20px] aspect-[4/3] overflow-hidden border border-[#E6ECE0] mb-4">
-                        <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                        <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <x-badge-status :type="$p->type" />
@@ -208,7 +207,7 @@
         @foreach($latestArticles->take(2) as $la)
             <a href="{{ route('articles.show', $la->id) }}" class="glass-card glass-card-hover p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 group">
                 <div class="w-full sm:w-[190px] h-[150px] sm:h-[132px] rounded-[18px] overflow-hidden shrink-0 bg-[#E6ECE0]">
-                    <img src="{{ $la->cover_url }}" alt="{{ $la->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <img src="{{ $la->cover_url }}" alt="{{ $la->title }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                 </div>
                 <div class="min-w-0 flex-1 pr-2">
                     <h3 class="font-bold text-[16.5px] text-[#1B1E19] leading-snug group-hover:text-[#2C502E] transition-colors line-clamp-2">{{ $la->title }}</h3>

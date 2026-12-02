@@ -13,8 +13,8 @@
             <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kelola Artikel Edukasi</h1>
             <p class="text-[13.5px] text-[#556052] mt-1">Tulis dan kelola panduan durian serta ketentuan garansi untuk pengunjung.</p>
         </div>
-        <button id="btn-open-drawer" type="button" onclick="openDrawerCreate()" class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
-            <span class="material-symbols-outlined text-[18px]">add</span>
+        <button id="btn-open-drawer" type="button" data-article-create class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
             <span>Tulis Artikel</span>
         </button>
     </div>
@@ -46,14 +46,17 @@
             </a>
         </div>
 
-        <form method="GET" action="{{ route('admin.articles') }}" class="relative w-full sm:w-[300px]">
-            @if(request('filter'))
-                <input type="hidden" name="filter" value="{{ request('filter') }}">
-            @endif
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
-            <input name="search" type="text" value="{{ request('search') }}" placeholder="Cari judul artikel..."
-                   class="glass-input w-full h-10 pl-10 pr-4 !rounded-full text-[13px]">
-        </form>
+        <search class="w-full sm:w-[300px]">
+            <form method="GET" action="{{ route('admin.articles') }}" class="relative w-full">
+                @if(request('filter'))
+                    <input type="hidden" name="filter" value="{{ request('filter') }}">
+                @endif
+                <label for="adminArticleSearch" class="sr-only">Cari judul artikel</label>
+                <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
+                <input id="adminArticleSearch" name="search" type="search" value="{{ request('search') }}" placeholder="Cari judul artikel..."
+                       enterkeyhint="search" class="glass-input w-full h-10 pl-10 pr-4 !rounded-full text-[13px]">
+            </form>
+        </search>
     </div>
 
     {{-- DAFTAR ARTIKEL KACA + FOTO ASLI --}}
@@ -95,15 +98,15 @@
                             <td class="py-3.5 px-3"><x-badge-status :type="$a->is_published ? 'terbit' : 'draft'" /></td>
                             <td class="py-3.5 px-3 text-right">
                                 <div class="inline-flex items-center gap-2">
-                                    <button type="button" data-article='@json($articlePayload)' onclick="openDrawerEdit(JSON.parse(this.dataset.article))"
+                                    <button type="button" data-article='@json($articlePayload)'
                                             aria-label="Edit artikel {{ $a->title }}" class="pill-btn-dark h-8 px-3.5 text-[12px] cursor-pointer">
                                         Edit
                                     </button>
-                                    <form method="POST" action="{{ route('admin.articles.destroy', $a->id) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus artikel ini?');">
+                                    <form method="POST" action="{{ route('admin.articles.destroy', $a->id) }}" class="inline" data-confirm="Apakah Anda yakin ingin menghapus artikel ini?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" aria-label="Hapus artikel {{ $a->title }}" class="pill-btn-glass w-8 h-8 inline-flex items-center justify-center hover:text-[#B42318] cursor-pointer">
-                                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                                            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">delete</span>
                                         </button>
                                     </form>
                                 </div>
@@ -124,9 +127,9 @@
 <dialog id="articleDialog" class="duren-drawer" closedby="any" aria-labelledby="drawer-title">
     <div class="flex flex-col h-full w-full">
         <div class="p-6 border-b border-[#D7DDD0] flex items-center justify-between shrink-0">
-            <h2 class="text-[19px] font-extrabold text-[#1B1E19]" id="drawer-title">Tulis Artikel</h2>
-            <button id="btn-close-drawer" aria-label="Tutup panel" onclick="closeDrawer()" type="button" class="pill-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer">
-                <span class="material-symbols-outlined text-[19px]">close</span>
+            <h1 class="text-[19px] font-extrabold text-[#1B1E19]" id="drawer-title">Tulis Artikel</h1>
+            <button id="btn-close-drawer" aria-label="Tutup panel" data-article-close type="button" class="pill-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer">
+                <span aria-hidden="true" class="material-symbols-outlined text-[19px]">close</span>
             </button>
         </div>
 
@@ -138,7 +141,7 @@
             <div class="flex-1 overflow-y-auto p-6 space-y-4">
                 <div>
                     <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="input-article-title">Judul Artikel</label>
-                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="input-article-title" name="title" placeholder="Masukkan judul..." type="text" required>
+                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="input-article-title" name="title" placeholder="Masukkan judul..." type="text" required autofocus>
                 </div>
 
                 <div>
@@ -149,10 +152,10 @@
                 <div>
                     <span class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Gambar Sampul</span>
                     <label for="cover_file" class="border-2 border-dashed border-[#8EAF7E] bg-white/75 rounded-[18px] p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-white transition-colors">
-                        <span class="material-symbols-outlined text-[26px] text-[#2C502E]">image</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-[26px] text-[#2C502E]">image</span>
                         <span class="text-[12.5px] font-bold text-[#1B1E19] mt-1" id="coverFileName">Klik untuk memilih foto</span>
                         <span class="text-[11px] text-[#556052]">JPG atau PNG, maks. 2 MB</span>
-                        <input type="file" name="cover" id="cover_file" class="hidden" accept="image/jpeg,image/png,image/jpg" onchange="handleCoverChange(this)">
+                        <input type="file" name="cover" id="cover_file" class="sr-only" accept="image/jpeg,image/png,image/jpg">
                     </label>
                 </div>
 
@@ -166,7 +169,7 @@
                         <span class="text-[13px] font-bold text-[#1B1E19] block">Terbitkan</span>
                         <span class="text-[11.5px] text-[#556052]">Tampil langsung di arsip artikel</span>
                     </div>
-                    <button id="btn-toggle-publish" aria-label="Toggle terbitkan" aria-checked="true" role="switch" type="button" onclick="togglePublishState()"
+                    <button id="btn-toggle-publish" aria-label="Toggle terbitkan" aria-checked="true" role="switch" type="button"
                             class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#2C502E] transition-colors">
                         <span id="toggle-dot" class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-white shadow-xs transition-transform"></span>
                     </button>
@@ -174,7 +177,7 @@
             </div>
 
             <div class="p-5 border-t border-[#D7DDD0] flex gap-3 shrink-0">
-                <button class="pill-btn-glass flex-1 h-11 text-[13px] cursor-pointer" onclick="closeDrawer()" type="button">Batal</button>
+                <button class="pill-btn-glass flex-1 h-11 text-[13px] cursor-pointer" data-article-close type="button">Batal</button>
                 <button class="pill-btn-dark flex-1 h-11 text-[13px] cursor-pointer" type="submit">Simpan Artikel</button>
             </div>
         </form>
@@ -194,17 +197,23 @@
     const toggleDot = document.getElementById('toggle-dot');
     const inputIsPublishedHidden = document.getElementById('inputIsPublishedHidden');
     const coverFileName = document.getElementById('coverFileName');
+    const coverFileInput = document.getElementById('cover_file');
     let isPublished = true;
 
-    function openDrawer() {
-        if (articleDialog && !articleDialog.open) articleDialog.showModal();
+    const openDrawer = () => { if (articleDialog && !articleDialog.open) articleDialog.showModal(); };
+    const closeDrawer = () => { if (articleDialog && articleDialog.open) articleDialog.close(); };
+
+    function setPublishState(state) {
+        isPublished = state;
+        inputIsPublishedHidden.value = isPublished ? '1' : '0';
+        toggleBtn.setAttribute('aria-checked', String(isPublished));
+        toggleBtn.classList.toggle('bg-[#2C502E]', isPublished);
+        toggleBtn.classList.toggle('bg-[#D7DDD0]', !isPublished);
+        toggleDot.classList.toggle('translate-x-5', isPublished);
+        toggleDot.classList.toggle('translate-x-0', !isPublished);
     }
 
-    function closeDrawer() {
-        if (articleDialog && articleDialog.open) articleDialog.close();
-    }
-
-    function openDrawerCreate() {
+    document.querySelector('[data-article-create]')?.addEventListener('click', () => {
         drawerTitle.textContent = 'Tulis Artikel Baru';
         form.action = '{{ route("admin.articles.store") }}';
         methodInput.value = 'POST';
@@ -214,44 +223,28 @@
         coverFileName.textContent = 'Klik untuk memilih foto';
         setPublishState(true);
         openDrawer();
-    }
+    });
 
-    function openDrawerEdit(article) {
-        drawerTitle.textContent = 'Ubah Artikel';
-        form.action = '{{ url("/admin/artikel") }}/' + article.id;
-        methodInput.value = 'PUT';
-        inputTitle.value = article.title || '';
-        inputSummary.value = article.summary || '';
-        inputContent.value = article.body || '';
-        coverFileName.textContent = 'Klik jika ingin mengganti foto sampul';
-        setPublishState(Boolean(article.published));
-        openDrawer();
-    }
+    document.querySelectorAll('[data-article]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const article = JSON.parse(btn.dataset.article);
+            drawerTitle.textContent = 'Ubah Artikel';
+            form.action = '{{ url("/admin/artikel") }}/' + article.id;
+            methodInput.value = 'PUT';
+            inputTitle.value = article.title || '';
+            inputSummary.value = article.summary || '';
+            inputContent.value = article.body || '';
+            coverFileName.textContent = 'Klik jika ingin mengganti foto sampul';
+            setPublishState(Boolean(article.published));
+            openDrawer();
+        });
+    });
 
-    function setPublishState(state) {
-        isPublished = state;
-        inputIsPublishedHidden.value = isPublished ? '1' : '0';
-        toggleBtn.setAttribute('aria-checked', String(isPublished));
-        if (isPublished) {
-            toggleBtn.classList.remove('bg-[#D7DDD0]');
-            toggleBtn.classList.add('bg-[#2C502E]');
-            toggleDot.classList.remove('translate-x-0');
-            toggleDot.classList.add('translate-x-5');
-        } else {
-            toggleBtn.classList.remove('bg-[#2C502E]');
-            toggleBtn.classList.add('bg-[#D7DDD0]');
-            toggleDot.classList.remove('translate-x-5');
-            toggleDot.classList.add('translate-x-0');
-        }
-    }
-
-    function togglePublishState() {
-        setPublishState(!isPublished);
-    }
-
-    function handleCoverChange(input) {
-        if (input.files && input.files[0]) coverFileName.textContent = input.files[0].name;
-    }
+    document.querySelectorAll('[data-article-close]').forEach((btn) => btn.addEventListener('click', closeDrawer));
+    toggleBtn?.addEventListener('click', () => setPublishState(!isPublished));
+    coverFileInput?.addEventListener('change', () => {
+        if (coverFileInput.files?.[0]) coverFileName.textContent = coverFileInput.files[0].name;
+    });
 </script>
 @endpush
 @endsection
