@@ -44,9 +44,9 @@
 
             <!-- Rating Bintang & Review Count -->
             <div class="flex items-center gap-2 mt-2">
-                <div class="flex items-center text-[#E5A000]">
+                <div class="flex items-center">
                     @for($i=1; $i<=5; $i++)
-                        <span class="material-symbols-outlined text-[18px] fill-current">star</span>
+                        <span class="material-symbols-outlined text-[18px] {{ $i <= round($product->average_rating) ? 'text-[#E5A000]' : 'text-[#E4E9DA]' }}">star</span>
                     @endfor
                 </div>
                 <span class="text-[14px] font-bold text-[#1F261D]">{{ number_format($product->average_rating, 1) }}</span>

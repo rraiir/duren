@@ -95,9 +95,9 @@
 
                 <!-- Rating Bintang & Badge Best Seller -->
                 <div class="flex items-center gap-1.5 mb-3">
-                    <div class="flex items-center text-[#E5A000]">
-                        <span class="material-symbols-outlined text-[16px] fill-current">star</span>
-                        <span class="text-[13px] font-bold text-[#1F261D] ml-0.5">{{ $p->review_count > 0 ? number_format($p->average_rating, 1) : '-' }}</span>
+                    <div class="flex items-center {{ $p->review_count > 0 ? 'text-[#E5A000]' : 'text-[#A6AEA0]' }}">
+                        <span class="material-symbols-outlined text-[16px]">star</span>
+                        <span class="text-[13px] font-bold text-[#1F261D] ml-0.5">{{ number_format($p->average_rating, 1) }}</span>
                     </div>
                     <span class="text-[12px] text-[#7A8275]">({{ $p->review_count }} ulasan)</span>
                     @if($p->review_count > 0 && $p->average_rating >= 4.5)
