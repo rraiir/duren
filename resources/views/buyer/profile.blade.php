@@ -1,171 +1,128 @@
 @extends('layouts.app')
 
-@section('title', 'Profil Saya - DuREN')
+@section('title', 'Profil & Alamat Akun — DuREN')
 
 @section('content')
-<div class="space-y-8">
+@php
+    $savedAddresses = $user->addresses ?? collect();
+    $primaryAddr = $user->primaryAddress ?? $savedAddresses->first();
+    $avatarPath = $user->role === 'admin' ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg';
+@endphp
 
-    {{-- Judul Halaman --}}
-    <div>
-        <h1 class="text-[40px] leading-[56px] font-bold text-[#1F261D] tracking-[-0.02em]">Profil Saya</h1>
-        <p class="mt-1 text-[16px] leading-[22px] text-[#6B7366]">Lihat dan kelola informasi akun Anda.</p>
-    </div>
+<div class="mb-6">
+    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Profil &amp; Alamat Akun</h1>
+    <p class="text-[14px] text-[#556052] mt-1">Kelola biodata akun, alamat pengiriman tersimpan, dan pintasan aktivitas Anda.</p>
+</div>
 
-    {{-- Kartu Informasi Akun --}}
-    <x-card judul="Informasi Akun">
-        <div class="flex items-center gap-6 mb-6">
-            <div class="w-16 h-16 rounded-full bg-[#E3F1DC] flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[36px] text-[#3F5B34]">person</span>
-            </div>
-            <div>
-                <h2 class="text-[24px] font-bold text-[#1F261D]">{{ $user->name }}</h2>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-medium
-                    {{ $user->role === 'admin' ? 'bg-[#F2D98A] text-[#5C4A12]' : 'bg-[#E3F1DC] text-[#1F3318]' }}">
-                    {{ $user->role === 'admin' ? 'Administrator' : 'Pembeli' }}
+{{-- TATA LETAK PROFIL MATCH FIGMA 300:7391 --}}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    {{-- KIRI (5 COLS): KARTU HUTAN PROFIL + FOTO NYATA --}}
+    <div class="lg:col-span-5 glass-forest p-6 flex flex-col justify-between space-y-6">
+        <div class="flex items-center gap-4">
+            <img src="{{ asset($avatarPath) }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-[#DCEAD0] shrink-0">
+            <div class="min-w-0">
+                <h2 class="font-extrabold text-[22px] text-white truncate">{{ $user->name }}</h2>
+                <p class="text-[13px] text-[#DCEAD0] font-mono">{{ $user->phone }}</p>
+                <span class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold bg-[#A8E832] text-[#1B1E19] mt-2">
+                    {{ $user->role === 'admin' ? 'Administrator Toko' : 'Pembeli Terverifikasi' }}
                 </span>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {{-- Nama --}}
-            <div class="p-4 rounded-[14px] bg-[#F8FAF2] border border-[#E4E9DA]">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="material-symbols-outlined text-[18px] text-[#4A5246]">badge</span>
-                    <span class="text-[12px] font-medium text-[#6B7366] uppercase tracking-wide">Nama Lengkap</span>
-                </div>
-                <p class="text-[16px] font-semibold text-[#1F261D]">{{ $user->name }}</p>
-            </div>
+        <div class="p-4 rounded-[18px] bg-black/25 border border-white/15 space-y-1.5 text-[13px] text-[#DCEAD0]">
+            @if($user->role === 'buyer')
+                <p><strong class="text-white">Total Transaksi:</strong> {{ $totalOrders }} Pesanan ({{ $completedOrders }} Selesai, {{ $activeOrders }} Aktif)</p>
+            @endif
+            <p><strong class="text-white">Status Akun:</strong> {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</p>
+            <p><strong class="text-white">Bergabung Sejak:</strong> {{ $user->created_at ? $user->created_at->locale('id')->isoFormat('D MMMM YYYY') : '-' }}</p>
+        </div>
 
-            {{-- No. WhatsApp --}}
-            <div class="p-4 rounded-[14px] bg-[#F8FAF2] border border-[#E4E9DA]">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="material-symbols-outlined text-[18px] text-[#4A5246]">phone</span>
-                    <span class="text-[12px] font-medium text-[#6B7366] uppercase tracking-wide">No. WhatsApp</span>
-                </div>
-                <p class="text-[16px] font-semibold text-[#1F261D]">{{ $user->phone }}</p>
-            </div>
+        <div class="space-y-2.5">
+            @if($user->role === 'admin')
+                <a href="{{ route('admin.dashboard') }}" class="pill-btn-lime w-full h-11 text-[13.5px] flex items-center justify-center gap-2">
+                    <span>Masuk Portal Admin</span>
+                    <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+                </a>
+            @else
+                <a href="{{ route('buyer.catalog') }}" class="pill-btn-lime w-full h-11 text-[13.5px] flex items-center justify-center gap-2">
+                    <span>Jelajahi Katalog Durian</span>
+                    <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+                </a>
+            @endif
 
-            {{-- Alamat --}}
-            @php
-                $savedAddresses = $user->addresses ?? collect();
-                $primaryAddr = $user->primaryAddress ?? $savedAddresses->first();
-            @endphp
-            <div class="p-4 rounded-[14px] bg-[#F8FAF2] border border-[#E4E9DA] md:col-span-2">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[18px] text-[#4A5246]">location_on</span>
-                        <span class="text-[12px] font-medium text-[#6B7366] uppercase tracking-wide">Alamat Pengiriman</span>
-                    </div>
-                    @if($primaryAddr)
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#E3F1DC] text-[#1F3318] text-[11px] font-semibold">
-                            Alamat Utama ({{ $primaryAddr->label }})
-                        </span>
-                    @endif
-                </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="w-full h-11 rounded-full bg-[#1B1E19] hover:bg-black text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[17px]">logout</span>
+                    <span>Keluar Akun</span>
+                </button>
+            </form>
+        </div>
+    </div>
 
+    {{-- KANAN (7 COLS): KARTU ALAMAT & NAVIGASI CEPAT KONSUMEN --}}
+    <div class="lg:col-span-7 space-y-4">
+        {{-- Alamat Utama --}}
+        <div class="glass-card p-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[#2C502E]">Alamat Pengiriman Utama</span>
                 @if($primaryAddr)
-                    <p class="text-[15px] font-semibold text-[#1F261D]">
-                        {{ $primaryAddr->recipient_name }} • {{ $primaryAddr->phone }}
-                    </p>
-                    <p class="text-[14px] text-[#4A5246] mt-0.5 leading-relaxed">
-                        {{ $primaryAddr->address_line }}
-                    </p>
-                    @if($savedAddresses->count() > 1)
-                        <div class="mt-3 pt-3 border-t border-[#E4E9DA] space-y-1.5">
-                            <span class="text-[11px] font-medium text-[#6B7366] uppercase tracking-wide block">Alamat Tersimpan Lainnya ({{ $savedAddresses->count() - 1 }})</span>
-                            @foreach($savedAddresses->where('id', '!=', $primaryAddr->id) as $otherAddr)
-                                <p class="text-[13px] text-[#4A5246]">
-                                    <span class="font-semibold text-[#1F261D]">{{ $otherAddr->label }}:</span>
-                                    {{ $otherAddr->recipient_name }} ({{ $otherAddr->phone }}) — {{ $otherAddr->address_line }}
-                                </p>
-                            @endforeach
-                        </div>
-                    @endif
-                @else
-                    <p class="text-[16px] font-semibold text-[#1F261D]">
-                        {{ $user->address ?: 'Belum diisi (otomatis tersimpan saat checkout pertama)' }}
-                    </p>
+                    <span class="px-3 py-0.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold">{{ $primaryAddr->label }}</span>
                 @endif
             </div>
 
-            {{-- Status Akun --}}
-            <div class="p-4 rounded-[14px] bg-[#F8FAF2] border border-[#E4E9DA]">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="material-symbols-outlined text-[18px] text-[#4A5246]">verified_user</span>
-                    <span class="text-[12px] font-medium text-[#6B7366] uppercase tracking-wide">Status Akun</span>
-                </div>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold
-                    {{ $user->is_active ? 'bg-[#CDEBD9] border border-[#ABD9C0] text-[#1F3318]' : 'bg-[#FBDDC6] border border-[#EFC3A3] text-[#8C4A1A]' }}">
-                    {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
-                </span>
-            </div>
+            @if($primaryAddr)
+                <p class="font-bold text-[16px] text-[#1B1E19]">{{ $primaryAddr->address_line }}</p>
+                <p class="text-[13px] text-[#556052] mt-1">Penerima: {{ $primaryAddr->recipient_name }} • {{ $primaryAddr->phone }}</p>
 
-            {{-- Bergabung Sejak --}}
-            <div class="p-4 rounded-[14px] bg-[#F8FAF2] border border-[#E4E9DA]">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="material-symbols-outlined text-[18px] text-[#4A5246]">calendar_today</span>
-                    <span class="text-[12px] font-medium text-[#6B7366] uppercase tracking-wide">Bergabung Sejak</span>
-                </div>
-                <p class="text-[16px] font-semibold text-[#1F261D]">
-                    {{ $user->created_at ? $user->created_at->locale('id')->isoFormat('D MMMM YYYY') : '-' }}
-                </p>
-            </div>
+                @if($savedAddresses->count() > 1)
+                    <div class="mt-4 pt-3 border-t border-[#D7DDD0] space-y-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#556052] block">Alamat Tersimpan Lain ({{ $savedAddresses->count() - 1 }})</span>
+                        @foreach($savedAddresses->where('id', '!=', $primaryAddr->id) as $otherAddr)
+                            <p class="text-[12.5px] text-[#3E473B]">
+                                <strong class="text-[#1B1E19]">{{ $otherAddr->label }}:</strong> {{ $otherAddr->recipient_name }} ({{ $otherAddr->phone }}) — {{ $otherAddr->address_line }}
+                            </p>
+                        @endforeach
+                    </div>
+                @endif
+            @else
+                <p class="text-[14.5px] font-semibold text-[#1B1E19]">{{ $user->address ?: 'Belum ada alamat tersimpan — akan disimpan otomatis saat checkout pertama.' }}</p>
+            @endif
         </div>
-    </x-card>
 
-    {{-- Kartu Statistik Pesanan (khusus pembeli) --}}
-    @if($user->role === 'buyer')
-    <x-card judul="Ringkasan Pesanan">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div class="text-center p-4 rounded-[14px] bg-[#FAF1CE] border border-[#ECDDA1]">
-                <div class="text-[32px] font-bold text-[#5C4A12]">{{ $totalOrders }}</div>
-                <div class="text-[12px] font-medium text-[#7A6420] mt-1">Total Pesanan</div>
-            </div>
-            <div class="text-center p-4 rounded-[14px] bg-[#CDEBD9] border border-[#ABD9C0]">
-                <div class="text-[32px] font-bold text-[#1F3318]">{{ $completedOrders }}</div>
-                <div class="text-[12px] font-medium text-[#3F5B34] mt-1">Selesai</div>
-            </div>
-            <div class="text-center p-4 rounded-[14px] bg-[#E3F1DC] border border-[#B7D7A8]">
-                <div class="text-[32px] font-bold text-[#1F3318]">{{ $activeOrders }}</div>
-                <div class="text-[12px] font-medium text-[#3F5B34] mt-1">Aktif</div>
-            </div>
-            <div class="text-center p-4 rounded-[14px] bg-[#FBDDC6] border border-[#EFC3A3]">
-                <div class="text-[32px] font-bold text-[#8C4A1A]">{{ $cancelledOrders }}</div>
-                <div class="text-[12px] font-medium text-[#8C4A1A] mt-1">Dibatalkan</div>
-            </div>
-        </div>
-    </x-card>
-    @endif
-
-    {{-- Tombol Navigasi --}}
-    <div class="flex gap-3 flex-wrap">
         @if($user->role === 'buyer')
-            <a href="{{ route('buyer.catalog') }}"
-               class="inline-flex items-center gap-2 h-10 px-5 rounded-[14px] bg-[#F2D98A] text-[#1F261D] hover:brightness-95 font-semibold text-[14px] transition-all shadow-sm">
-                <span class="material-symbols-outlined text-[18px]">storefront</span>
-                Belanja Durian
-            </a>
-            <a href="{{ route('buyer.orders') }}"
-               class="inline-flex items-center gap-2 h-10 px-5 rounded-[14px] bg-white border border-[#E4E9DA] text-[#1F261D] hover:bg-[#F8FAF2] font-medium text-[14px] transition-colors">
-                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-                Pesanan Saya
-            </a>
-        @else
-            <a href="{{ route('admin.dashboard') }}"
-               class="inline-flex items-center gap-2 h-10 px-5 rounded-[14px] bg-[#F2D98A] text-[#1F261D] hover:brightness-95 font-semibold text-[14px] transition-all shadow-sm">
-                <span class="material-symbols-outlined text-[18px]">dashboard</span>
-                Dashboard Admin
-            </a>
-        @endif
-        <form method="POST" action="{{ route('logout') }}" class="inline">
-            @csrf
-            <button type="submit"
-                    class="inline-flex items-center gap-2 h-10 px-5 rounded-[14px] bg-white border border-[#E4E9DA] text-[#1F261D] hover:bg-[#F8FAF2] font-medium text-[14px] transition-colors cursor-pointer">
-                <span class="material-symbols-outlined text-[18px]">logout</span>
-                Keluar
-            </button>
-        </form>
-    </div>
+            <div class="glass-card p-5 flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-[16px] text-[#1B1E19]">Riwayat Pesanan &amp; Pelacakan</h3>
+                    <p class="text-[13px] text-[#556052] mt-0.5">{{ $activeOrders }} pesanan berjalan • {{ $completedOrders }} selesai</p>
+                </div>
+                <a href="{{ route('buyer.orders') }}" class="pill-btn-dark h-10 px-5 text-[12.5px] inline-flex items-center gap-1 shrink-0">
+                    <span>Buka Riwayat</span>
+                    <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </a>
+            </div>
 
+            <div class="glass-card p-5 flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-[16px] text-[#1B1E19]">Keranjang &amp; Checkout</h3>
+                    <p class="text-[13px] text-[#556052] mt-0.5">Lihat daftar durian siap pesan di keranjang Anda</p>
+                </div>
+                <a href="{{ route('buyer.cart') }}" class="pill-btn-dark h-10 px-5 text-[12.5px] inline-flex items-center gap-1 shrink-0">
+                    <span>Buka Keranjang</span>
+                    <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                </a>
+            </div>
+
+            <div class="glass-card p-5 flex items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-bold text-[16px] text-[#1B1E19]">Aturan &amp; Garansi Kesegaran</h3>
+                    <p class="text-[13px] text-[#556052] mt-0.5">Syarat garansi tukar baru &amp; konfirmasi ongkir instan</p>
+                </div>
+                <a href="{{ route('buyer.rules') }}" class="pill-btn-glass h-10 px-5 text-[12.5px] inline-flex items-center gap-1 shrink-0">
+                    <span>Baca Kebijakan</span>
+                </a>
+            </div>
+        @endif
+    </div>
 </div>
 @endsection

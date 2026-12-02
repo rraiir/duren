@@ -3,33 +3,45 @@
     'value',
     'caption' => null,
     'badgeText' => null,
-    'badgeClass' => 'bg-[#FAF1CE] border border-[#ECDDA1] text-[#5C4A12]',
-    'badgeIcon' => null,
+    'badgeClass' => 'bg-[#DCEAD0] text-[#1B1E19]',
+    'featured' => false,
     'icon' => null,
-    'iconBg' => 'bg-[#E3F1DC]',
-    'iconColor' => 'text-[#3F5B34]',
 ])
 
-<div class="custom-card h-[156px] flex flex-col justify-between">
-    <div class="flex items-center justify-between">
-        <span class="text-[14px] leading-[20px] font-medium text-[#4A5246]">{!! $title !!}</span>
-        @if($badgeText)
-            <span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[12px] font-medium {{ $badgeClass }}">
-                @if($badgeIcon)
-                    <span class="material-symbols-outlined text-[14px]">{{ $badgeIcon }}</span>
-                @endif
-                <span>{{ $badgeText }}</span>
-            </span>
-        @elseif($icon)
-            <div class="w-8 h-8 rounded-full {{ $iconBg }} flex items-center justify-center {{ $iconColor }}">
-                <span class="material-symbols-outlined text-[18px]">{{ $icon }}</span>
-            </div>
-        @endif
+@if($featured)
+    <div class="glass-forest p-5 min-h-[136px] flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[12.5px] font-semibold text-[#DCEAD0]">{!! $title !!}</span>
+            @if($icon)
+                <span class="material-symbols-outlined text-[#A8E832] text-[18px]">{{ $icon }}</span>
+            @endif
+        </div>
+        <div class="mt-2">
+            <p class="text-[26px] xl:text-[28px] leading-tight font-extrabold text-white tracking-tight">{{ $value }}</p>
+            @if($badgeText || $caption)
+                <span class="mt-2 inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-[#A8E832] text-[#1B1E19]">
+                    {{ $badgeText ?? $caption }}
+                </span>
+            @endif
+        </div>
     </div>
-    <div class="flex items-baseline justify-between gap-3 mt-auto">
-        <span class="text-[32px] xl:text-[36px] leading-none font-bold text-[#1F261D] tracking-tight whitespace-nowrap shrink-0">{{ $value }}</span>
-        @if($caption)
-            <span class="text-[12px] leading-[17px] font-medium text-[#6B7366] text-right">{{ $caption }}</span>
-        @endif
+@else
+    <div class="glass-card glass-card-hover p-5 min-h-[136px] flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[12.5px] font-semibold text-[#556052]">{!! $title !!}</span>
+            @if($icon)
+                <div class="w-8 h-8 rounded-full bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] shrink-0">
+                    <span class="material-symbols-outlined text-[17px]">{{ $icon }}</span>
+                </div>
+            @endif
+        </div>
+        <div class="mt-2">
+            <p class="text-[24px] xl:text-[26px] leading-tight font-extrabold text-[#1B1E19] tracking-tight">{{ $value }}</p>
+            @if($badgeText || $caption)
+                <span class="mt-2 inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold {{ $badgeClass }}">
+                    {{ $badgeText ?? $caption }}
+                </span>
+            @endif
+        </div>
     </div>
-</div>
+@endif

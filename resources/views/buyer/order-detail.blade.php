@@ -7,193 +7,115 @@
     $orderTotal = $order->total_price;
     $orderCreatedAt = $order->created_at ? $order->created_at->format('d M Y, H:i') . ' WIB' : '-';
     $hasReview = (bool) $order->review;
+
+    $steps = [
+        ['label' => 'Bayar', 'icon' => 'payments', 'done' => in_array($orderStatus, ['waiting_verification', 'waiting_shipping_fee', 'processing', 'shipped', 'completed']), 'active' => $orderStatus === 'waiting_payment'],
+        ['label' => 'Verifikasi', 'icon' => 'fact_check', 'done' => in_array($orderStatus, ['waiting_shipping_fee', 'processing', 'shipped', 'completed']), 'active' => $orderStatus === 'waiting_verification'],
+        ['label' => 'Ongkir', 'icon' => 'request_quote', 'done' => in_array($orderStatus, ['processing', 'shipped', 'completed']), 'active' => $orderStatus === 'waiting_shipping_fee'],
+        ['label' => 'Proses', 'icon' => 'inventory_2', 'done' => in_array($orderStatus, ['shipped', 'completed']), 'active' => $orderStatus === 'processing'],
+        ['label' => 'Kirim', 'icon' => 'local_shipping', 'done' => $orderStatus === 'completed', 'active' => $orderStatus === 'shipped'],
+        ['label' => 'Selesai', 'icon' => 'check_circle', 'done' => $orderStatus === 'completed', 'active' => false],
+    ];
 @endphp
 
-@section('title', 'Detail Pesanan ' . $displayCode . ' - DuREN')
+@section('title', 'Detail Pesanan ' . $displayCode . ' — DuREN')
 
 @section('content')
-<!-- Navigasi Kembali -->
 <div class="mb-5">
-    <a class="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#7A6420] hover:underline" href="{{ url('/pesanan-saya') }}">
-        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-        <span>Kembali ke Pesanan Saya</span>
+    <a href="{{ url('/pesanan-saya') }}" class="pill-btn-glass h-10 px-4 text-[13px] inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px]">arrow_back</span>
+        <span>Kembali ke Riwayat</span>
     </a>
 </div>
 
-<!-- Header Title & Status -->
-<div class="flex flex-col gap-1 pb-6">
-    <div class="flex items-center gap-3 flex-wrap">
-        <h1 class="text-[36px] font-bold text-[#1F261D] tracking-tight">
-            Pesanan {{ $displayCode }}
-        </h1>
-        <x-badge-status :type="$orderStatus" />
-    </div>
-    <div class="flex items-center gap-2 text-[13px] text-[#6B7366]">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F1F5E8] text-[#1F3318] font-medium text-[12px]">
-            {{ $orderType === 'preorder' ? 'Pre-Order' : 'Ready Stock' }}
-        </span>
-        <span class="text-[#7A8275]">•</span>
-        <span>Dibuat {{ $orderCreatedAt }}</span>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div>
+        <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">{{ $displayCode }}</h1>
+            <x-badge-status :type="$orderStatus" />
+        </div>
+        <p class="text-[13px] text-[#556052] mt-1">
+            {{ $orderType === 'preorder' ? 'Pre-Order' : 'Ready Stock' }} • Dibuat {{ $orderCreatedAt }}
+        </p>
     </div>
 </div>
 
 @if ($orderStatus === 'payment_rejected' && $order->reject_reason)
-    <div class="mb-6 p-5 rounded-[16px] bg-[#FBDDC6] border border-[#EFC3A3] flex items-start gap-3.5 text-[#8C4A1A]">
-        <span class="material-symbols-outlined text-[#BA1A1A] text-[24px] shrink-0 mt-0.5">warning</span>
-        <div class="text-[14px]">
-            <h3 class="font-bold text-[15px] mb-0.5">Bukti Pembayaran Ditolak Admin</h3>
+    <div role="alert" class="mb-6 p-4 rounded-[20px] bg-[#FEE4E2]/90 border border-white text-[#912018] flex items-start gap-3 text-[13.5px]">
+        <span class="material-symbols-outlined text-[#B42318] text-[22px] shrink-0">warning</span>
+        <div>
+            <p class="font-bold">Bukti Pembayaran Ditolak Admin</p>
             <p>{{ $order->reject_reason }}. Silakan unggah ulang bukti transfer yang valid.</p>
         </div>
     </div>
 @endif
 
 @if ($orderStatus === 'waiting_price_approval' || ($order->negotiation_status === 'pending'))
-    <!-- BANNER PERSETUJUAN NEGO inDrive -->
-    <div class="mb-6 p-5 rounded-[16px] bg-[#FFF9E6] border border-[#ECDDA1] flex items-start gap-3.5 shadow-xs">
-        <span class="material-symbols-outlined text-[#7A6420] text-[26px] shrink-0 mt-0.5">hourglass_top</span>
-        <div class="flex-1 text-[14px] text-[#5C4A12] leading-relaxed">
-            <h3 class="font-bold text-[16px] text-[#1F261D] mb-1">Tawaran Harga Anda Sedang Ditinjau Admin Toko</h3>
-            <p>
-                Anda mengajukan tawaran harga sebesar <strong>{{ numberToRupiah($orderTotal) }}</strong>.
-                Admin sedang meninjau permohonan diskon Anda. Begitu disetujui, pesanan akan beralih status ke <em>Menunggu Pembayaran</em> dan Anda dapat langsung scan QRIS.
-            </p>
+    <div class="mb-6 p-5 rounded-[22px] bg-[#FFF3C9]/90 border border-white flex items-start gap-3.5 text-[#5C4A12]">
+        <span class="material-symbols-outlined text-[#695212] text-[24px] shrink-0 mt-0.5">hourglass_top</span>
+        <div class="text-[13.5px] leading-relaxed">
+            <p class="font-bold text-[#1B1E19]">Tawaran Harga Sedang Ditinjau Admin</p>
+            <p class="mt-0.5">Penawaran Anda sebesar <strong>{{ numberToRupiah($orderTotal) }}</strong> menunggu persetujuan. Setelah disetujui, tagihan QRIS akan terbuka otomatis.</p>
         </div>
     </div>
 @endif
 
-<!-- 2-Column Dashboard Grid: 8 Cols (Left) and 4 Cols (Right) -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- LEFT COLUMN (8 COLS) -->
-    <div class="lg:col-span-8 space-y-6">
-        <!-- CARD 1: Alur Status -->
-        <div class="custom-card p-6 bg-white">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-[18px] font-semibold text-[#1F261D]">Alur Status</h2>
-                <span class="text-[13px] text-[#6B7366] flex items-center gap-1.5">
-                    @if ($orderStatus === 'waiting_price_approval')
-                        <span class="inline-block w-2 h-2 rounded-full bg-[#FAF1CE] animate-pulse"></span>
-                        <span>Menunggu Approval Admin</span>
-                    @elseif ($orderStatus === 'waiting_payment')
-                        <span class="inline-block w-2 h-2 rounded-full bg-[#F2D98A] animate-pulse"></span>
-                        <span>Menunggu Pembayaran</span>
-                    @elseif ($orderStatus === 'waiting_verification')
-                        <span class="inline-block w-2 h-2 rounded-full bg-[#F2D98A] animate-pulse"></span>
-                        <span>Menunggu Verifikasi Admin</span>
-                    @elseif ($orderStatus === 'shipped')
-                        <span class="inline-block w-2 h-2 rounded-full bg-[#F2D98A] animate-pulse"></span>
-                        <span>Dalam perjalanan</span>
-                    @elseif ($orderStatus === 'completed')
-                        <span class="inline-block w-2 h-2 rounded-full bg-[#3F5B34]"></span>
-                        <span>Pesanan Selesai</span>
-                    @else
-                        <span>{{ ucfirst($orderStatus) }}</span>
-                    @endif
-                </span>
-            </div>
-
-            <!-- Steps Tracker Horizontal -->
-            <div class="w-full overflow-x-auto pb-2">
-                <div class="min-w-[580px] flex items-center justify-between relative px-2">
-                    <!-- Step 1: Bayar -->
-                    <div class="flex flex-col items-center gap-1.5 relative z-10">
-                        <div class="w-8 h-8 rounded-full {{ in_array($orderStatus, ['waiting_verification', 'waiting_shipping_fee', 'processing', 'shipped', 'completed']) ? 'bg-[#E3F1DC] text-[#1F3318]' : ($orderStatus === 'waiting_payment' ? 'bg-[#F2D98A] text-[#5C4A12] ring-4 ring-[#FAF1CE]' : 'bg-[#F1F5E8] text-[#7A8275]') }} flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">
-                                {{ in_array($orderStatus, ['waiting_verification', 'waiting_shipping_fee', 'processing', 'shipped', 'completed']) ? 'check' : 'qr_code_2' }}
-                            </span>
+    {{-- KIRI (8 COLS) --}}
+    <div class="lg:col-span-8 space-y-5">
+        {{-- Tracker Alur Status --}}
+        <div class="glass-card p-6">
+            <h2 class="font-bold text-[17px] text-[#1B1E19] mb-5">Alur Status Pesanan</h2>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 text-center">
+                @foreach($steps as $s)
+                    <div class="flex flex-col items-center gap-1.5">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center {{ $s['done'] ? 'bg-[#2C502E] text-white' : ($s['active'] ? 'bg-[#A8E832] text-[#1B1E19] ring-4 ring-[#DCEAD0]' : 'glass-card-inset text-[#556052]') }}">
+                            <span class="material-symbols-outlined text-[18px]">{{ $s['icon'] }}</span>
                         </div>
-                        <span class="text-[12px] font-medium text-[#1F261D]">Bayar</span>
+                        <span class="text-[11.5px] {{ $s['active'] || $s['done'] ? 'font-bold text-[#1B1E19]' : 'font-medium text-[#556052]' }}">{{ $s['label'] }}</span>
                     </div>
-                    <div class="flex-1 h-[2px] {{ in_array($orderStatus, ['waiting_verification', 'waiting_shipping_fee', 'processing', 'shipped', 'completed']) ? 'bg-[#E3F1DC]' : 'bg-[#E4E9DA]' }} mx-2"></div>
-
-                    <!-- Step 2: Verifikasi -->
-                    <div class="flex flex-col items-center gap-1.5 relative z-10">
-                        <div class="w-8 h-8 rounded-full {{ in_array($orderStatus, ['waiting_shipping_fee', 'processing', 'shipped', 'completed']) ? 'bg-[#E3F1DC] text-[#1F3318]' : ($orderStatus === 'waiting_verification' ? 'bg-[#F2D98A] text-[#5C4A12] ring-4 ring-[#FAF1CE]' : 'bg-[#F1F5E8] text-[#7A8275]') }} flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">check</span>
-                        </div>
-                        <span class="text-[12px] font-medium text-[#1F261D]">Verifikasi</span>
-                    </div>
-                    <div class="flex-1 h-[2px] {{ in_array($orderStatus, ['waiting_shipping_fee', 'processing', 'shipped', 'completed']) ? 'bg-[#E3F1DC]' : 'bg-[#E4E9DA]' }} mx-2"></div>
-
-                    <!-- Step 3: Ongkir -->
-                    <div class="flex flex-col items-center gap-1.5 relative z-10">
-                        <div class="w-8 h-8 rounded-full {{ in_array($orderStatus, ['processing', 'shipped', 'completed']) ? 'bg-[#E3F1DC] text-[#1F3318]' : ($orderStatus === 'waiting_shipping_fee' ? 'bg-[#F2D98A] text-[#5C4A12] ring-4 ring-[#FAF1CE]' : 'bg-[#F1F5E8] text-[#7A8275]') }} flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">check</span>
-                        </div>
-                        <span class="text-[12px] font-medium text-[#1F261D]">Ongkir</span>
-                    </div>
-                    <div class="flex-1 h-[2px] {{ in_array($orderStatus, ['processing', 'shipped', 'completed']) ? 'bg-[#E3F1DC]' : 'bg-[#E4E9DA]' }} mx-2"></div>
-
-                    <!-- Step 4: Proses -->
-                    <div class="flex flex-col items-center gap-1.5 relative z-10">
-                        <div class="w-8 h-8 rounded-full {{ in_array($orderStatus, ['shipped', 'completed']) ? 'bg-[#E3F1DC] text-[#1F3318]' : ($orderStatus === 'processing' ? 'bg-[#F2D98A] text-[#5C4A12] ring-4 ring-[#FAF1CE]' : 'bg-[#F1F5E8] text-[#7A8275]') }} flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">check</span>
-                        </div>
-                        <span class="text-[12px] font-medium text-[#1F261D]">Proses</span>
-                    </div>
-                    <div class="flex-1 h-[2px] {{ in_array($orderStatus, ['shipped', 'completed']) ? 'bg-[#E3F1DC]' : 'bg-[#E4E9DA]' }} mx-2"></div>
-
-                    <!-- Step 5: Kirim -->
-                    <div class="flex flex-col items-center gap-1.5 relative z-10">
-                        <div class="w-8 h-8 rounded-full {{ $orderStatus === 'completed' ? 'bg-[#E3F1DC] text-[#1F3318]' : ($orderStatus === 'shipped' ? 'bg-[#F2D98A] text-[#5C4A12] ring-4 ring-[#FAF1CE]' : 'bg-[#F1F5E8] text-[#7A8275]') }} flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[18px]">local_shipping</span>
-                        </div>
-                        <span class="text-[12px] font-medium {{ $orderStatus === 'shipped' ? 'text-[#5C4A12] font-bold' : 'text-[#6B7366]' }}">Kirim</span>
-                    </div>
-                    <div class="flex-1 h-[2px] {{ $orderStatus === 'completed' ? 'bg-[#E3F1DC]' : 'bg-[#E4E9DA]' }} mx-2"></div>
-
-                    <!-- Step 6: Selesai -->
-                    <div class="flex flex-col items-center gap-1.5 relative z-10">
-                        <div class="w-8 h-8 rounded-full {{ $orderStatus === 'completed' ? 'bg-[#E3F1DC] text-[#1F3318] ring-4 ring-[#CFE6C5]' : 'bg-[#F1F5E8] text-[#7A8275]' }} flex items-center justify-center">
-                            <span class="material-symbols-outlined text-[16px]">check</span>
-                        </div>
-                        <span class="text-[12px] {{ $orderStatus === 'completed' ? 'text-[#1F3318] font-bold' : 'text-[#6B7366]' }}">Selesai</span>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
 
-        <!-- CARD 2: Item Pesanan -->
-        <div class="custom-card p-6 bg-white">
-            <h2 class="text-[18px] font-semibold text-[#1F261D] mb-4">Item Pesanan</h2>
+        {{-- Item Pesanan dengan Foto Studio Asli --}}
+        <div class="glass-card p-6">
+            <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Item Pesanan</h2>
             <div class="space-y-3">
                 @forelse ($order->orderItems as $item)
-                    <div class="p-3.5 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-[#E8F3E1] flex items-center justify-center text-[#1F3318]">
-                                <span class="material-symbols-outlined text-[20px]">eco</span>
-                            </div>
-                            <div>
-                                <h4 class="font-semibold text-[14px] text-[#1F261D]">{{ $item->product->name ?? 'Durian' }} {{ $item->product->size ?? '' }} ({{ $item->quantity }} buah)</h4>
-                                <span class="text-[12px] text-[#6B7366]">Est. {{ number_format(($item->product->est_weight_gram ?? 2500) / 1000, 1, ',', '.') }} kg per buah</span>
+                    <div class="glass-card-inset p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <img src="{{ $item->product ? $item->product->photo_url : asset('images/showcase-durian.jpg') }}" alt="{{ $item->product->name ?? 'Durian' }}"
+                                 class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                            <div class="min-w-0">
+                                <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} ({{ $item->product->size ?? '-' }}) × {{ $item->quantity }}</p>
+                                <p class="text-[12px] text-[#556052]">Est. {{ number_format(($item->product->est_weight_gram ?? 2500) / 1000, 1, ',', '.') }} kg / buah</p>
                             </div>
                         </div>
-                        <span class="font-bold text-[16px] text-[#1F261D]">{{ numberToRupiah($item->price_at_purchase * $item->quantity) }}</span>
+                        <span class="font-extrabold text-[15.5px] text-[#1B1E19] shrink-0">{{ numberToRupiah($item->price_at_purchase * $item->quantity) }}</span>
                     </div>
                 @empty
-                    <p class="text-[14px] text-[#6B7366]">Belum ada item pada pesanan ini.</p>
+                    <p class="text-[13.5px] text-[#556052]">Belum ada item tercatat.</p>
                 @endforelse
             </div>
         </div>
 
-        <!-- CARD 3: Info Pengiriman & Resi -->
-        <div class="custom-card p-6 bg-white">
-            <h2 class="text-[18px] font-semibold text-[#1F261D] mb-4">Info Pengiriman</h2>
+        {{-- Info Kurir & Resi --}}
+        <div class="glass-card p-6">
+            <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Info Pengiriman</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-3.5 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA]">
-                    <span class="text-[12px] text-[#6B7366] block">Kurir Pengiriman</span>
-                    <span class="font-semibold text-[14px] text-[#1F261D] mt-0.5 block">
-                        {{ $order->courier_name ?? 'Belum ditentukan' }}
-                    </span>
+                <div class="glass-card-inset p-4">
+                    <span class="text-[11.5px] font-bold text-[#556052] block">Kurir Pengiriman</span>
+                    <span class="font-bold text-[14.5px] text-[#1B1E19] mt-0.5 block">{{ $order->courier_name ?? 'Belum ditentukan' }}</span>
                 </div>
-                <div class="p-3.5 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-between">
-                    <div>
-                        <span class="text-[12px] text-[#6B7366] block">Nomor Resi</span>
-                        <span class="font-mono font-bold text-[14px] text-[#1F261D] mt-0.5 block">
-                            {{ $order->tracking_number ?? 'Belum tersedia' }}
-                        </span>
+                <div class="glass-card-inset p-4 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <span class="text-[11.5px] font-bold text-[#556052] block">Nomor Resi</span>
+                        <span class="font-mono font-bold text-[14px] text-[#1B1E19] mt-0.5 block truncate">{{ $order->tracking_number ?? 'Belum tersedia' }}</span>
                     </div>
                     @if($order->tracking_number)
-                        <button type="button" class="px-2.5 py-1 rounded-[8px] bg-white border border-[#E4E9DA] text-[12px] font-medium text-[#1F261D] hover:bg-[#F8FAF2] cursor-pointer" data-tracking="{{ $order->tracking_number }}" onclick="navigator.clipboard?.writeText(this.dataset.tracking); this.innerText='Tersalin!';">
+                        <button type="button" data-tracking="{{ $order->tracking_number }}" onclick="navigator.clipboard?.writeText(this.dataset.tracking); this.innerText='Disalin!';"
+                                class="pill-btn-glass px-3 py-1 text-[11.5px] shrink-0 cursor-pointer">
                             Salin
                         </button>
                     @endif
@@ -201,62 +123,47 @@
             </div>
         </div>
 
-        <!-- CARD 4: FITUR ULASAN & RATING (Jika status completed) -->
+        {{-- Ulasan Buah --}}
         @if ($orderStatus === 'completed' || $hasReview)
-            <div class="custom-card p-6 bg-white border border-[#CFE6C5]">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E4E9DA] mb-4">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-[#F2D98A] text-[24px]">grade</span>
-                        <h2 class="text-[18px] font-bold text-[#1F261D]">Ulasan Kualitas Durian</h2>
-                    </div>
-                    <span class="text-[12px] font-semibold text-[#1F3318] bg-[#E3F1DC] px-2.5 py-0.5 rounded-full">
-                        {{ $hasReview ? 'Sudah Diulas' : 'Beri Ulasan' }}
+            <div class="glass-card p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-bold text-[17px] text-[#1B1E19]">Ulasan Kualitas Durian</h2>
+                    <span class="px-3 py-1 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11.5px] font-bold">
+                        {{ $hasReview ? 'Sudah Diulas' : 'Tulis Ulasan' }}
                     </span>
                 </div>
 
                 @if ($hasReview)
-                    <!-- Tampilan Ulasan yang Sudah Diberikan -->
-                    <div class="p-4 rounded-[14px] bg-[#F8FAF2] border border-[#E4E9DA] space-y-2">
+                    <div class="glass-card-inset p-4 space-y-2">
                         <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-1 text-[#F2D98A]">
-                                @for ($s = 1; $s <= 5; $s++)
-                                    <span class="material-symbols-outlined text-[20px] {{ $s <= $order->review->rating ? 'text-[#D4A017]' : 'text-[#E4E9DA]' }}">star</span>
-                                @endfor
-                                <span class="font-bold text-[14px] text-[#1F261D] ml-1">{{ $order->review->rating }}.0</span>
-                            </div>
-                            <span class="text-[12px] text-[#6B7366]">{{ $order->review->created_at->format('d M Y') }}</span>
+                            <span class="font-extrabold text-[14px] text-[#1B1E19]">★ {{ $order->review->rating }}.0</span>
+                            <span class="text-[12px] text-[#556052]">{{ $order->review->created_at->format('d M Y') }}</span>
                         </div>
-                        <p class="text-[14px] text-[#1F261D] leading-relaxed italic">
-                            "{{ $order->review->comment }}"
-                        </p>
-                        <span class="block text-[12px] text-[#4E6B43] font-medium pt-1">
-                            ✓ Ulasan Anda telah terbit dan tampil di landing page toko.
-                        </span>
+                        <p class="text-[13.5px] text-[#3E473B] italic">"{{ $order->review->comment }}"</p>
                     </div>
                 @else
-                    <!-- Form Pengisian Ulasan -->
                     <form action="{{ route('buyer.review.store', $displayCode) }}" method="POST" class="space-y-4">
                         @csrf
                         <div>
-                            <label class="block text-[13px] font-semibold text-[#1F261D] mb-2">Berapa bintang untuk rasa dan kualitas buah durian ini?</label>
+                            <label class="block text-[13px] font-bold text-[#1B1E19] mb-2">Rating Kualitas Durian</label>
                             <div class="flex items-center gap-2" id="star-rating-container">
                                 @for ($i = 1; $i <= 5; $i++)
                                     <button type="button" class="star-btn text-[#D4A017] hover:scale-110 transition-transform cursor-pointer" data-val="{{ $i }}" onclick="setRating({{ $i }})">
-                                        <span class="material-symbols-outlined text-[32px] star-icon">star</span>
+                                        <span class="material-symbols-outlined text-[30px] star-icon" style="font-variation-settings:'FILL' 1">star</span>
                                     </button>
                                 @endfor
-                                <span class="text-[14px] font-bold text-[#1F261D] ml-2" id="rating-label">5.0 (Sangat Puas)</span>
+                                <span class="text-[13.5px] font-bold text-[#1B1E19] ml-2" id="rating-label">5.0 (Sangat Puas)</span>
                             </div>
                             <input type="hidden" name="rating" id="rating-input" value="5">
                         </div>
 
                         <div>
-                            <label class="block text-[13px] font-semibold text-[#1F261D] mb-1">Ulasan & Testimoni Buah:</label>
-                            <textarea name="comment" rows="3" required placeholder="Ceritakan bagaimana kelezatan, ketebalan daging buah, aroma, dan kepuasan Anda..." class="w-full p-3 rounded-[12px] border border-[#E4E9DA] text-[13px] text-[#1F261D] bg-white focus:outline-none focus:border-[#4E6B43]">{{ old('comment') }}</textarea>
+                            <label class="block text-[13px] font-bold text-[#1B1E19] mb-1">Testimoni Anda</label>
+                            <textarea name="comment" rows="3" required placeholder="Ceritakan rasa, ketebalan daging, dan pengiriman..." class="glass-input w-full p-3 text-[13.5px]">{{ old('comment') }}</textarea>
                         </div>
 
-                        <button type="submit" class="h-11 px-6 rounded-[12px] bg-[#F2D98A] hover:bg-[#ECDDA1] text-[#1F261D] font-semibold text-[13px] flex items-center gap-2 transition-all shadow-xs cursor-pointer">
-                            <span class="material-symbols-outlined text-[18px]">send</span>
+                        <button type="submit" class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-2 cursor-pointer">
+                            <span class="material-symbols-outlined text-[17px]">send</span>
                             <span>Kirim Ulasan Buah</span>
                         </button>
                     </form>
@@ -265,69 +172,53 @@
         @endif
     </div>
 
-    <!-- RIGHT COLUMN (4 COLS) -->
-    <div class="lg:col-span-4 space-y-6">
-        <!-- CARD: Rincian Pembayaran -->
-        <div class="custom-card p-6 bg-white">
-            <h2 class="text-[18px] font-semibold text-[#1F261D] mb-4">Rincian Pembayaran</h2>
-            <div class="space-y-3 pb-4 border-b border-[#E4E9DA]">
-                <div class="flex items-center justify-between text-[14px]">
-                    <span class="text-[#4A5246]">Tagihan Buah</span>
-                    <span class="font-bold text-[#1F261D]">{{ numberToRupiah($orderTotal) }}</span>
+    {{-- KANAN (4 COLS) --}}
+    <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+        <div class="glass-card p-6 space-y-4">
+            <h2 class="font-bold text-[17px] text-[#1B1E19]">Rincian Tagihan</h2>
+            <div class="space-y-2.5 text-[13.5px] pb-4 border-b border-[#D7DDD0]">
+                <div class="flex items-center justify-between">
+                    <span class="text-[#556052]">Total Tagihan Buah</span>
+                    <span class="font-extrabold text-[18px] text-[#1B1E19]">{{ numberToRupiah($orderTotal) }}</span>
                 </div>
-                <div class="flex items-center justify-between text-[14px]">
-                    <span class="text-[#4A5246]">Status Pembayaran</span>
-                    @if (in_array($orderStatus, ['processing', 'shipped', 'completed']))
-                        <span class="text-[12px] font-semibold text-[#1F3318] bg-[#E8F3E1] px-2.5 py-0.5 rounded-full">Lunas QRIS</span>
-                    @elseif ($orderStatus === 'waiting_payment')
-                        <span class="text-[12px] font-semibold text-[#5C4A12] bg-[#FAF1CE] px-2.5 py-0.5 rounded-full">Menunggu QRIS</span>
-                    @elseif ($orderStatus === 'waiting_price_approval')
-                        <span class="text-[12px] font-semibold text-[#7A6420] bg-[#FAF1CE] px-2.5 py-0.5 rounded-full">Nego Pending</span>
-                    @else
-                        <span class="text-[12px] font-semibold text-[#1F3318] bg-[#E8F3E1] px-2.5 py-0.5 rounded-full">Lunas QRIS</span>
-                    @endif
-                </div>
-                <div class="flex items-center justify-between text-[14px]">
-                    <span class="text-[#4A5246]">Ongkos Kirim</span>
-                    <span class="text-[12px] font-semibold text-[#1F3318] bg-[#CDEBD9] px-2.5 py-0.5 rounded-full">
-                        {{ in_array($orderStatus, ['processing', 'shipped', 'completed']) ? 'Lunas via WA' : 'Dikonfirmasi via WA' }}
+                <div class="flex items-center justify-between">
+                    <span class="text-[#556052]">Ongkos Kirim</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold">
+                        {{ in_array($orderStatus, ['processing', 'shipped', 'completed']) ? 'Lunas via WA' : 'Konfirmasi via WA' }}
                     </span>
                 </div>
             </div>
 
-            <div class="pt-4 flex flex-col gap-3">
+            <div class="space-y-2.5">
                 @if (in_array($orderStatus, ['waiting_payment', 'payment_rejected'], true))
-                    <a href="{{ route('buyer.payment', $displayCode) }}" class="w-full h-11 rounded-[12px] bg-[#F2D98A] hover:bg-[#ECDDA1] text-[#1F261D] font-bold text-[13px] flex items-center justify-center gap-2 transition-colors shadow-xs">
+                    <a href="{{ route('buyer.payment', $displayCode) }}" class="pill-btn-dark w-full h-11 text-[13px] flex items-center justify-center gap-2">
                         <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
                         <span>{{ $orderStatus === 'payment_rejected' ? 'Unggah Ulang Bukti QRIS' : 'Bayar Sekarang via QRIS' }}</span>
                     </a>
                 @elseif ($orderStatus === 'shipped')
                     <form method="POST" action="{{ route('buyer.orders.complete', $displayCode) }}">
                         @csrf
-                        <button type="submit" class="w-full h-11 rounded-[12px] bg-[#E3F1DC] hover:bg-[#CFE6C5] text-[#1F3318] font-semibold text-[13px] flex items-center justify-center transition-colors cursor-pointer">
+                        <button type="submit" class="pill-btn-dark w-full h-11 text-[13px] flex items-center justify-center cursor-pointer">
                             Konfirmasi Pesanan Diterima
                         </button>
                     </form>
                 @endif
 
-                <a href="https://wa.me/{{ $waAdminSistem ?? '62881081111833' }}?text={{ urlencode('Halo Admin DuREN, saya ingin menanyakan pesanan saya ' . $displayCode) }}" target="_blank" class="w-full h-11 rounded-[12px] bg-white hover:bg-[#F8FAF2] border border-[#E4E9DA] text-[#1F261D] font-medium text-[13px] flex items-center justify-center gap-1.5 transition-colors">
-                    <span class="material-symbols-outlined text-[16px] text-[#4E6B43]">chat</span>
+                <a href="https://wa.me/{{ $waAdminSistem ?? '62881081111833' }}?text={{ urlencode('Halo Admin DuREN, saya menanyakan pesanan ' . $displayCode) }}" target="_blank"
+                   class="pill-btn-glass w-full h-11 text-[13px] text-[#2C502E] flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px]">chat</span>
                     <span>Hubungi Admin WhatsApp</span>
                 </a>
             </div>
         </div>
 
-        <!-- CARD: Alamat Pengiriman -->
-        <div class="custom-card p-6 bg-white">
-            <h2 class="text-[18px] font-semibold text-[#1F261D] mb-3">Alamat Pengiriman</h2>
-            <div class="space-y-1">
-                <p class="text-[13px] text-[#4A5246] leading-relaxed">
-                    {{ $order->shipping_address ?: 'Belum ada rincian alamat pengiriman.' }}
-                </p>
-            </div>
+        <div class="glass-card p-6">
+            <h2 class="font-bold text-[16px] text-[#1B1E19] mb-2">Alamat Pengiriman</h2>
+            <p class="text-[13px] text-[#3E473B] leading-relaxed">{{ $order->shipping_address ?: 'Belum ada rincian alamat.' }}</p>
         </div>
-    </div>
+    </aside>
 </div>
+@endsection
 
 @push('scripts')
 <script>
@@ -341,17 +232,10 @@
             5: '5.0 (Sangat Puas)'
         };
         document.getElementById('rating-label').textContent = labels[val] || val + '.0';
-
-        const buttons = document.querySelectorAll('.star-btn');
-        buttons.forEach((btn, idx) => {
+        document.querySelectorAll('.star-btn').forEach((btn, idx) => {
             const icon = btn.querySelector('.star-icon');
-            if (idx < val) {
-                icon.style.color = '#D4A017';
-            } else {
-                icon.style.color = '#E4E9DA';
-            }
+            icon.style.color = idx < val ? '#D4A017' : '#D7DDD0';
         });
     }
 </script>
 @endpush
-@endsection
