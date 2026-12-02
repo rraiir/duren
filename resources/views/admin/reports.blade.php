@@ -41,7 +41,7 @@
         <x-card-stat
             title="Omzet Pesanan Selesai"
             value="{{ numberToRupiah($completedRevenue) }}"
-            caption="Total harga buah selesai (tanpa ongkir)"
+            caption="Pesanan Selesai"
             badgeText="Durian Saja"
             badgeClass="bg-[#CDEBD9] border border-[#ABD9C0] text-[#14382A]"
         />

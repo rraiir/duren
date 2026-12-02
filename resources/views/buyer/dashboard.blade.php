@@ -18,10 +18,10 @@
 <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
     <!-- Stat 1: Menunggu Bayar -->
     <div class="custom-card h-[156px] flex flex-col justify-between p-6">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
             <span class="text-[14px] leading-[20px] font-medium text-[#4A5246] whitespace-nowrap">Menunggu Bayar</span>
-            <span class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full bg-[#F2D98A] text-[#5C4A12] text-[12px] font-semibold whitespace-nowrap">
-                <span class="material-symbols-outlined text-[14px]">schedule</span>
+            <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#F2D98A] text-[#5C4A12] text-[11px] font-semibold whitespace-nowrap shrink-0">
+                <span class="material-symbols-outlined text-[13px]">schedule</span>
                 <span>Batas Waktu</span>
             </span>
         </div>
