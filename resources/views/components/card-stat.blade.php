@@ -26,8 +26,8 @@
             </div>
         @endif
     </div>
-    <div class="flex items-baseline justify-between mt-auto">
-        <span class="text-[40px] leading-none font-bold text-[#1F261D] tracking-tight">{{ $value }}</span>
+    <div class="flex items-baseline justify-between gap-3 mt-auto">
+        <span class="text-[32px] xl:text-[36px] leading-none font-bold text-[#1F261D] tracking-tight whitespace-nowrap shrink-0">{{ $value }}</span>
         @if($caption)
             <span class="text-[12px] leading-[17px] font-medium text-[#6B7366] text-right">{{ $caption }}</span>
         @endif

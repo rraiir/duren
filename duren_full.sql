@@ -75,7 +75,7 @@ CREATE TABLE `settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `settings` (`id`, `qris_image_path`, `admin_whatsapp`, `warranty_text`, `shipping_rules_text`, `shipping_fee_deadline_days`, `created_at`, `updated_at`) VALUES
-('1', NULL, NULL, 'Klaim wajib disertai video unboxing tanpa dipotong dan diajukan maksimal 24 jam setelah durian diterima. Durian busuk atau tidak layak makan diganti atau direfund setelah Admin memeriksa video. Selisih kecil dari estimasi berat dan selera rasa (misalnya kurang manis) tidak dijamin.', 'Ongkir dikonfirmasi Admin lewat WhatsApp setelah pembayaran durian diterima, lalu dibayar terpisah. Pesanan dikirim setelah ongkir lunas. (Isi aturan lengkap dan wilayah layanan di sini.)', '2', '2026-10-21 11:04:58', '2026-10-21 11:04:58');
+('1', NULL, NULL, 'Klaim wajib disertai video unboxing tanpa dipotong dan diajukan maksimal 24 jam setelah durian diterima. Durian busuk atau tidak layak makan diganti atau direfund setelah Admin memeriksa video. Selisih kecil dari estimasi berat dan selera rasa (misalnya kurang manis) tidak dijamin.', 'Ongkir dikonfirmasi Admin lewat WhatsApp setelah pembayaran durian diterima, lalu dibayar terpisah sebelum pengiriman.', '2', '2026-10-21 11:04:58', '2026-10-21 11:04:58');
 
 CREATE TABLE `articles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
