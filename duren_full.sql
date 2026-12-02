@@ -30,15 +30,10 @@ CREATE TABLE `users` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_phone_unique` (`phone`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `users` (`id`, `name`, `phone`, `address`, `password`, `role`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES
-('2', 'Admin', '62881081111833', 'Kantor DuREN', '$2y$12$3xZZKHx6lQ/hmhl4pMPStORhr3DfGIbVODNuLjn4E.izCRMGu.zw2', 'admin', '1', NULL, '2026-10-21 11:45:35', '2026-10-21 12:24:45'),
-('4', 'Nafis Ardiansyah', '628123456701', 'Jl. Merdeka No. 12, Kepanjenkidul, Blitar', '$2y$12$sJ1gYbrxxdcO1aQh/QLXDO0NWQ5tydyj/yJbwRBCOiQExOXwf/JxS', 'buyer', '1', NULL, '2026-11-05 08:58:44', '2026-11-05 08:59:31'),
-('5', 'Nabil Al-Fath', '628123456702', 'Jl. Kyai Mojo No. 45, Kutoarjo, Purworejo', '$2y$12$4oLuWuK/n2NMmINZJlyjCeRnlDqUl8f6Ya.tiKvX5ufZkpk1ifN6K', 'buyer', '1', NULL, '2026-11-05 08:58:45', '2026-11-05 08:59:31'),
-('6', 'Natha Pratama', '628123456703', 'Jl. Diponegoro No. 8, Sananwetan, Blitar', '$2y$12$ORSe.ID3Wvqbn6XliO.vs.A47Py5gM8wNUi7YLwxOZG0I3O1UBpWK', 'buyer', '1', NULL, '2026-11-05 08:58:45', '2026-11-05 08:59:32'),
-('7', 'Mikel Santoso', '628123456704', 'Jl. Radio Dalam Raya No. 19, Kebayoran Baru, Jakarta Selatan', '$2y$12$TM4/GZgLs5BGAOhBVD7.reflvPpGFvlOi7YajY1saPrfUHsCR4mNy', 'buyer', '1', NULL, '2026-11-05 08:58:45', '2026-11-05 08:59:32'),
-('8', 'Faruz Nugroho', '628123456705', 'Jl. Dr. Soeparno No. 22, Purwokerto Timur, Banyumas', '$2y$12$cglwKLJRIkJBiW0SPgMmQ.9gKDyacM7HW2Ut7MvRKLdtv1j8NjKz.', 'buyer', '1', NULL, '2026-11-05 08:58:45', '2026-11-05 08:59:32');
+('2', 'Admin', '62881081111833', 'Kantor DuREN', '$2y$12$3xZZKHx6lQ/hmhl4pMPStORhr3DfGIbVODNuLjn4E.izCRMGu.zw2', 'admin', '1', NULL, '2026-10-21 11:45:35', '2026-10-21 12:24:45');
 
 CREATE TABLE `products` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -115,14 +110,7 @@ CREATE TABLE `buyer_addresses` (
   PRIMARY KEY (`id`),
   KEY `buyer_addresses_user_id_index` (`user_id`),
   CONSTRAINT `buyer_addresses_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO `buyer_addresses` (`id`, `user_id`, `label`, `recipient_name`, `phone`, `address_line`, `is_primary`, `created_at`, `updated_at`) VALUES
-('1', '4', 'Rumah (Utama)', 'Nafis Ardiansyah', '628123456701', 'Jl. Merdeka No. 12, Kepanjenkidul, Blitar', '1', '2026-11-25 12:18:26', '2026-11-25 12:18:26'),
-('2', '5', 'Rumah (Utama)', 'Nabil Al-Fath', '628123456702', 'Jl. Kyai Mojo No. 45, Kutoarjo, Purworejo', '1', '2026-11-25 12:18:26', '2026-11-25 12:18:26'),
-('3', '6', 'Rumah (Utama)', 'Natha Pratama', '628123456703', 'Jl. Diponegoro No. 8, Sananwetan, Blitar', '1', '2026-11-25 12:18:26', '2026-11-25 12:18:26'),
-('4', '7', 'Rumah (Utama)', 'Mikel Santoso', '628123456704', 'Jl. Radio Dalam Raya No. 19, Kebayoran Baru, Jakarta Selatan', '1', '2026-11-25 12:18:26', '2026-11-25 12:18:26'),
-('5', '8', 'Rumah (Utama)', 'Faruz Nugroho', '628123456705', 'Jl. Dr. Soeparno No. 22, Purwokerto Timur, Banyumas', '1', '2026-11-25 12:18:26', '2026-11-25 12:18:26');
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `orders` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -156,14 +144,7 @@ CREATE TABLE `orders` (
   KEY `orders_status_index` (`status`),
   KEY `orders_status_pay_deadline_index` (`status`,`pay_deadline`),
   CONSTRAINT `orders_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO `orders` (`id`, `code`, `user_id`, `status`, `type`, `total_price`, `proposed_price`, `negotiation_status`, `negotiation_note`, `shipping_address`, `checkout_at`, `pay_deadline`, `proof_path`, `proof_upload_count`, `reject_reason`, `verified_at`, `terms_accepted_at`, `shipping_fee_paid_at`, `delivery_method`, `courier_name`, `tracking_number`, `cancel_reason`, `completed_at`, `created_at`, `updated_at`) VALUES
-('1', 'DRN-0001', '4', 'completed', 'ready', '500000', NULL, 'none', NULL, 'Jl. Merdeka No. 12, Kepanjenkidul, Blitar', '2026-10-31 08:59:32', '2026-10-31 10:59:32', 'proofs/sample.jpg', '1', NULL, '2026-10-31 09:59:32', '2026-10-31 08:59:32', '2026-11-01 08:59:32', 'courier', 'Paxel', 'PXL-BLT-98124', NULL, '2026-11-01 08:59:32', '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('2', 'DRN-0002', '5', 'shipped', 'ready', '420000', NULL, 'none', NULL, 'Jl. Kyai Mojo No. 45, Kutoarjo, Purworejo', '2026-11-03 08:59:32', '2026-11-03 10:59:32', 'proofs/sample.jpg', '1', NULL, '2026-11-03 09:59:32', '2026-11-03 08:59:32', '2026-11-04 08:59:32', 'instant', 'GrabExpress', 'GE-PWR-55219', NULL, NULL, '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('3', 'DRN-0003', '6', 'waiting_verification', 'ready', '460000', NULL, 'none', NULL, 'Jl. Diponegoro No. 8, Sananwetan, Blitar', '2026-11-05 07:59:32', '2026-11-05 09:59:32', 'proofs/sample.jpg', '1', NULL, NULL, '2026-11-05 07:59:32', NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('4', 'DRN-0004', '7', 'waiting_payment', 'ready', '380000', NULL, 'none', NULL, 'Jl. Radio Dalam Raya No. 19, Kebayoran Baru, Jakarta Selatan', '2026-11-05 08:29:32', '2026-11-05 10:29:32', NULL, '0', NULL, NULL, '2026-11-05 08:29:32', NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('5', 'DRN-0005', '8', 'processing', 'ready', '310000', NULL, 'none', NULL, 'Jl. Dr. Soeparno No. 22, Purwokerto Timur, Banyumas', '2026-11-05 04:59:32', '2026-11-05 06:59:32', 'proofs/sample.jpg', '1', NULL, '2026-11-05 05:59:32', '2026-11-05 04:59:32', '2026-11-05 05:59:32', NULL, NULL, NULL, NULL, NULL, '2026-11-05 08:59:32', '2026-11-05 08:59:32');
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `order_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -178,14 +159,7 @@ CREATE TABLE `order_items` (
   KEY `order_items_product_id_index` (`product_id`),
   CONSTRAINT `order_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
   CONSTRAINT `order_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `quantity`, `price_at_purchase`, `created_at`, `updated_at`) VALUES
-('1', '1', '1', '2', '250000', '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('2', '2', '3', '1', '420000', '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('3', '3', '6', '2', '230000', '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('4', '4', '2', '2', '190000', '2026-11-05 08:59:32', '2026-11-05 08:59:32'),
-('5', '5', '4', '1', '310000', '2026-11-05 08:59:32', '2026-11-05 08:59:32');
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `reviews` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -203,12 +177,7 @@ CREATE TABLE `reviews` (
   CONSTRAINT `reviews_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
   CONSTRAINT `reviews_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
   CONSTRAINT `reviews_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO `reviews` (`id`, `order_id`, `user_id`, `product_id`, `rating`, `comment`, `created_at`, `updated_at`) VALUES
-('1', '1', '4', '1', '5', 'Durian Montong Pariginya mantap banget! Daging tebal, manis legit ada pahit tipis khas buah matang pohon. Tiba di Blitar masih utuh dan segar.', '2026-11-23 12:18:26', '2026-11-23 12:18:26'),
-('2', '1', '5', '3', '5', 'Musang King juara kelas! Tekstur creamy seperti mentega, bijinya kecil banget. Puas banget pesan di DuREN.', '2026-11-21 12:18:26', '2026-11-21 12:18:26'),
-('3', '1', '8', '1', '5', 'Pengiriman kargo kilat cepat sampai, buah harum wangi pas dibuka tidak ada yang busuk. Pelayanan admin ramah!', '2026-11-20 12:18:26', '2026-11-20 12:18:26');
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `cart_items` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
