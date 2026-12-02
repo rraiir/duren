@@ -35,9 +35,9 @@
     @php
         $currentFilter = request('filter');
     @endphp
-    <div class="custom-card flex items-center justify-between !py-4">
+    <div class="custom-card flex flex-wrap items-center justify-between gap-4 !py-4">
         <!-- Kotak Pencarian -->
-        <form method="GET" action="{{ route('admin.durian') }}" class="relative w-[320px]">
+        <form method="GET" action="{{ route('admin.durian') }}" class="relative w-full sm:w-[320px]">
             @if(request('filter'))
                 <input type="hidden" name="filter" value="{{ request('filter') }}">
             @endif
@@ -45,7 +45,7 @@
             <input class="w-full h-12 pl-11 pr-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] transition-colors" name="search" placeholder="Cari nama varian..." type="text" value="{{ request('search') }}">
         </form>
         <!-- 4 Filter Chips -->
-        <div class="flex items-center space-x-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
             <a href="{{ route('admin.durian', array_filter(['search' => request('search')])) }}" class="h-9 px-4 rounded-full {{ empty($currentFilter) ? 'bg-[#E3F1DC] text-[#1F3318] border border-[#B7D7A8] font-semibold' : 'bg-[#F8FAF2] text-[#4A5246] border border-[#E4E9DA] hover:bg-[#F1F5E8] font-medium' }} text-[12px] transition-colors flex items-center shadow-xs cursor-pointer">
                 Semua
             </a>
