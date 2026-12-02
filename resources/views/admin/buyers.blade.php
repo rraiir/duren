@@ -30,9 +30,9 @@
     @php
         $currentFilter = request('filter');
     @endphp
-    <div class="rounded-[20px] border border-[#E4E9DA] bg-white shadow-[0_8px_24px_rgba(40,52,30,0.06)] px-6 py-5 flex items-center justify-between gap-6">
+    <div class="rounded-[20px] border border-[#E4E9DA] bg-white shadow-[0_8px_24px_rgba(40,52,30,0.06)] px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <!-- Kotak Pencarian -->
-        <form method="GET" action="{{ route('admin.buyers') }}" class="relative w-[320px]">
+        <form method="GET" action="{{ route('admin.buyers') }}" class="relative w-full sm:w-[320px]">
             @if(request('filter'))
                 <input type="hidden" name="filter" value="{{ request('filter') }}">
             @endif
@@ -40,7 +40,7 @@
             <input class="w-full h-12 pl-11 pr-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] transition-colors" name="search" placeholder="Cari nama atau nomor WhatsApp" type="text" value="{{ request('search') }}">
         </form>
         <!-- Status Filter Chips -->
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('admin.buyers', array_filter(['search' => request('search')])) }}" class="h-10 px-5 rounded-full text-[14px] {{ empty($currentFilter) ? 'bg-[#E8F3E1] text-[#1F3318] font-semibold border border-[#CFE6C5]' : 'bg-white text-[#4A5246] border border-[#E4E9DA] hover:bg-[#F8FAF2] font-medium' }} transition-colors flex items-center cursor-pointer">
                 Semua
             </a>
