@@ -14,11 +14,11 @@ class PublicController extends Controller
      */
     public function landing()
     {
-        // 3 produk aktif
+        // Produk aktif untuk showcase carousel & koleksi
         $featuredProducts = Product::where('is_active', true)
             ->with('reviews')
             ->orderBy('name')
-            ->take(3)
+            ->take(6)
             ->get();
 
         // 3 artikel terbit terbaru

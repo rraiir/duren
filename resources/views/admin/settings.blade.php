@@ -22,13 +22,8 @@
                 <label class="block text-[13.5px] font-bold text-[#1B1E19] mb-1" for="qris-image">Gambar QRIS Pembayaran</label>
                 <p class="text-[12px] text-[#556052] mb-3">Ditampilkan kepada pembeli saat halaman tagihan QRIS dibuka.</p>
                 <div class="flex flex-wrap items-center gap-5">
-                    <div class="w-32 h-32 glass-card-inset flex flex-col items-center justify-center p-2 text-center overflow-hidden">
-                        @if($hasCustomQris)
-                            <img src="{{ asset('storage/' . $setting->qris_image_path) }}" alt="Preview QRIS DuREN" class="w-full h-full object-contain rounded-[12px]">
-                        @else
-                            <span class="material-symbols-outlined text-[34px] text-[#2C502E] mb-1">qr_code_2</span>
-                            <span class="text-[11px] font-bold text-[#556052]">QRIS Toko</span>
-                        @endif
+                    <div class="w-32 h-32 glass-card-inset flex flex-col items-center justify-center p-2 text-center overflow-hidden bg-white">
+                        <img src="{{ $hasCustomQris ? asset('storage/' . $setting->qris_image_path) : asset('images/qris-duren.jpg') }}" alt="Preview QRIS DuREN" class="w-full h-full object-contain rounded-[10px]">
                     </div>
                     <div class="space-y-2">
                         <label for="qris-image" class="pill-btn-glass h-10 px-4 text-[12.5px] inline-flex items-center gap-2 cursor-pointer">

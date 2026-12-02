@@ -54,40 +54,15 @@
                 </div>
             </div>
 
-            {{-- Kolom Kanan: Kartu Tumpuk 3 Lapis (Stacked Glass Showcase) --}}
+            {{-- Kolom Kanan: Kartu Tumpuk 3 Lapis Interaktif Bisa Digeser --}}
             <div class="lg:col-span-5 flex justify-center lg:justify-end">
-                @if($heroProduct)
-                    <a href="{{ $isBuyerLogged ? route('buyer.product.show', $heroProduct->id) : url('/login') }}" class="group relative block w-full max-w-[360px] pt-5">
-                        {{-- Lapisan Tumpuk Kaca/Organik Atas --}}
-                        <div aria-hidden="true" class="absolute top-0 inset-x-7 h-10 rounded-t-[26px] bg-[#C5D8BC]/90 border border-white/70"></div>
-                        <div aria-hidden="true" class="absolute top-2.5 inset-x-3.5 h-10 rounded-t-[26px] bg-[#8EAF7E] border border-white/50"></div>
-
-                        {{-- Kartu Utama Hutan Gelap + Foto Studio Asli --}}
-                        <div class="relative bg-[#2C502E] rounded-[30px] p-4 border border-[#A8E832]/40 shadow-[0_22px_45px_rgba(20,36,20,0.22)] transition-transform duration-300 group-hover:-translate-y-1">
-                            <div class="flex items-center justify-between mb-3 px-1">
-                                <span class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/40 text-[12px] font-semibold text-white">
-                                    Produk Bulan Ini
-                                </span>
-                                <span class="w-9 h-9 rounded-full bg-white text-[#1B1E19] flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
-                                    <span class="material-symbols-outlined text-[18px]">north_east</span>
-                                </span>
-                            </div>
-
-                            <div class="bg-[#F9FAF6] rounded-[22px] p-4 overflow-hidden">
-                                <div class="aspect-square w-full overflow-hidden rounded-[16px] bg-[#F7F9F4]">
-                                    <img src="{{ $heroProduct->photo_url }}" alt="{{ $heroProduct->name }}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                                </div>
-                                <div class="mt-4 flex items-end justify-between gap-3">
-                                    <div class="min-w-0">
-                                        <p class="font-bold text-[17px] text-[#1B1E19] truncate">{{ $heroProduct->name }}</p>
-                                        <p class="text-[12.5px] text-[#556052]">Ukuran {{ $heroProduct->size }} • {{ $heroProduct->formatted_weight }}</p>
-                                    </div>
-                                    <p class="font-extrabold text-[17px] text-[#2C502E] shrink-0">{{ numberToRupiah($heroProduct->price) }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                @endif
+                <x-product-deck
+                    :products="$featuredProducts"
+                    badgeText="Produk Bulan Ini"
+                    :isBuyer="$isBuyerLogged"
+                    :showQuickBuy="false"
+                    maxWidth="max-w-[360px]"
+                />
             </div>
         </div>
 
@@ -168,7 +143,7 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        @forelse($featuredProducts as $p)
+        @forelse($featuredProducts->take(3) as $p)
             <a href="{{ $isBuyerLogged ? route('buyer.product.show', $p->id) : url('/login') }}" class="glass-card glass-card-hover p-4 flex flex-col justify-between group">
                 <div>
                     <div class="bg-[#F8FAF5] rounded-[20px] aspect-[4/3] overflow-hidden border border-[#E6ECE0] mb-4">

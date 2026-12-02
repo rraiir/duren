@@ -19,7 +19,7 @@
     {{-- KIRI (5 COLS): KARTU HUTAN PROFIL + FOTO NYATA --}}
     <div class="lg:col-span-5 glass-forest p-6 flex flex-col justify-between space-y-6">
         <div class="flex items-center gap-4">
-            <img src="{{ asset($avatarPath) }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-[#DCEAD0] shrink-0">
+            <img src="{{ asset($avatarPath) }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover object-top border-2 border-[#DCEAD0] shrink-0">
             <div class="min-w-0">
                 <h2 class="font-extrabold text-[22px] text-white truncate">{{ $user->name }}</h2>
                 <p class="text-[13px] text-[#DCEAD0] font-mono">{{ $user->phone }}</p>

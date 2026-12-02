@@ -5,7 +5,11 @@
 @section('content')
 @php
     $currentType = request('type');
-    $spotlight = $products->where('stock', '>', 0)->first() ?? $products->first();
+    $deckProducts = $products->where('stock', '>', 0)->values();
+    if ($deckProducts->isEmpty()) {
+        $deckProducts = $products->values();
+    }
+    $spotlight = $deckProducts->first();
 @endphp
 
 {{-- HEADER STOREFRONT --}}
@@ -42,54 +46,18 @@
     </div>
 </div>
 
-{{-- SPLIT CONSUMER STOREFRONT LAYOUT (SPOTLIGHT KIRI + KATALOG LIST KACA KANAN) --}}
+{{-- SPLIT CONSUMER STOREFRONT LAYOUT (SPOTLIGHT DECK INTERAKTIF KIRI + KATALOG LIST KACA KANAN) --}}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-    {{-- KIRI (4 COLS): KARTU TUMPUK SPOTLIGHT REKOMENDASI --}}
+    {{-- KIRI (4 COLS): KARTU TUMPUK SPOTLIGHT INTERAKTIF --}}
     @if($spotlight)
         <aside class="lg:col-span-4 lg:sticky lg:top-28">
-            <div class="relative pt-5">
-                <div aria-hidden="true" class="absolute top-0 inset-x-7 h-10 rounded-t-[26px] bg-[#C5D8BC]/90 border border-white/75"></div>
-                <div aria-hidden="true" class="absolute top-2.5 inset-x-3.5 h-10 rounded-t-[26px] bg-[#8EAF7E] border border-white/50"></div>
-
-                <div class="relative bg-[#2C502E] rounded-[30px] p-4 border border-[#A8E832]/40 shadow-[0_18px_38px_rgba(20,36,20,0.18)]">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/40 text-[11.5px] font-semibold text-white">
-                            <span class="w-2 h-2 rounded-full bg-[#A8E832]"></span>
-                            <span>Rekomendasi Hari Ini</span>
-                        </span>
-                        <a href="{{ route('buyer.product.show', $spotlight->id) }}" aria-label="Buka detail {{ $spotlight->name }}" class="w-9 h-9 rounded-full bg-white text-[#1B1E19] flex items-center justify-center hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[18px]">north_east</span>
-                        </a>
-                    </div>
-
-                    <div class="bg-[#F8FAF5] rounded-[22px] p-4">
-                        <a href="{{ route('buyer.product.show', $spotlight->id) }}" class="block aspect-square rounded-[16px] overflow-hidden bg-[#F7F9F4]">
-                            <img src="{{ $spotlight->photo_url }}" alt="{{ $spotlight->name }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-                        </a>
-
-                        <div class="mt-4">
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <span class="text-[11.5px] font-bold text-[#2C502E] bg-[#DCEAD0] px-2.5 py-0.5 rounded-full">Uk. {{ $spotlight->size }} • {{ $spotlight->formatted_weight }}</span>
-                                <span class="text-[12px] font-semibold text-[#556052]">Stok: {{ $spotlight->stock }}</span>
-                            </div>
-                            <div class="flex items-baseline justify-between gap-2 mt-2">
-                                <a href="{{ route('buyer.product.show', $spotlight->id) }}" class="font-extrabold text-[17px] text-[#1B1E19] hover:text-[#2C502E] truncate">
-                                    {{ $spotlight->name }}
-                                </a>
-                                <span class="font-extrabold text-[16.5px] text-[#2C502E] shrink-0">{{ numberToRupiah($spotlight->price) }}</span>
-                            </div>
-                            <p class="text-[12px] text-[#556052] mt-1 line-clamp-2">{{ $spotlight->description ?: 'Durian pilihan utama dengan daging tebal creamy dan aroma khas.' }}</p>
-
-                            @if($spotlight->stock > 0)
-                                <a href="{{ route('buyer.checkout', ['product_id' => $spotlight->id]) }}" class="pill-btn-dark w-full h-11 mt-4 text-[13px] inline-flex items-center justify-center gap-1.5">
-                                    <span>Pesan Cepat</span>
-                                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                                </a>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <x-product-deck
+                :products="$deckProducts"
+                badgeText="Rekomendasi Hari Ini"
+                :isBuyer="true"
+                :showQuickBuy="true"
+                maxWidth="max-w-none"
+            />
         </aside>
     @endif
 

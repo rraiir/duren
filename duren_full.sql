@@ -33,7 +33,7 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `users` (`id`, `name`, `phone`, `address`, `password`, `role`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES
-('2', 'Admin', '62881081111833', 'Kantor DuREN', '$2y$12$3xZZKHx6lQ/hmhl4pMPStORhr3DfGIbVODNuLjn4E.izCRMGu.zw2', 'admin', '1', NULL, '2026-10-21 11:45:35', '2026-10-21 12:24:45');
+('2', 'rrai', '62881081111833', 'Kantor DuREN', '$2y$12$3xZZKHx6lQ/hmhl4pMPStORhr3DfGIbVODNuLjn4E.izCRMGu.zw2', 'admin', '1', NULL, '2026-10-21 11:45:35', '2026-10-21 12:24:45');
 
 CREATE TABLE `products` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -75,7 +75,7 @@ CREATE TABLE `settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `settings` (`id`, `qris_image_path`, `admin_whatsapp`, `warranty_text`, `shipping_rules_text`, `shipping_fee_deadline_days`, `created_at`, `updated_at`) VALUES
-('1', NULL, NULL, 'Klaim wajib disertai video unboxing tanpa dipotong dan diajukan maksimal 24 jam setelah durian diterima. Durian busuk atau tidak layak makan diganti atau direfund setelah Admin memeriksa video. Selisih kecil dari estimasi berat dan selera rasa (misalnya kurang manis) tidak dijamin.', 'Ongkir dikonfirmasi Admin lewat WhatsApp setelah pembayaran durian diterima, lalu dibayar terpisah sebelum pengiriman.', '2', '2026-10-21 11:04:58', '2026-10-21 11:04:58');
+('1', 'qris/qris-duren.jpg', NULL, 'Klaim wajib disertai video unboxing tanpa dipotong dan diajukan maksimal 24 jam setelah durian diterima. Durian busuk atau tidak layak makan diganti atau direfund setelah Admin memeriksa video. Selisih kecil dari estimasi berat dan selera rasa (misalnya kurang manis) tidak dijamin.', 'Ongkir dikonfirmasi Admin lewat WhatsApp setelah pembayaran durian diterima, lalu dibayar terpisah sebelum pengiriman.', '2', '2026-10-21 11:04:58', '2026-10-21 11:04:58');
 
 CREATE TABLE `articles` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
