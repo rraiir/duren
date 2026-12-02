@@ -97,12 +97,12 @@
                 <div class="flex items-center gap-1.5 mb-3">
                     <div class="flex items-center text-[#E5A000]">
                         <span class="material-symbols-outlined text-[16px] fill-current">star</span>
-                        <span class="text-[13px] font-bold text-[#1F261D] ml-0.5">{{ number_format($p->average_rating, 1) }}</span>
+                        <span class="text-[13px] font-bold text-[#1F261D] ml-0.5">{{ $p->review_count > 0 ? number_format($p->average_rating, 1) : '-' }}</span>
                     </div>
                     <span class="text-[12px] text-[#7A8275]">({{ $p->review_count }} ulasan)</span>
-                    @if($loop->iteration <= 2)
+                    @if($p->review_count > 0 && $p->average_rating >= 4.5)
                         <span class="ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FBEFB5] text-[#7A6420]">
-                            🔥 Best Seller
+                            Best Seller
                         </span>
                     @endif
                 </div>
@@ -127,9 +127,17 @@
 
             <div class="pt-4 border-t border-[#E4E9DA] flex items-center gap-2" onclick="event.stopPropagation()">
                 @if($p->stock > 0)
+                    <form action="{{ route('buyer.cart.store') }}" method="POST" class="shrink-0">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $p->id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" aria-label="Tambah {{ $p->name }} {{ $p->size }} ke keranjang" title="Tambah ke Keranjang" class="w-10 h-10 rounded-[12px] bg-[#E3F1DC] hover:bg-[#CFE6C5] text-[#1F3318] flex items-center justify-center transition-colors cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+                        </button>
+                    </form>
                     <a href="{{ route('buyer.product.show', $p->id) }}" class="flex-1 h-10 rounded-[12px] bg-[#F8FAF2] hover:bg-[#F1F5E8] border border-[#E4E9DA] text-[#1F261D] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
                         <span class="material-symbols-outlined text-[17px] text-[#4E6B43]">handshake</span>
-                        <span>Tawar Harga</span>
+                        <span>Tawar</span>
                     </a>
                     <a href="{{ route('buyer.checkout', ['product_id' => $p->id]) }}" class="flex-1 h-10 rounded-[12px] bg-[#F2D98A] hover:bg-[#ECDDA1] text-[#1F261D] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
                         <span class="material-symbols-outlined text-[17px]">shopping_cart_checkout</span>

@@ -30,14 +30,7 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $cleanPhone = preg_replace('/[^0-9]/', '', $request->phone);
-        if (str_starts_with($cleanPhone, '0')) {
-            $normalizedPhone = '62' . substr($cleanPhone, 1);
-        } elseif (str_starts_with($cleanPhone, '8')) {
-            $normalizedPhone = '62' . $cleanPhone;
-        } else {
-            $normalizedPhone = $cleanPhone;
-        }
+        $normalizedPhone = normalizePhoneNumber((string) $request->phone);
 
         $user = User::where('phone', $normalizedPhone)->first();
 
@@ -60,7 +53,7 @@ class AuthController extends Controller
             return redirect()->intended(route('admin.dashboard'));
         }
 
-        return redirect()->intended(route('buyer.dashboard'));
+        return redirect()->intended(route('buyer.catalog'));
     }
 
     /**
@@ -88,14 +81,7 @@ class AuthController extends Controller
             'password.min' => 'Password minimal 8 karakter.',
         ]);
 
-        $cleanPhone = preg_replace('/[^0-9]/', '', $request->phone);
-        if (str_starts_with($cleanPhone, '0')) {
-            $normalizedPhone = '62' . substr($cleanPhone, 1);
-        } elseif (str_starts_with($cleanPhone, '8')) {
-            $normalizedPhone = '62' . $cleanPhone;
-        } else {
-            $normalizedPhone = $cleanPhone;
-        }
+        $normalizedPhone = normalizePhoneNumber((string) $request->phone);
 
         if (User::where('phone', $normalizedPhone)->exists()) {
             return back()->withInput()->withErrors([
@@ -115,7 +101,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('buyer.dashboard')->with('success', 'Pendaftaran berhasil. Selamat datang di DuREN!');
+        return redirect()->route('buyer.catalog')->with('success', 'Pendaftaran berhasil. Selamat datang di DuREN!');
     }
 
     /**

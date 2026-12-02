@@ -65,11 +65,11 @@
 
                 <!-- Input WhatsApp -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-2 leading-[20px]">
+                    <label for="loginPhone" class="block text-[14px] font-medium text-[#1F261D] mb-2 leading-[20px]">
                         Nomor WhatsApp
                     </label>
                     <div class="relative">
-                        <input class="w-full h-[48px] px-4 rounded-[12px] border @error('phone') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" name="phone" placeholder="Masukkan nomor WhatsApp, contoh 0812xxxxxxx" type="text" value="{{ old('phone') }}" required autofocus>
+                        <input id="loginPhone" class="w-full h-[48px] px-4 rounded-[12px] border @error('phone') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false" placeholder="Masukkan nomor WhatsApp, contoh 0812xxxxxxx" value="{{ old('phone') }}" required autofocus>
                     </div>
                     @error('phone')
                         <p class="text-[12px] text-red-600 mt-1.5 font-medium leading-[17px] flex items-center gap-1">
@@ -81,13 +81,13 @@
 
                 <!-- Input Password -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-2 leading-[20px]">
+                    <label for="passwordInput" class="block text-[14px] font-medium text-[#1F261D] mb-2 leading-[20px]">
                         Password
                     </label>
                     <div class="relative flex items-center">
-                        <input class="w-full h-[48px] pl-4 pr-11 rounded-[12px] border @error('password') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" id="passwordInput" name="password" placeholder="Masukkan password" type="password" required>
-                        <button aria-label="Toggle password visibility" class="absolute right-3.5 text-[#7A8275] hover:text-[#1F261D] transition p-1 flex items-center justify-center cursor-pointer" onclick="togglePassword()" type="button">
-                            <span class="material-symbols-outlined text-[20px]" id="eyeIcon">visibility</span>
+                        <input class="w-full h-[48px] pl-4 pr-11 rounded-[12px] border @error('password') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" id="passwordInput" name="password" type="password" autocomplete="current-password" enterkeyhint="done" placeholder="Masukkan password" required>
+                        <button aria-label="Tampilkan password" aria-pressed="false" id="toggleLoginPwdBtn" class="absolute right-3.5 text-[#7A8275] hover:text-[#1F261D] transition p-1 flex items-center justify-center cursor-pointer" onclick="togglePassword()" type="button">
+                            <span class="material-symbols-outlined text-[20px]" id="eyeIcon" aria-hidden="true">visibility</span>
                         </button>
                     </div>
                     @error('password')
@@ -120,13 +120,12 @@
     function togglePassword() {
         const input = document.getElementById('passwordInput');
         const icon = document.getElementById('eyeIcon');
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.textContent = 'visibility_off';
-        } else {
-            input.type = 'password';
-            icon.textContent = 'visibility';
-        }
+        const btn = document.getElementById('toggleLoginPwdBtn');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
     }
 </script>
 @endsection

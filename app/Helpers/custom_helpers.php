@@ -19,3 +19,23 @@ if (!function_exists('rupiahToNumber')) {
         return (int) preg_replace('/\D/', '', $rp);
     }
 }
+
+if (!function_exists('normalizePhoneNumber')) {
+    /**
+     * Normalisasi nomor WhatsApp menjadi format digit berawalan 62.
+     */
+    function normalizePhoneNumber(string $phone): string
+    {
+        $cleanPhone = preg_replace('/\D/', '', $phone) ?? '';
+
+        if (str_starts_with($cleanPhone, '0')) {
+            return '62' . substr($cleanPhone, 1);
+        }
+
+        if (str_starts_with($cleanPhone, '8')) {
+            return '62' . $cleanPhone;
+        }
+
+        return $cleanPhone;
+    }
+}

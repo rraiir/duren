@@ -86,18 +86,18 @@
 
     <!-- 3. KARTU TABEL PESANAN -->
     <div class="custom-card !p-6 flex flex-col">
-        <div class="overflow-x-auto w-full">
+        <div tabindex="0" role="region" aria-label="Tabel daftar pesanan masuk" class="overflow-x-auto w-full">
             <table class="w-full text-left border-collapse min-w-[960px]">
                 <thead>
                     <tr class="h-11 bg-[#F8FAF2] rounded-[12px]">
-                        <th class="pl-4 pr-3 rounded-l-[12px] font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Kode</th>
-                        <th class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Pembeli</th>
-                        <th class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Item</th>
-                        <th class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Total</th>
-                        <th class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Tipe</th>
-                        <th class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Status</th>
-                        <th class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Batas Bayar</th>
-                        <th class="pr-4 pl-3 rounded-r-[12px] text-right font-medium text-[12px] text-[#4A5246] uppercase tracking-wider sticky right-0 bg-[#F8FAF2]">Aksi</th>
+                        <th scope="col" class="pl-4 pr-3 rounded-l-[12px] font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Kode</th>
+                        <th scope="col" class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Pembeli</th>
+                        <th scope="col" class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Item</th>
+                        <th scope="col" class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Total</th>
+                        <th scope="col" class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Tipe</th>
+                        <th scope="col" class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Status</th>
+                        <th scope="col" class="px-3 font-medium text-[12px] text-[#4A5246] uppercase tracking-wider">Batas Bayar</th>
+                        <th scope="col" class="pr-4 pl-3 rounded-r-[12px] text-right font-medium text-[12px] text-[#4A5246] uppercase tracking-wider sticky right-0 bg-[#F8FAF2]">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E4E9DA] text-[14px] text-[#1F261D]">

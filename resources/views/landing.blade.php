@@ -162,7 +162,7 @@
         </a>
     </div>
 
-    <!-- Tiga Kartu Produk (tanpa harga/tombol beli, mengarah ke login per PRD) -->
+    <!-- Tiga Kartu Produk Unggulan -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         @forelse ($featuredProducts as $fp)
             <a href="{{ url('/login') }}" class="duren-card p-6 flex flex-col justify-between group">

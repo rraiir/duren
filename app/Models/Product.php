@@ -85,8 +85,11 @@ class Product extends Model
      */
     public function getAverageRatingAttribute(): float
     {
-        $avg = $this->reviews()->avg('rating');
-        return $avg ? round($avg, 1) : 5.0;
+        $avg = $this->relationLoaded('reviews')
+            ? $this->reviews->avg('rating')
+            : $this->reviews()->avg('rating');
+
+        return $avg !== null ? round((float) $avg, 1) : 0.0;
     }
 
     /**
@@ -94,7 +97,9 @@ class Product extends Model
      */
     public function getReviewCountAttribute(): int
     {
-        return $this->reviews()->count();
+        return $this->relationLoaded('reviews')
+            ? $this->reviews->count()
+            : $this->reviews()->count();
     }
 
     /**

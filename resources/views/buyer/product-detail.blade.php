@@ -106,11 +106,11 @@
                         <span class="text-[12px] text-[#6B7366]">Pesan per butir utuh</span>
                     </div>
                     <div class="inline-flex items-center border border-[#E4E9DA] rounded-[12px] bg-white p-1">
-                        <button class="w-10 h-10 rounded-[10px] bg-white hover:bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#1F261D] transition-colors cursor-pointer" type="button" onclick="updateDetailQty(-1)">
+                        <button aria-label="Kurangi jumlah" class="w-10 h-10 rounded-[10px] bg-white hover:bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#1F261D] transition-colors cursor-pointer" type="button" onclick="updateDetailQty(-1)">
                             <span class="material-symbols-outlined text-[18px]">remove</span>
                         </button>
                         <span class="w-12 text-center text-[16px] font-semibold text-[#1F261D] select-none" id="qty-val">1</span>
-                        <button class="w-10 h-10 rounded-[10px] bg-white hover:bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#1F261D] transition-colors cursor-pointer" type="button" onclick="updateDetailQty(1, {{ $product->stock }})">
+                        <button aria-label="Tambah jumlah" class="w-10 h-10 rounded-[10px] bg-white hover:bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#1F261D] transition-colors cursor-pointer" type="button" onclick="updateDetailQty(1, {{ $product->stock }})">
                             <span class="material-symbols-outlined text-[18px]">add</span>
                         </button>
                     </div>
@@ -172,6 +172,18 @@
                     </a>
                 </div>
             </form>
+
+            @if ($product->stock > 0)
+                <form method="POST" action="{{ route('buyer.cart.store') }}" class="mt-3">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                    <input type="hidden" name="quantity" id="cartQuantityInput" value="1">
+                    <button type="submit" class="w-full h-11 px-6 rounded-[14px] bg-[#E3F1DC] hover:bg-[#CFE6C5] text-[#1F3318] font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                        <span class="material-symbols-outlined text-[19px]">add_shopping_cart</span>
+                        <span>Tambah ke Keranjang</span>
+                    </button>
+                </form>
+            @endif
     </div>
 </div>
 
@@ -306,6 +318,8 @@
         current = Math.max(1, Math.min(maxStock, current + delta));
         valSpan.textContent = current;
         document.getElementById('inputQuantity').value = current;
+        const cartInput = document.getElementById('cartQuantityInput');
+        if (cartInput) cartInput.value = current;
     }
 
     function toggleNegoMode(active) {

@@ -21,16 +21,9 @@ class UpdateBuyerRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->has('phone')) {
-            $cleanPhone = preg_replace('/[^0-9]/', '', (string) $this->phone);
-            if (str_starts_with($cleanPhone, '0')) {
-                $normalizedPhone = '62' . substr($cleanPhone, 1);
-            } elseif (str_starts_with($cleanPhone, '8')) {
-                $normalizedPhone = '62' . $cleanPhone;
-            } else {
-                $normalizedPhone = $cleanPhone;
-            }
-
-            $this->merge(['phone' => $normalizedPhone]);
+            $this->merge([
+                'phone' => normalizePhoneNumber((string) $this->phone),
+            ]);
         }
     }
 
@@ -51,7 +44,7 @@ class UpdateBuyerRequest extends FormRequest
                 'regex:/^62[0-9]{8,13}$/',
                 Rule::unique('users', 'phone')->ignore($buyerId),
             ],
-            'address' => ['required', 'string'],
+            'address' => ['nullable', 'string'],
         ];
     }
 

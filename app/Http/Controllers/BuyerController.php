@@ -48,10 +48,12 @@ class BuyerController extends Controller
         $buyer = User::where('role', 'buyer')->findOrFail($id);
         $validated = $request->validated();
 
+        $address = isset($validated['address']) ? trim((string) $validated['address']) : '';
+
         $buyer->update([
             'name' => trim($validated['name']),
             'phone' => $validated['phone'],
-            'address' => trim($validated['address']),
+            'address' => $address !== '' ? $address : null,
             'is_active' => $request->boolean('is_active', $buyer->is_active),
         ]);
 
