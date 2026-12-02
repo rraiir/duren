@@ -16,4 +16,9 @@ class ExampleTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_logout_rejects_get_requests(): void
+    {
+        $this->get('/logout')->assertStatus(405);
+    }
 }

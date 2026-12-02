@@ -251,11 +251,11 @@
                     </div>
                 @endif
 
-                @if(!in_array($order->status, ['completed', 'cancelled'], true))
-                    <form method="POST" action="{{ route('admin.orders.cancel', $order->code) }}" onsubmit="return confirm('Batalkan pesanan {{ $order->code }} dan kembalikan stok ready?');" class="pt-3 border-t border-[#D7DDD0]">
+                @if(!in_array($order->status, [\App\Models\Order::STATUS_COMPLETED, \App\Models\Order::STATUS_CANCELLED], true))
+                    <form method="POST" action="{{ route('admin.orders.cancel', $order->code) }}" data-confirm="Batalkan pesanan {{ $order->code }} dan kembalikan stok ready?" class="pt-3 border-t border-[#D7DDD0]">
                         @csrf
                         <button type="submit" class="w-full h-10 rounded-full bg-[#FEE4E2] hover:bg-[#FECDCA] text-[#912018] text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-                            <span class="material-symbols-outlined text-[17px]">cancel</span>
+                            <span aria-hidden="true" class="material-symbols-outlined text-[17px]">cancel</span>
                             <span>Batalkan Pesanan</span>
                         </button>
                     </form>

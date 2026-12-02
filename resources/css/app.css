@@ -199,29 +199,28 @@
     filter: brightness(0.95);
 }
 
-/* Legacy compatibility alias wrapped into frosted glass */
-.custom-card {
-    background: linear-gradient(142deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 247, 241, 0.62) 72%);
-    backdrop-filter: blur(18px) saturate(145%);
-    -webkit-backdrop-filter: blur(18px) saturate(145%);
-    border: 1.1px solid rgba(255, 255, 255, 0.96);
-    border-radius: 24px;
-    box-shadow: 0 10px 28px rgba(20, 41, 23, 0.06);
-    padding: 24px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* ================= CAROUSEL DECK SCROLL-SNAP ================= */
+.deck-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
 }
 
-.custom-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 32px rgba(20, 41, 23, 0.09);
+.deck-track::-webkit-scrollbar {
+    display: none;
 }
 
-.hover-lift {
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+.deck-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
 }
 
-.hover-lift:hover {
-    transform: translateY(-2px);
+@media (prefers-reduced-motion: no-preference) {
+    .deck-track {
+        scroll-behavior: smooth;
+    }
 }
 
 /* ================= POPOVER MOBILE NAV (Modern Web Guidance) ================= */
@@ -316,7 +315,6 @@ dialog::backdrop {
     .glass-forest,
     .glass-nav-pill,
     .glass-nav-pill-active,
-    .custom-card,
     dialog.duren-drawer,
     dialog.duren-modal {
         background: Canvas;
@@ -338,14 +336,12 @@ dialog::backdrop {
 
     .glass-card,
     .glass-card-hover,
-    .custom-card,
-    .hover-lift,
     .pill-btn-dark,
     .pill-btn-glass,
     .glass-nav-pill,
-    dialog,
-    dialog::backdrop {
-        transition: none !important;
+    .deck-slide,
+    [class*="animate-"] {
+        transition-property: color, background-color, border-color, opacity;
         animation: none !important;
         transform: none !important;
     }

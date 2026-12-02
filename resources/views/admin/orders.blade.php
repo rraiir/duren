@@ -19,22 +19,29 @@
 
     {{-- FILTER BAR KACA --}}
     <div class="glass-card p-5 space-y-4">
-        <form method="GET" action="{{ $isVerifyPage ? route('admin.verification') : route('admin.orders') }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            @if(request('filter'))
-                <input type="hidden" name="filter" value="{{ request('filter') }}">
-            @endif
-            <div class="relative w-full sm:w-[300px]">
-                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
-                <input name="search" type="text" value="{{ request('search') }}" placeholder="Cari kode atau nama pembeli..."
-                       class="glass-input w-full h-10 pl-10 pr-4 !rounded-full text-[13px]">
-            </div>
+        <search>
+            <form method="GET" action="{{ $isVerifyPage ? route('admin.verification') : route('admin.orders') }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                @if(request('filter'))
+                    <input type="hidden" name="filter" value="{{ request('filter') }}">
+                @endif
+                <div class="relative w-full sm:w-[300px]">
+                    <label for="adminOrderSearch" class="sr-only">Cari kode atau nama pembeli</label>
+                    <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
+                    <input id="adminOrderSearch" name="search" type="search" value="{{ request('search') }}" placeholder="Cari kode atau nama pembeli..."
+                           enterkeyhint="search" class="glass-input w-full h-10 pl-10 pr-4 !rounded-full text-[13px]">
+                </div>
 
-            <select name="type" onchange="this.form.submit()" class="glass-input h-10 px-4 !rounded-full text-[13px] font-semibold cursor-pointer">
-                <option value="">Semua Tipe</option>
-                <option value="ready" {{ request('type') === 'ready' ? 'selected' : '' }}>Ready Stock</option>
-                <option value="preorder" {{ request('type') === 'preorder' ? 'selected' : '' }}>Pre-Order</option>
-            </select>
-        </form>
+                <div class="flex items-center gap-2">
+                    <label for="adminOrderType" class="sr-only">Filter tipe durian</label>
+                    <select id="adminOrderType" name="type" class="glass-input h-10 px-4 !rounded-full text-[13px] font-semibold cursor-pointer">
+                        <option value="">Semua Tipe</option>
+                        <option value="ready" {{ request('type') === 'ready' ? 'selected' : '' }}>Ready Stock</option>
+                        <option value="preorder" {{ request('type') === 'preorder' ? 'selected' : '' }}>Pre-Order</option>
+                    </select>
+                    <button type="submit" class="pill-btn-dark h-10 px-4 text-[12.5px] cursor-pointer">Filter</button>
+                </div>
+            </form>
+        </search>
 
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('admin.orders', array_filter(['search' => request('search'), 'type' => request('type')])) }}"

@@ -27,7 +27,7 @@
 
         <div class="relative my-5 flex-1 flex items-center justify-center">
             <div class="w-full aspect-square max-w-[360px] rounded-[26px] overflow-hidden bg-[#F8FAF5] border border-white shadow-sm">
-                <img src="{{ $product->photo_url }}" alt="{{ $product->name }} {{ $product->size }}" class="w-full h-full object-cover">
+                <img src="{{ $product->photo_url }}" alt="{{ $product->name }} {{ $product->size }}" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
             </div>
 
             {{-- Bubble 1 Kanan Atas --}}
@@ -114,14 +114,14 @@
                 <div class="flex items-center justify-between glass-card-inset px-4 py-3">
                     <span class="text-[13.5px] font-bold text-[#1B1E19]">Jumlah Buah</span>
                     <div class="flex items-center gap-3">
-                        <button type="button" onclick="updateDetailQty(-1, {{ max(1, $product->stock) }})" aria-label="Kurangi jumlah"
+                        <button type="button" data-qty-delta="-1" aria-label="Kurangi jumlah"
                                 class="w-9 h-9 rounded-full bg-[#F1F3EC] hover:bg-[#DCEAD0] text-[#1B1E19] flex items-center justify-center cursor-pointer transition-colors">
-                            <span class="material-symbols-outlined text-[18px]">remove</span>
+                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">remove</span>
                         </button>
                         <span id="qty-val" class="w-8 text-center font-extrabold text-[16px] text-[#1B1E19]">1</span>
-                        <button type="button" onclick="updateDetailQty(1, {{ max(1, $product->stock) }})" aria-label="Tambah jumlah"
+                        <button type="button" data-qty-delta="1" aria-label="Tambah jumlah"
                                 class="w-9 h-9 rounded-full bg-[#1B1E19] hover:bg-[#2C502E] text-white flex items-center justify-center cursor-pointer transition-colors">
-                            <span class="material-symbols-outlined text-[18px]">add</span>
+                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
                         </button>
                     </div>
                 </div>
@@ -131,12 +131,12 @@
                     <div class="glass-card-inset p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2 text-[13px] font-bold text-[#2C502E]">
-                                <span class="material-symbols-outlined text-[18px]">handshake</span>
+                                <span aria-hidden="true" class="material-symbols-outlined text-[18px]">handshake</span>
                                 <span>Ajukan Tawar Harga (Opsional)</span>
                             </div>
                             <div class="flex gap-1.5">
-                                <button type="button" id="btnModeNormal" onclick="toggleNegoMode(false)" class="px-3 py-1 rounded-full text-[11.5px] font-bold bg-[#1B1E19] text-white cursor-pointer">Harga Pas</button>
-                                <button type="button" id="btnModeNego" onclick="toggleNegoMode(true)" class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#DCEAD0] text-[#2C502E] cursor-pointer">Tawar</button>
+                                <button type="button" id="btnModeNormal" data-nego-toggle="0" aria-pressed="true" class="px-3 py-1 rounded-full text-[11.5px] font-bold bg-[#1B1E19] text-white cursor-pointer">Harga Pas</button>
+                                <button type="button" id="btnModeNego" data-nego-toggle="1" aria-pressed="false" class="px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#DCEAD0] text-[#2C502E] cursor-pointer">Tawar</button>
                             </div>
                         </div>
 
@@ -146,16 +146,16 @@
                                 <span class="line-through font-semibold">{{ numberToRupiah($product->price) }}</span>
                             </div>
                             <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-[16px] border border-[#C5D8BC]">
-                                <button type="button" onclick="adjustNego(-5000)" aria-label="Turunkan tawaran" class="w-9 h-9 rounded-full bg-[#DCEAD0] text-[#2C502E] flex items-center justify-center cursor-pointer">
-                                    <span class="material-symbols-outlined text-[18px]">remove</span>
+                                <button type="button" data-nego-delta="-5000" aria-label="Turunkan tawaran" class="w-9 h-9 rounded-full bg-[#DCEAD0] text-[#2C502E] flex items-center justify-center cursor-pointer">
+                                    <span aria-hidden="true" class="material-symbols-outlined text-[18px]">remove</span>
                                 </button>
                                 <div class="text-center">
                                     <span class="text-[11px] text-[#556052] block">Tawaran per Buah</span>
                                     <span id="displayNegoPrice" class="text-[20px] font-extrabold text-[#1B1E19]">{{ numberToRupiah($product->price) }}</span>
                                     <span id="displayHemat" class="text-[11px] font-bold text-[#2C502E] block">Hemat Rp 0</span>
                                 </div>
-                                <button type="button" onclick="adjustNego(5000)" aria-label="Naikkan tawaran" class="w-9 h-9 rounded-full bg-[#DCEAD0] text-[#2C502E] flex items-center justify-center cursor-pointer">
-                                    <span class="material-symbols-outlined text-[18px]">add</span>
+                                <button type="button" data-nego-delta="5000" aria-label="Naikkan tawaran" class="w-9 h-9 rounded-full bg-[#DCEAD0] text-[#2C502E] flex items-center justify-center cursor-pointer">
+                                    <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
                                 </button>
                             </div>
                             <p class="text-[11px] text-[#556052]">Minimal penawaran {{ numberToRupiah($product->min_negotiation_price) }}. Admin akan meninjau tawaran sebelum Anda membayar QRIS.</p>
@@ -261,56 +261,10 @@
 <script>
     const basePrice = {{ $product->price }};
     const minNegoPrice = {{ $product->min_negotiation_price }};
+    const maxStock = {{ max(1, $product->stock) }};
     let currentNegoPrice = basePrice;
 
-    function formatRupiah(num) {
-        return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
-
-    function updateDetailQty(delta, maxStock = 999) {
-        const valSpan = document.getElementById('qty-val');
-        let current = parseInt(valSpan.textContent) || 1;
-        current = Math.max(1, Math.min(maxStock, current + delta));
-        valSpan.textContent = current;
-        document.getElementById('inputQuantity').value = current;
-        const cartInput = document.getElementById('cartQuantityInput');
-        if (cartInput) cartInput.value = current;
-    }
-
-    function toggleNegoMode(active) {
-        const box = document.getElementById('negoBox');
-        const inputIsNego = document.getElementById('inputIsNego');
-        const btnText = document.getElementById('btnOrderText');
-        const btnNormal = document.getElementById('btnModeNormal');
-        const btnNego = document.getElementById('btnModeNego');
-
-        if (active) {
-            box.classList.remove('hidden');
-            inputIsNego.value = '1';
-            currentNegoPrice = Math.max(minNegoPrice, basePrice - 10000);
-            updateNegoDisplay();
-            btnText.textContent = 'Ajukan Tawaran & Pesan';
-            if (btnNego && btnNormal) {
-                btnNego.className = 'px-3 py-1 rounded-full text-[11.5px] font-bold bg-[#1B1E19] text-white cursor-pointer';
-                btnNormal.className = 'px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#DCEAD0] text-[#2C502E] cursor-pointer';
-            }
-        } else {
-            box.classList.add('hidden');
-            inputIsNego.value = '0';
-            currentNegoPrice = basePrice;
-            document.getElementById('inputProposedPrice').value = basePrice;
-            btnText.textContent = 'Pesan Sekarang';
-            if (btnNego && btnNormal) {
-                btnNormal.className = 'px-3 py-1 rounded-full text-[11.5px] font-bold bg-[#1B1E19] text-white cursor-pointer';
-                btnNego.className = 'px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#DCEAD0] text-[#2C502E] cursor-pointer';
-            }
-        }
-    }
-
-    function adjustNego(delta) {
-        currentNegoPrice = Math.max(minNegoPrice, Math.min(basePrice, currentNegoPrice + delta));
-        updateNegoDisplay();
-    }
+    const formatRupiah = (num) => 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
     function updateNegoDisplay() {
         document.getElementById('displayNegoPrice').textContent = formatRupiah(currentNegoPrice);
@@ -318,5 +272,43 @@
         const hemat = basePrice - currentNegoPrice;
         document.getElementById('displayHemat').textContent = hemat > 0 ? 'Hemat ' + formatRupiah(hemat) + ' per buah' : 'Harga Katalog Normal';
     }
+
+    document.querySelectorAll('[data-qty-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const valSpan = document.getElementById('qty-val');
+            const current = Math.max(1, Math.min(maxStock, (parseInt(valSpan.textContent) || 1) + Number(btn.dataset.qtyDelta)));
+            valSpan.textContent = current;
+            document.getElementById('inputQuantity').value = current;
+            const cartInput = document.getElementById('cartQuantityInput');
+            if (cartInput) cartInput.value = current;
+        });
+    });
+
+    document.querySelectorAll('[data-nego-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const active = btn.dataset.negoToggle === '1';
+            const box = document.getElementById('negoBox');
+            const btnNormal = document.getElementById('btnModeNormal');
+            const btnNego = document.getElementById('btnModeNego');
+            box?.classList.toggle('hidden', !active);
+            document.getElementById('inputIsNego').value = active ? '1' : '0';
+            currentNegoPrice = active ? Math.max(minNegoPrice, basePrice - 10000) : basePrice;
+            updateNegoDisplay();
+            document.getElementById('btnOrderText').textContent = active ? 'Ajukan Tawaran & Pesan' : 'Pesan Sekarang';
+            btnNego?.setAttribute('aria-pressed', String(active));
+            btnNormal?.setAttribute('aria-pressed', String(!active));
+            if (btnNego && btnNormal) {
+                btnNego.className = 'px-3 py-1 rounded-full text-[11.5px] cursor-pointer ' + (active ? 'font-bold bg-[#1B1E19] text-white' : 'font-semibold bg-[#DCEAD0] text-[#2C502E]');
+                btnNormal.className = 'px-3 py-1 rounded-full text-[11.5px] cursor-pointer ' + (!active ? 'font-bold bg-[#1B1E19] text-white' : 'font-semibold bg-[#DCEAD0] text-[#2C502E]');
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-nego-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            currentNegoPrice = Math.max(minNegoPrice, Math.min(basePrice, currentNegoPrice + Number(btn.dataset.negoDelta)));
+            updateNegoDisplay();
+        });
+    });
 </script>
 @endpush

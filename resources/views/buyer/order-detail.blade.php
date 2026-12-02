@@ -89,7 +89,7 @@
                                  class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
                             <div class="min-w-0">
                                 <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} ({{ $item->product->size ?? '-' }}) × {{ $item->quantity }}</p>
-                                <p class="text-[12px] text-[#556052]">Est. {{ number_format(($item->product->est_weight_gram ?? 2500) / 1000, 1, ',', '.') }} kg / buah</p>
+                                <p class="text-[12px] text-[#556052]">Est. {{ $item->product?->formatted_weight ?? '2,5 kg' }} / buah</p>
                             </div>
                         </div>
                         <span class="font-extrabold text-[15.5px] text-[#1B1E19] shrink-0">{{ numberToRupiah($item->price_at_purchase * $item->quantity) }}</span>
@@ -114,7 +114,7 @@
                         <span class="font-mono font-bold text-[14px] text-[#1B1E19] mt-0.5 block truncate">{{ $order->tracking_number ?? 'Belum tersedia' }}</span>
                     </div>
                     @if($order->tracking_number)
-                        <button type="button" data-tracking="{{ $order->tracking_number }}" onclick="navigator.clipboard?.writeText(this.dataset.tracking); this.innerText='Disalin!';"
+                        <button type="button" data-copy="{{ $order->tracking_number }}" aria-label="Salin nomor resi {{ $order->tracking_number }}"
                                 class="pill-btn-glass px-3 py-1 text-[11.5px] shrink-0 cursor-pointer">
                             Salin
                         </button>
@@ -144,26 +144,26 @@
                 @else
                     <form action="{{ route('buyer.review.store', $displayCode) }}" method="POST" class="space-y-4">
                         @csrf
-                        <div>
-                            <label class="block text-[13px] font-bold text-[#1B1E19] mb-2">Rating Kualitas Durian</label>
+                        <fieldset>
+                            <legend class="block text-[13px] font-bold text-[#1B1E19] mb-2">Rating Kualitas Durian</legend>
                             <div class="flex items-center gap-2" id="star-rating-container">
                                 @for ($i = 1; $i <= 5; $i++)
-                                    <button type="button" class="star-btn text-[#D4A017] hover:scale-110 transition-transform cursor-pointer" data-val="{{ $i }}" onclick="setRating({{ $i }})">
-                                        <span class="material-symbols-outlined text-[30px] star-icon" style="font-variation-settings:'FILL' 1">star</span>
+                                    <button type="button" class="star-btn text-[#D4A017] hover:scale-110 transition-transform cursor-pointer" data-val="{{ $i }}" aria-label="Beri {{ $i }} bintang" aria-pressed="{{ $i === 5 ? 'true' : 'false' }}">
+                                        <span aria-hidden="true" class="material-symbols-outlined text-[30px] star-icon" style="font-variation-settings:'FILL' 1">star</span>
                                     </button>
                                 @endfor
                                 <span class="text-[13.5px] font-bold text-[#1B1E19] ml-2" id="rating-label">5.0 (Sangat Puas)</span>
                             </div>
                             <input type="hidden" name="rating" id="rating-input" value="5">
-                        </div>
+                        </fieldset>
 
                         <div>
-                            <label class="block text-[13px] font-bold text-[#1B1E19] mb-1">Testimoni Anda</label>
-                            <textarea name="comment" rows="3" required placeholder="Ceritakan rasa, ketebalan daging, dan pengiriman..." class="glass-input w-full p-3 text-[13.5px]">{{ old('comment') }}</textarea>
+                            <label for="reviewCommentInput" class="block text-[13px] font-bold text-[#1B1E19] mb-1">Testimoni Anda</label>
+                            <textarea id="reviewCommentInput" name="comment" rows="3" required placeholder="Ceritakan rasa, ketebalan daging, dan pengiriman..." class="glass-input w-full p-3 text-[13.5px]">{{ old('comment') }}</textarea>
                         </div>
 
                         <button type="submit" class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-2 cursor-pointer">
-                            <span class="material-symbols-outlined text-[17px]">send</span>
+                            <span aria-hidden="true" class="material-symbols-outlined text-[17px]">send</span>
                             <span>Kirim Ulasan Buah</span>
                         </button>
                     </form>
@@ -222,20 +222,25 @@
 
 @push('scripts')
 <script>
-    function setRating(val) {
-        document.getElementById('rating-input').value = val;
-        const labels = {
-            1: '1.0 (Kecewa)',
-            2: '2.0 (Kurang Puas)',
-            3: '3.0 (Cukup Baik)',
-            4: '4.0 (Puas & Lezat)',
-            5: '5.0 (Sangat Puas)'
-        };
-        document.getElementById('rating-label').textContent = labels[val] || val + '.0';
-        document.querySelectorAll('.star-btn').forEach((btn, idx) => {
-            const icon = btn.querySelector('.star-icon');
-            icon.style.color = idx < val ? '#D4A017' : '#D7DDD0';
+    const ratingLabels = {
+        1: '1.0 (Kecewa)',
+        2: '2.0 (Kurang Puas)',
+        3: '3.0 (Cukup Baik)',
+        4: '4.0 (Puas & Lezat)',
+        5: '5.0 (Sangat Puas)'
+    };
+
+    document.querySelectorAll('.star-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const val = Number(btn.dataset.val);
+            document.getElementById('rating-input').value = val;
+            document.getElementById('rating-label').textContent = ratingLabels[val] || val + '.0';
+            document.querySelectorAll('.star-btn').forEach((star, idx) => {
+                star.setAttribute('aria-pressed', String(idx + 1 === val));
+                const icon = star.querySelector('.star-icon');
+                if (icon) icon.style.color = idx < val ? '#D4A017' : '#D7DDD0';
+            });
         });
-    }
+    });
 </script>
 @endpush

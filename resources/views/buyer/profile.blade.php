@@ -62,8 +62,8 @@
 
     {{-- KANAN (7 COLS): KARTU ALAMAT & NAVIGASI CEPAT KONSUMEN --}}
     <div class="lg:col-span-7 space-y-4">
-        {{-- Alamat Utama --}}
-        <div class="glass-card p-6">
+        {{-- Alamat Utama (Menggunakan komponen modul x-card) --}}
+        <x-card>
             <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[#2C502E]">Alamat Pengiriman Utama</span>
                 @if($primaryAddr)
@@ -88,7 +88,7 @@
             @else
                 <p class="text-[14.5px] font-semibold text-[#1B1E19]">{{ $user->address ?: 'Belum ada alamat tersimpan — akan disimpan otomatis saat checkout pertama.' }}</p>
             @endif
-        </div>
+        </x-card>
 
         @if($user->role === 'buyer')
             <div class="glass-card p-5 flex items-center justify-between gap-4">

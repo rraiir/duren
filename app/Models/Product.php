@@ -115,7 +115,7 @@ class Product extends Model
      */
     public function isReady(): bool
     {
-        return $this->type === 'ready';
+        return $this->type === self::TYPE_READY;
     }
 
     /**
@@ -123,7 +123,7 @@ class Product extends Model
      */
     public function isPreorder(): bool
     {
-        return $this->type === 'preorder';
+        return $this->type === self::TYPE_PREORDER;
     }
 
     /**

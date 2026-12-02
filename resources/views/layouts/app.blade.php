@@ -40,28 +40,28 @@
                 {{-- Pesan Flash Terpusat Bergaya Glass Pill --}}
                 @if(session('success'))
                     <div id="flash-success" role="status" class="mb-6 flex items-center gap-3 px-4 py-3 rounded-[18px] bg-[#DCEAD0]/90 backdrop-blur-md border border-white text-[#1B1E19] shadow-sm">
-                        <span class="material-symbols-outlined text-[#2C502E] text-[20px] shrink-0">check_circle</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-[#2C502E] text-[20px] shrink-0">check_circle</span>
                         <span class="text-[13.5px] font-semibold leading-snug">{{ session('success') }}</span>
-                        <button type="button" onclick="document.getElementById('flash-success').remove()" aria-label="Tutup notifikasi" class="ml-auto text-[#3E473B] hover:text-[#1B1E19] shrink-0 cursor-pointer">
-                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        <button type="button" data-dismiss="flash-success" aria-label="Tutup notifikasi" class="ml-auto text-[#3E473B] hover:text-[#1B1E19] shrink-0 cursor-pointer">
+                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
                         </button>
                     </div>
                 @endif
                 @if(session('error'))
                     <div id="flash-error" role="alert" class="mb-6 flex items-center gap-3 px-4 py-3 rounded-[18px] bg-[#FEE4E2]/90 backdrop-blur-md border border-white text-[#912018] shadow-sm">
-                        <span class="material-symbols-outlined text-[#B42318] text-[20px] shrink-0">error</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-[#B42318] text-[20px] shrink-0">error</span>
                         <span class="text-[13.5px] font-semibold leading-snug">{{ session('error') }}</span>
-                        <button type="button" onclick="document.getElementById('flash-error').remove()" aria-label="Tutup notifikasi" class="ml-auto text-[#912018] hover:opacity-70 shrink-0 cursor-pointer">
-                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        <button type="button" data-dismiss="flash-error" aria-label="Tutup notifikasi" class="ml-auto text-[#912018] hover:opacity-70 shrink-0 cursor-pointer">
+                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
                         </button>
                     </div>
                 @endif
                 @if(session('info'))
                     <div id="flash-info" role="status" class="mb-6 flex items-center gap-3 px-4 py-3 rounded-[18px] bg-white/85 backdrop-blur-md border border-white text-[#1B1E19] shadow-sm">
-                        <span class="material-symbols-outlined text-[#2C502E] text-[20px] shrink-0">info</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-[#2C502E] text-[20px] shrink-0">info</span>
                         <span class="text-[13.5px] font-semibold leading-snug">{{ session('info') }}</span>
-                        <button type="button" onclick="document.getElementById('flash-info').remove()" aria-label="Tutup notifikasi" class="ml-auto text-[#556052] hover:text-[#1B1E19] shrink-0 cursor-pointer">
-                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        <button type="button" data-dismiss="flash-info" aria-label="Tutup notifikasi" class="ml-auto text-[#556052] hover:text-[#1B1E19] shrink-0 cursor-pointer">
+                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
                         </button>
                     </div>
                 @endif

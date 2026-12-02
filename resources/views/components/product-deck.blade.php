@@ -12,143 +12,184 @@
 @endphp
 
 @if($slides->isNotEmpty())
-<div id="{{ $deckId }}" class="w-full {{ $maxWidth }} mx-auto select-none" data-product-deck tabindex="0" aria-roledescription="carousel" aria-label="{{ $badgeText }}">
+<section id="{{ $deckId }}" class="w-full {{ $maxWidth }} mx-auto select-none" data-product-deck aria-roledescription="carousel" aria-label="{{ $badgeText }}">
     {{-- Kartu Tumpuk 3 Lapis (Stacked Glass Showcase Deck) --}}
     <div class="relative pt-5">
         <div aria-hidden="true" class="pointer-events-none absolute top-0 inset-x-7 h-10 rounded-t-[26px] bg-[#C5D8BC]/90 border border-white/75"></div>
         <div aria-hidden="true" class="pointer-events-none absolute top-2.5 inset-x-3.5 h-10 rounded-t-[26px] bg-[#8EAF7E] border border-white/50"></div>
 
-        <div class="relative bg-[#2C502E] rounded-[30px] p-4 border border-[#A8E832]/40 shadow-[0_20px_42px_rgba(20,36,20,0.2)] overflow-hidden" style="touch-action: pan-y;">
-            @foreach($slides as $idx => $p)
-                @php
-                    $detailUrl = $isBuyer ? route('buyer.product.show', $p->id) : url('/login');
-                    $checkoutUrl = $isBuyer ? route('buyer.checkout', ['product_id' => $p->id]) : url('/login');
-                @endphp
-                <div class="deck-slide {{ $idx === 0 ? 'block' : 'hidden' }} transition-opacity duration-300" data-slide-index="{{ $idx }}">
-                    <div class="flex items-center justify-between mb-3 px-1">
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/40 text-[11.5px] font-semibold text-white">
-                            <span class="w-2 h-2 rounded-full bg-[#A8E832]"></span>
-                            <span>{{ $badgeText }}</span>
-                        </span>
-                        <a href="{{ $detailUrl }}" aria-label="Buka detail {{ $p->name }}" class="w-9 h-9 rounded-full bg-white text-[#1B1E19] flex items-center justify-center shadow-xs hover:scale-105 transition-transform">
-                            <span class="material-symbols-outlined text-[18px]">north_east</span>
-                        </a>
-                    </div>
-
-                    <div class="bg-[#F8FAF5] rounded-[22px] p-4">
-                        <a href="{{ $detailUrl }}" class="block aspect-square rounded-[16px] overflow-hidden bg-[#F7F9F4]">
-                            <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->size }}" class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300 pointer-events-none">
-                        </a>
-
-                        <div class="mt-4">
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <span class="text-[11.5px] font-bold text-[#2C502E] bg-[#DCEAD0] px-2.5 py-0.5 rounded-full">
-                                    Uk. {{ $p->size }} • {{ $p->formatted_weight }}
-                                </span>
-                                <span class="text-[12px] font-semibold text-[#556052]">
-                                    {{ $p->isPreorder() ? 'Kuota: ' . $p->stock : 'Stok: ' . $p->stock }}
-                                </span>
-                            </div>
-
-                            <div class="flex items-baseline justify-between gap-2 mt-2">
-                                <a href="{{ $detailUrl }}" class="font-extrabold text-[17px] text-[#1B1E19] hover:text-[#2C502E] truncate">
-                                    {{ $p->name }}
-                                </a>
-                                <span class="font-extrabold text-[16.5px] text-[#2C502E] shrink-0">{{ numberToRupiah($p->price) }}</span>
-                            </div>
-
-                            @if($showQuickBuy)
-                                <p class="text-[12px] text-[#556052] mt-1 line-clamp-2 min-h-[34px]">
-                                    {{ $p->description ?: 'Durian utuh matang pohon pilihan dengan daging tebal creamy.' }}
-                                </p>
-                                @if($p->stock > 0)
-                                    <a href="{{ $checkoutUrl }}" class="pill-btn-dark w-full h-11 mt-3.5 text-[13px] inline-flex items-center justify-center gap-1.5">
-                                        <span>Pesan Cepat</span>
-                                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                                    </a>
-                                @endif
-                            @endif
+        <div class="relative bg-[#2C502E] rounded-[30px] border border-[#A8E832]/40 shadow-[0_20px_42px_rgba(20,36,20,0.2)] overflow-hidden">
+            <div class="deck-track" tabindex="0" role="group" aria-label="Daftar produk {{ $badgeText }}">
+                @foreach($slides as $idx => $p)
+                    @php
+                        $detailUrl = $isBuyer ? route('buyer.product.show', $p->id) : url('/login');
+                        $checkoutUrl = $isBuyer ? route('buyer.checkout', ['product_id' => $p->id]) : url('/login');
+                    @endphp
+                    <article class="deck-slide p-4" role="group" aria-roledescription="slide" aria-label="{{ $idx + 1 }} dari {{ $slides->count() }}: {{ $p->name }}" data-slide-index="{{ $idx }}">
+                        <div class="flex items-center justify-between mb-3 px-1">
+                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/40 text-[11.5px] font-semibold text-white">
+                                <span aria-hidden="true" class="w-2 h-2 rounded-full bg-[#A8E832]"></span>
+                                <span>{{ $badgeText }}</span>
+                            </span>
+                            <a href="{{ $detailUrl }}" aria-label="Buka detail {{ $p->name }} {{ $p->size }}" class="w-9 h-9 rounded-full bg-white text-[#1B1E19] flex items-center justify-center shadow-xs hover:scale-105 transition-transform">
+                                <span aria-hidden="true" class="material-symbols-outlined text-[18px]">north_east</span>
+                            </a>
                         </div>
-                    </div>
-                </div>
-            @endforeach
+
+                        <div class="bg-[#F8FAF5] rounded-[22px] p-4">
+                            <a href="{{ $detailUrl }}" class="block aspect-square rounded-[16px] overflow-hidden bg-[#F7F9F4]">
+                                <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->size }}"
+                                     @if($idx === 0) fetchpriority="high" loading="eager" @else fetchpriority="low" loading="lazy" @endif
+                                     decoding="async"
+                                     class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300">
+                            </a>
+
+                            <div class="mt-4">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-[11.5px] font-bold text-[#2C502E] bg-[#DCEAD0] px-2.5 py-0.5 rounded-full">
+                                        Uk. {{ $p->size }} • {{ $p->formatted_weight }}
+                                    </span>
+                                    <span class="text-[12px] font-semibold text-[#556052]">
+                                        {{ $p->isPreorder() ? 'Kuota: ' . $p->stock : 'Stok: ' . $p->stock }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-baseline justify-between gap-2 mt-2">
+                                    <a href="{{ $detailUrl }}" class="font-extrabold text-[17px] text-[#1B1E19] hover:text-[#2C502E] truncate">
+                                        {{ $p->name }}
+                                    </a>
+                                    <span class="font-extrabold text-[16.5px] text-[#2C502E] shrink-0">{{ numberToRupiah($p->price) }}</span>
+                                </div>
+
+                                @if($showQuickBuy)
+                                    <p class="text-[12px] text-[#556052] mt-1 line-clamp-2 min-h-[34px]">
+                                        {{ $p->description ?: 'Durian utuh matang pohon pilihan dengan daging tebal creamy.' }}
+                                    </p>
+                                    @if($p->stock > 0)
+                                        <a href="{{ $checkoutUrl }}" class="pill-btn-dark w-full h-11 mt-3.5 text-[13px] inline-flex items-center justify-center gap-1.5">
+                                            <span>Pesan Cepat</span>
+                                            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                        </a>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
         </div>
     </div>
 
+    <p class="sr-only" role="status" aria-live="polite" data-deck-status></p>
+
     {{-- Bilah Kontrol Geser (<  ● • • •  >) --}}
     @if($slides->count() > 1)
-        <div class="mt-4 flex items-center justify-center gap-3">
+        <div class="mt-4 flex items-center justify-center gap-2">
             <button type="button" data-deck-prev aria-label="Produk sebelumnya"
                     class="pill-btn-glass w-9 h-7 flex items-center justify-center text-[#1B1E19] cursor-pointer">
-                <span class="material-symbols-outlined text-[17px]">chevron_left</span>
+                <span aria-hidden="true" class="material-symbols-outlined text-[17px]">chevron_left</span>
             </button>
 
-            <div class="flex items-center gap-1.5" role="tablist" aria-label="Pilih produk sorotan">
+            <nav class="flex items-center" aria-label="Pilih produk sorotan">
                 @foreach($slides as $idx => $p)
                     <button type="button" data-deck-dot="{{ $idx }}"
                             aria-label="Tampilkan {{ $p->name }} {{ $p->size }}"
-                            aria-selected="{{ $idx === 0 ? 'true' : 'false' }}"
-                            class="deck-dot h-2 rounded-full transition-all duration-200 cursor-pointer {{ $idx === 0 ? 'w-6 bg-[#2C502E]' : 'w-2 bg-[#C5D2BE] hover:bg-[#8EAF7E]' }}"></button>
+                            @if($idx === 0) aria-current="true" @endif
+                            class="deck-dot min-w-6 min-h-6 flex items-center justify-center cursor-pointer group">
+                        <span class="deck-dot-pill block h-2 rounded-full transition-all duration-200 {{ $idx === 0 ? 'w-6 bg-[#2C502E]' : 'w-2 bg-[#C5D2BE] group-hover:bg-[#8EAF7E]' }}"></span>
+                    </button>
                 @endforeach
-            </div>
+            </nav>
 
             <button type="button" data-deck-next aria-label="Produk berikutnya"
                     class="w-9 h-7 rounded-full bg-[#1B1E19] hover:bg-[#2C502E] text-white flex items-center justify-center transition-colors cursor-pointer">
-                <span class="material-symbols-outlined text-[17px]">chevron_right</span>
+                <span aria-hidden="true" class="material-symbols-outlined text-[17px]">chevron_right</span>
             </button>
         </div>
     @endif
-</div>
+</section>
 @endif
 
 @once
 @push('scripts')
 <script>
     document.querySelectorAll('[data-product-deck]').forEach((deck) => {
+        const track = deck.querySelector('.deck-track');
         const slides = Array.from(deck.querySelectorAll('.deck-slide'));
         const dots = Array.from(deck.querySelectorAll('.deck-dot'));
-        if (slides.length <= 1) return;
+        const statusEl = deck.querySelector('[data-deck-status]');
+        if (!track || slides.length <= 1) return;
 
         let active = 0;
-        let pointerStartX = null;
+        let lastAnnounced = 0;
+
+        const syncDots = (idx) => {
+            active = idx;
+            dots.forEach((dot, i) => {
+                const isActive = i === idx;
+                if (isActive) {
+                    dot.setAttribute('aria-current', 'true');
+                } else {
+                    dot.removeAttribute('aria-current');
+                }
+                const pill = dot.querySelector('.deck-dot-pill');
+                if (pill) {
+                    pill.className = isActive
+                        ? 'deck-dot-pill block h-2 rounded-full transition-all duration-200 w-6 bg-[#2C502E]'
+                        : 'deck-dot-pill block h-2 rounded-full transition-all duration-200 w-2 bg-[#C5D2BE] group-hover:bg-[#8EAF7E]';
+                }
+            });
+        };
+
+        const announce = (idx) => {
+            if (idx === lastAnnounced || !statusEl) return;
+            lastAnnounced = idx;
+            statusEl.textContent = slides[idx]?.getAttribute('aria-label') || '';
+        };
 
         const goTo = (nextIdx) => {
-            active = (nextIdx + slides.length) % slides.length;
-            slides.forEach((slide, i) => {
-                slide.classList.toggle('hidden', i !== active);
-                slide.classList.toggle('block', i === active);
-            });
-            dots.forEach((dot, i) => {
-                const isActive = i === active;
-                dot.setAttribute('aria-selected', String(isActive));
-                dot.className = isActive
-                    ? 'deck-dot h-2 rounded-full transition-all duration-200 cursor-pointer w-6 bg-[#2C502E]'
-                    : 'deck-dot h-2 rounded-full transition-all duration-200 cursor-pointer w-2 bg-[#C5D2BE] hover:bg-[#8EAF7E]';
-            });
+            const target = (nextIdx + slides.length) % slides.length;
+            syncDots(target);
+            track.scrollTo({ left: target * track.clientWidth });
+            if (!('onscrollend' in window)) announce(target);
         };
 
         deck.querySelector('[data-deck-prev]')?.addEventListener('click', () => goTo(active - 1));
         deck.querySelector('[data-deck-next]')?.addEventListener('click', () => goTo(active + 1));
         dots.forEach((dot, idx) => dot.addEventListener('click', () => goTo(idx)));
 
-        deck.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') goTo(active - 1);
-            if (e.key === 'ArrowRight') goTo(active + 1);
+        track.addEventListener('keydown', (e) => {
+            if (e.target.closest('a, button') && e.target !== track) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(active - 1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); goTo(active + 1); }
         });
 
-        deck.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('a, button')) return;
-            pointerStartX = e.clientX;
-        });
+        let rafPending = false;
+        let scrollTimer = null;
+        const nearestIndex = () => Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
 
-        deck.addEventListener('pointerup', (e) => {
-            if (pointerStartX === null) return;
-            const deltaX = e.clientX - pointerStartX;
-            pointerStartX = null;
-            if (Math.abs(deltaX) >= 36) {
-                goTo(deltaX < 0 ? active + 1 : active - 1);
+        track.addEventListener('scroll', () => {
+            if (!rafPending) {
+                rafPending = true;
+                requestAnimationFrame(() => {
+                    rafPending = false;
+                    const idx = nearestIndex();
+                    if (idx !== active) syncDots(idx);
+                });
             }
-        });
+            if (!('onscrollend' in window)) {
+                clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(() => announce(nearestIndex()), 140);
+            }
+        }, { passive: true });
+
+        if ('onscrollend' in window) {
+            track.addEventListener('scrollend', () => {
+                const idx = nearestIndex();
+                syncDots(idx);
+                announce(idx);
+            });
+        }
     });
 </script>
 @endpush

@@ -20,11 +20,13 @@
         Semua ({{ isset($orders) ? $orders->count() : 0 }})
     </button>
     <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="waiting_price_approval" type="button">Nego Harga</button>
-    <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="waiting_payment" type="button">Menunggu Bayar</button>
+    <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="waiting_payment,payment_rejected" type="button">Menunggu Bayar</button>
     <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="waiting_verification" type="button">Verifikasi</button>
+    <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="waiting_shipping_fee" type="button">Menunggu Ongkir</button>
     <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="processing" type="button">Diproses</button>
     <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="shipped" type="button">Dikirim</button>
     <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="completed" type="button">Selesai</button>
+    <button class="order-filter-btn pill-btn-glass px-4 py-2 text-[12.5px] font-semibold cursor-pointer" data-filter="cancelled" type="button">Batal</button>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -109,9 +111,9 @@
                     Pesanan Berjalan
                 </span>
                 <h2 class="font-extrabold text-[19px] text-white leading-snug">{{ $activeOrder->code }}</h2>
-                <p class="text-[12.5px] text-[#DCEAD0]">
-                    Status saat ini: <strong class="text-white">{{ strtoupper(str_replace('_', ' ', $activeOrder->status)) }}</strong>
-                </p>
+                <div class="pt-0.5">
+                    <x-badge-status :type="$activeOrder->status" />
+                </div>
                 @if($activeOrder->courier_name)
                     <p class="text-[12px] text-[#A8E832] font-semibold">Kurir: {{ $activeOrder->courier_name }}</p>
                 @endif
@@ -182,10 +184,10 @@
             btn.className = 'order-filter-btn px-4 py-2 rounded-full text-[12.5px] font-bold bg-[#1B1E19] text-white cursor-pointer';
             btn.setAttribute('aria-pressed', 'true');
 
-            const filter = btn.getAttribute('data-filter');
+            const allowed = (btn.getAttribute('data-filter') || 'all').split(',');
             cards.forEach((card) => {
                 const status = card.getAttribute('data-status');
-                card.style.display = (filter === 'all' || status === filter) ? '' : 'none';
+                card.hidden = !(allowed.includes('all') || allowed.includes(status));
             });
         });
     });

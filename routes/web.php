@@ -30,8 +30,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/daftar', [AuthController::class, 'register']);
 });
 
-// Logout
-Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+// Logout (mutasi sesi wajib via POST + CSRF)
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Area Pembeli (wajib login & peran buyer)
 Route::middleware(['auth', 'buyer'])->group(function () {

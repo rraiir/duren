@@ -3,10 +3,6 @@
 @section('title', 'Pengaturan Toko — DuREN Admin')
 
 @section('content')
-@php
-    $hasCustomQris = $setting->qris_image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($setting->qris_image_path);
-@endphp
-
 <div class="space-y-6 max-w-[820px]">
     <div>
         <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Pengaturan Toko</h1>
@@ -23,7 +19,7 @@
                 <p class="text-[12px] text-[#556052] mb-3">Ditampilkan kepada pembeli saat halaman tagihan QRIS dibuka.</p>
                 <div class="flex flex-wrap items-center gap-5">
                     <div class="w-32 h-32 glass-card-inset flex flex-col items-center justify-center p-2 text-center overflow-hidden bg-white">
-                        <img src="{{ $hasCustomQris ? asset('storage/' . $setting->qris_image_path) : asset('images/qris-duren.jpg') }}" alt="Preview QRIS DuREN" class="w-full h-full object-contain rounded-[10px]">
+                        <img src="{{ $setting->qris_url }}" alt="Preview QRIS DuREN" class="w-full h-full object-contain rounded-[10px]">
                     </div>
                     <div class="space-y-2">
                         <label for="qris-image" class="pill-btn-glass h-10 px-4 text-[12.5px] inline-flex items-center gap-2 cursor-pointer">

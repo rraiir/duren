@@ -19,10 +19,14 @@ class DashboardController extends Controller
      */
     public function adminDashboard()
     {
-        $needVerifyCount = Order::where('status', 'waiting_verification')->count();
-        $activeOrdersCount = Order::whereIn('status', ['waiting_shipping_fee', 'processing', 'shipped'])->count();
-        $readyStockCount = Product::where('type', 'ready')->where('is_active', true)->sum('stock');
-        $monthlyRevenue = Order::where('status', 'completed')
+        $needVerifyCount = Order::where('status', Order::STATUS_WAITING_VERIFICATION)->count();
+        $activeOrdersCount = Order::whereIn('status', [
+            Order::STATUS_WAITING_SHIPPING_FEE,
+            Order::STATUS_PROCESSING,
+            Order::STATUS_SHIPPED,
+        ])->count();
+        $readyStockCount = Product::where('type', Product::TYPE_READY)->where('is_active', true)->sum('stock');
+        $monthlyRevenue = Order::where('status', Order::STATUS_COMPLETED)
             ->whereYear('completed_at', Carbon::now()->year)
             ->whereMonth('completed_at', Carbon::now()->month)
             ->sum('total_price');
@@ -71,19 +75,22 @@ class DashboardController extends Controller
 
         if ($user->isBuyer()) {
             $user->load(['primaryAddress', 'addresses']);
-            $totalOrders     = Order::where('user_id', $user->id)->count();
-            $completedOrders = Order::where('user_id', $user->id)->where('status', 'completed')->count();
-            $activeOrders    = Order::where('user_id', $user->id)
-                ->whereIn('status', [
-                    Order::STATUS_WAITING_PRICE_APPROVAL,
-                    Order::STATUS_WAITING_PAYMENT,
-                    Order::STATUS_WAITING_VERIFICATION,
-                    'waiting_shipping_fee',
-                    Order::STATUS_PROCESSING,
-                    Order::STATUS_SHIPPED,
-                ])
-                ->count();
-            $cancelledOrders = Order::where('user_id', $user->id)->where('status', 'cancelled')->count();
+            $byStatus = Order::where('user_id', $user->id)
+                ->selectRaw('status, COUNT(*) as total')
+                ->groupBy('status')
+                ->pluck('total', 'status');
+
+            $totalOrders     = (int) $byStatus->sum();
+            $completedOrders = (int) ($byStatus[Order::STATUS_COMPLETED] ?? 0);
+            $cancelledOrders = (int) ($byStatus[Order::STATUS_CANCELLED] ?? 0);
+            $activeOrders    = collect([
+                Order::STATUS_WAITING_PRICE_APPROVAL,
+                Order::STATUS_WAITING_PAYMENT,
+                Order::STATUS_WAITING_VERIFICATION,
+                Order::STATUS_WAITING_SHIPPING_FEE,
+                Order::STATUS_PROCESSING,
+                Order::STATUS_SHIPPED,
+            ])->sum(fn ($status) => (int) ($byStatus[$status] ?? 0));
         }
 
         return view('buyer.profile', compact(
@@ -96,48 +103,16 @@ class DashboardController extends Controller
     }
 
     /**
-     * Tampilkan dashboard ringkasan untuk pembeli.
+     * Tampilkan beranda ringkas untuk pembeli.
      */
     public function buyerDashboard()
     {
-        $userId = Auth::id();
-
-        $waitingPaymentCount = Order::where('user_id', $userId)
-            ->whereIn('status', ['waiting_payment', 'payment_rejected'])
-            ->count();
-
-        $waitingVerificationCount = Order::where('user_id', $userId)
-            ->where('status', 'waiting_verification')
-            ->count();
-
-        $activeCount = Order::where('user_id', $userId)
-            ->whereIn('status', ['waiting_price_approval', 'waiting_shipping_fee', 'processing', 'shipped'])
-            ->count();
-
-        $completedCount = Order::where('user_id', $userId)
-            ->where('status', 'completed')
-            ->count();
-
         $latestOrder = Order::with(['orderItems.product'])
-            ->where('user_id', $userId)
+            ->where('user_id', Auth::id())
             ->orderByDesc('created_at')
             ->first();
 
-        $orderHistory = Order::with(['orderItems.product'])
-            ->where('user_id', $userId)
-            ->orderByDesc('created_at')
-            ->skip(1)
-            ->take(3)
-            ->get();
-
-        return view('buyer.dashboard', compact(
-            'waitingPaymentCount',
-            'waitingVerificationCount',
-            'activeCount',
-            'completedCount',
-            'latestOrder',
-            'orderHistory'
-        ));
+        return view('buyer.dashboard', compact('latestOrder'));
     }
 
     /**
@@ -170,7 +145,7 @@ class DashboardController extends Controller
         $completedRevenue = (int) (clone $completedQuery)->sum('total_price');
         $completedCount = (clone $completedQuery)->count();
         $totalOrdersCount = (clone $baseQuery)->count();
-        $cancelledCount = (clone $baseQuery)->whereIn('status', [Order::STATUS_CANCELLED, 'payment_rejected'])->count();
+        $cancelledCount = (clone $baseQuery)->whereIn('status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED])->count();
         $activeCount = max(0, $totalOrdersCount - $completedCount - $cancelledCount);
 
         $topProducts = OrderItem::with('product')
@@ -180,7 +155,7 @@ class DashboardController extends Controller
                 DB::raw('SUM(quantity * price_at_purchase) as total_sales')
             )
             ->whereHas('order', function ($q) use ($period) {
-                $q->whereNotIn('status', [Order::STATUS_CANCELLED, 'payment_rejected']);
+                $q->whereNotIn('status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED]);
                 if ($period === 'month') {
                     $q->whereYear('created_at', Carbon::now()->year)
                         ->whereMonth('created_at', Carbon::now()->month);

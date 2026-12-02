@@ -14,7 +14,9 @@ class Order extends Model
      */
     public const STATUS_WAITING_PAYMENT = 'waiting_payment';
     public const STATUS_WAITING_PRICE_APPROVAL = 'waiting_price_approval';
+    public const STATUS_PAYMENT_REJECTED = 'payment_rejected';
     public const STATUS_WAITING_VERIFICATION = 'waiting_verification';
+    public const STATUS_WAITING_SHIPPING_FEE = 'waiting_shipping_fee';
     public const STATUS_PROCESSING = 'processing';
     public const STATUS_SHIPPED = 'shipped';
     public const STATUS_COMPLETED = 'completed';
@@ -73,6 +75,7 @@ class Order extends Model
     {
         return [
             'total_price' => 'integer',
+            'proposed_price' => 'integer',
             'proof_upload_count' => 'integer',
             'checkout_at' => 'datetime',
             'pay_deadline' => 'datetime',

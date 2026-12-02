@@ -47,11 +47,11 @@
             <div class="flex items-center gap-2 shrink-0">
                 @auth
                     <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('buyer.catalog') }}" class="glass-nav-admin px-4 py-[8px] rounded-full text-[12.5px] font-semibold flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[16px]">{{ auth()->user()->role === 'admin' ? 'space_dashboard' : 'storefront' }}</span>
+                        <span aria-hidden="true" class="material-symbols-outlined text-[16px]">{{ auth()->user()->role === 'admin' ? 'space_dashboard' : 'storefront' }}</span>
                         <span>{{ auth()->user()->role === 'admin' ? 'Portal Admin' : 'Katalog Toko' }}</span>
                     </a>
-                    <a href="{{ auth()->user()->role === 'admin' ? route('admin.profile') : route('buyer.profile') }}" class="w-9 h-9 rounded-full overflow-hidden border border-white/80 shrink-0 hidden sm:block">
-                        <img src="{{ asset(auth()->user()->role === 'admin' ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg') }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover">
+                    <a href="{{ auth()->user()->role === 'admin' ? route('admin.profile') : route('buyer.profile') }}" aria-label="Profil {{ auth()->user()->name }}" class="w-9 h-9 rounded-full overflow-hidden border border-white/80 shrink-0 hidden sm:block">
+                        <img src="{{ asset(auth()->user()->role === 'admin' ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg') }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover object-top">
                     </a>
                 @else
                     <a href="{{ url('/login') }}" class="glass-nav-pill hidden sm:inline-flex items-center px-4 py-[8px] rounded-full text-[13px] font-medium">
