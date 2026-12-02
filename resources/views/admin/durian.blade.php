@@ -63,22 +63,36 @@
 
     <!-- 3. KARTU TABEL DURIAN -->
     <div class="custom-card !p-6 flex flex-col">
-        <div class="w-full overflow-x-auto">
+        <div tabindex="0" role="region" aria-label="Tabel daftar varian durian" class="w-full overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="h-11 bg-[#F8FAF2] rounded-[12px]">
-                        <th class="px-4 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider rounded-l-[12px]">Varian</th>
-                        <th class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider text-center">Ukuran</th>
-                        <th class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Est. Berat</th>
-                        <th class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Harga</th>
-                        <th class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Stok</th>
-                        <th class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Tipe</th>
-                        <th class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Status</th>
-                        <th class="px-4 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider text-right rounded-r-[12px]">Aksi</th>
+                        <th scope="col" class="px-4 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider rounded-l-[12px]">Varian</th>
+                        <th scope="col" class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider text-center">Ukuran</th>
+                        <th scope="col" class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Est. Berat</th>
+                        <th scope="col" class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Harga</th>
+                        <th scope="col" class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Stok</th>
+                        <th scope="col" class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Tipe</th>
+                        <th scope="col" class="px-3 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider">Status</th>
+                        <th scope="col" class="px-4 py-2 text-[12px] font-medium text-[#6B7366] uppercase tracking-wider text-right rounded-r-[12px]">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#E4E9DA] text-[14px] text-[#1F261D]">
                     @forelse ($products as $p)
+                        @php
+                            $productPayload = [
+                                'id' => $p->id,
+                                'name' => $p->name,
+                                'size' => $p->size,
+                                'weight' => $p->est_weight_gram,
+                                'price' => number_format($p->price, 0, ',', '.'),
+                                'stock' => $p->stock,
+                                'type' => $p->type,
+                                'eta' => $p->eta_text ?? '',
+                                'description' => $p->description ?? '',
+                                'is_active' => (bool) $p->is_active,
+                            ];
+                        @endphp
                         <tr class="h-16 hover:bg-[#F8FAF2] transition-colors {{ ! $p->is_active ? 'opacity-75' : '' }}">
                             <td class="px-4 py-3 font-semibold {{ $p->is_active ? 'text-[#1F261D]' : 'text-[#6B7366]' }}">
                                 {{ $p->name }}
@@ -105,12 +119,12 @@
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <div class="inline-flex items-center space-x-1.5">
-                                    <button class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] hover:bg-white text-[#4A5246] hover:text-[#1F261D] flex items-center justify-center transition-colors cursor-pointer" title="Ubah data" type="button" onclick="openDrawer('{{ $p->id }}', '{{ addslashes($p->name) }}', '{{ $p->size }}', '{{ $p->est_weight_gram }}', '{{ number_format($p->price, 0, ',', '.') }}', '{{ $p->stock }}', '{{ $p->type }}', '{{ addslashes($p->eta_text ?? '') }}', '{{ addslashes($p->description ?? '') }}', {{ $p->is_active ? 'true' : 'false' }})">
+                                    <button aria-label="Ubah {{ $p->name }} {{ $p->size }}" class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] hover:bg-white text-[#4A5246] hover:text-[#1F261D] flex items-center justify-center transition-colors cursor-pointer" title="Ubah data" type="button" data-durian='@json($productPayload)' onclick="openDrawer(JSON.parse(this.dataset.durian))">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </button>
                                     <form method="POST" action="{{ route('admin.durian.toggle', $p->id) }}" class="inline">
                                         @csrf
-                                        <button class="w-9 h-9 rounded-[12px] {{ $p->is_active ? 'bg-[#F8FAF2] border border-[#E4E9DA] hover:bg-white text-[#4A5246]' : 'bg-[#E3F1DC] border border-[#B7D7A8] hover:bg-[#cfe6c5] text-[#1F3318]' }} flex items-center justify-center transition-colors cursor-pointer" title="{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan kembali' }}" type="submit">
+                                        <button aria-label="{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan kembali' }} {{ $p->name }} {{ $p->size }}" class="w-9 h-9 rounded-[12px] {{ $p->is_active ? 'bg-[#F8FAF2] border border-[#E4E9DA] hover:bg-white text-[#4A5246]' : 'bg-[#E3F1DC] border border-[#B7D7A8] hover:bg-[#cfe6c5] text-[#1F3318]' }} flex items-center justify-center transition-colors cursor-pointer" title="{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan kembali' }}" type="submit">
                                             <span class="material-symbols-outlined text-[18px]">{{ $p->is_active ? 'visibility_off' : 'visibility' }}</span>
                                         </button>
                                     </form>
@@ -130,25 +144,19 @@
     </div>
 </div>
 
-<!-- ==================== DRAWER PANEL TAMBAH/UBAH DURIAN ==================== -->
-<!-- Backdrop -->
-<div class="fixed inset-0 bg-black/30 backdrop-blur-xs z-50 transition-opacity duration-300 opacity-0 pointer-events-none" id="drawerBackdrop" onclick="closeDrawer()"></div>
-
-<!-- Slide-over Container -->
-<div class="fixed inset-y-0 right-0 max-w-full flex z-50 pointer-events-none">
-    <div class="w-screen max-w-[480px] bg-white border-l border-[#E4E9DA] shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out pointer-events-auto" id="drawerPanel">
-        <!-- Header Drawer -->
-        <div class="p-6 border-b border-[#E4E9DA] flex items-center justify-between">
+<!-- Native Dialog Drawer Tambah / Ubah Durian -->
+<dialog id="durianDialog" class="duren-drawer border-l border-[#E4E9DA] shadow-2xl" closedby="any" aria-labelledby="drawerTitle">
+    <div class="flex flex-col justify-between h-full w-full bg-white">
+        <div class="p-6 border-b border-[#E4E9DA] flex items-center justify-between shrink-0">
             <div>
                 <h2 class="text-[20px] font-semibold text-[#1F261D]" id="drawerTitle">Tambah Durian</h2>
                 <p class="text-[13px] text-[#6B7366] mt-0.5" id="drawerSubtitle">Isi data varian durian baru.</p>
             </div>
-            <button class="w-9 h-9 rounded-full bg-[#F8FAF2] hover:bg-[#F1F5E8] text-[#4A5246] hover:text-[#1F261D] flex items-center justify-center transition-colors cursor-pointer" id="btnCloseDrawer" onclick="closeDrawer()" type="button">
+            <button aria-label="Tutup panel" class="w-9 h-9 rounded-full bg-[#F8FAF2] hover:bg-[#F1F5E8] text-[#4A5246] hover:text-[#1F261D] flex items-center justify-center transition-colors cursor-pointer" onclick="closeDrawer()" type="button">
                 <span class="material-symbols-outlined text-[20px]">close</span>
             </button>
         </div>
 
-        <!-- Body Drawer / Form -->
         <div class="p-6 overflow-y-auto flex-1 space-y-4">
             @if ($errors->any())
                 <div class="p-4 rounded-[12px] bg-[#FFF0ED] border border-[#FFDAD6] text-[#BA1A1A] text-[13px] space-y-1">
@@ -171,56 +179,44 @@
                 <input type="hidden" name="type" id="inputTypeHidden" value="ready">
                 <input type="hidden" name="is_active" id="inputActiveHidden" value="1">
 
-                <!-- 1. Nama Varian -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Nama Varian</label>
+                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5" for="inputName">Nama Varian</label>
                     <input class="w-full h-12 px-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] focus:outline-none focus:border-[#B7D7A8] transition-colors" id="inputName" name="name" placeholder="Contoh: Montong Parigi, Musang King" type="text" required>
                 </div>
 
-                <!-- 2. Ukuran -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Ukuran</label>
+                    <span class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Ukuran</span>
                     <div class="grid grid-cols-3 gap-2.5" id="sizeOptions">
-                        <button class="h-11 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] text-[#4A5246] text-[14px] font-medium hover:bg-[#F1F5E8] transition-colors flex items-center justify-center cursor-pointer size-btn" type="button" onclick="selectSize('S')">
-                            S
-                        </button>
-                        <button class="h-11 rounded-[12px] bg-[#E3F1DC] border border-[#B7D7A8] text-[#1F3318] text-[14px] font-semibold flex items-center justify-center cursor-pointer size-btn" type="button" onclick="selectSize('M')">
-                            M
-                        </button>
-                        <button class="h-11 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] text-[#4A5246] text-[14px] font-medium hover:bg-[#F1F5E8] transition-colors flex items-center justify-center cursor-pointer size-btn" type="button" onclick="selectSize('L')">
-                            L
-                        </button>
+                        <button class="h-11 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] text-[#4A5246] text-[14px] font-medium hover:bg-[#F1F5E8] transition-colors flex items-center justify-center cursor-pointer size-btn" type="button" onclick="selectSize('S')">S</button>
+                        <button class="h-11 rounded-[12px] bg-[#E3F1DC] border border-[#B7D7A8] text-[#1F3318] text-[14px] font-semibold flex items-center justify-center cursor-pointer size-btn" type="button" onclick="selectSize('M')">M</button>
+                        <button class="h-11 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] text-[#4A5246] text-[14px] font-medium hover:bg-[#F1F5E8] transition-colors flex items-center justify-center cursor-pointer size-btn" type="button" onclick="selectSize('L')">L</button>
                     </div>
                 </div>
 
-                <!-- 3. Estimasi Berat -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Estimasi berat</label>
+                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5" for="inputWeight">Estimasi berat</label>
                     <div class="relative">
                         <input class="w-full h-12 pl-4 pr-16 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] focus:outline-none focus:border-[#B7D7A8] transition-colors" id="inputWeight" name="est_weight_gram" type="number" value="1800" required>
                         <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[12px] text-[#6B7366]">gram</span>
                     </div>
                 </div>
 
-                <!-- 4. Harga -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Harga</label>
+                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5" for="inputPrice">Harga</label>
                     <div class="relative">
                         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[13px] text-[#6B7366] font-medium">Rp</span>
                         <input class="w-full h-12 pl-11 pr-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] focus:outline-none focus:border-[#B7D7A8] transition-colors" id="inputPrice" name="price" type="text" value="250.000" required>
                     </div>
                 </div>
 
-                <!-- 5. Stok -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Stok</label>
+                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5" for="inputStock">Stok</label>
                     <input class="w-full h-12 px-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] focus:outline-none focus:border-[#B7D7A8] transition-colors" id="inputStock" name="stock" type="number" value="10" required>
                     <p class="text-[12px] text-[#6B7366] mt-1.5">Untuk Pre-Order, stok berfungsi sebagai kuota pesanan.</p>
                 </div>
 
-                <!-- 6. Tipe -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Tipe</label>
+                    <span class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Tipe</span>
                     <div class="grid grid-cols-2 gap-2.5">
                         <button class="h-11 rounded-[12px] bg-[#E3F1DC] border border-[#B7D7A8] text-[#1F3318] text-[13px] font-semibold flex items-center justify-center space-x-1.5 cursor-pointer type-btn" id="btnTypeReady" type="button" onclick="selectType('ready')">
                             <span class="material-symbols-outlined text-[18px]">check_circle</span>
@@ -232,22 +228,19 @@
                     </div>
                 </div>
 
-                <!-- 7. Estimasi Tiba (Pre-Order) -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-[14px] font-medium text-[#1F261D]">Estimasi tiba</label>
+                        <label class="text-[14px] font-medium text-[#1F261D]" for="inputEta">Estimasi tiba</label>
                         <span class="px-2 py-0.5 rounded-full bg-[#F8FAF2] border border-[#E4E9DA] text-[11px] text-[#7A8275] font-medium">Hanya untuk Pre-Order</span>
                     </div>
                     <input class="w-full h-12 px-4 rounded-[12px] border border-[#E4E9DA] bg-[#F8FAF2] text-[#1F261D] text-[14px] focus:outline-none focus:border-[#B7D7A8] transition-colors opacity-60" id="inputEta" name="eta_text" placeholder="Contoh: panen akhir Oktober" type="text" disabled>
                 </div>
 
-                <!-- 8. Deskripsi Durian -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5">Deskripsi Karakter Durian</label>
+                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5" for="inputDescription">Deskripsi Karakter Durian</label>
                     <textarea class="w-full rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] p-3 focus:outline-none focus:border-[#B7D7A8] transition-colors resize-none" id="inputDescription" name="description" placeholder="Jelaskan tekstur, rasa, dan keunggulan varian durian..." rows="3"></textarea>
                 </div>
 
-                <!-- 9. Sakelar Status Durian -->
                 <div class="pt-2 flex items-center justify-between">
                     <div>
                         <span class="block text-[14px] font-medium text-[#1F261D]">Status Durian</span>
@@ -255,7 +248,7 @@
                     </div>
                     <div class="flex items-center space-x-2">
                         <span class="text-[12px] font-semibold text-[#3F5B34]" id="switchStatusLabel">Aktif</span>
-                        <button class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#B7D7A8] transition-colors duration-200 ease-in-out focus:outline-none" id="btnToggleActive" onclick="toggleActiveStatus()" type="button">
+                        <button aria-label="Toggle status aktif durian" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#B7D7A8] transition-colors duration-200 ease-in-out focus:outline-none" id="btnToggleActive" onclick="toggleActiveStatus()" type="button">
                             <span class="translate-x-5 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-[#1F3318] shadow-xs ring-0 transition duration-200 ease-in-out" id="switchKnob"></span>
                         </button>
                     </div>
@@ -263,8 +256,7 @@
             </form>
         </div>
 
-        <!-- Footer Drawer -->
-        <div class="p-6 border-t border-[#E4E9DA] flex items-center gap-3">
+        <div class="p-6 border-t border-[#E4E9DA] flex items-center gap-3 shrink-0">
             <button class="flex-1 h-12 rounded-[14px] border border-[#E4E9DA] bg-white hover:bg-[#F8FAF2] text-[#4A5246] text-[14px] font-medium transition-colors cursor-pointer" onclick="closeDrawer()" type="button">
                 Batal
             </button>
@@ -273,23 +265,22 @@
             </button>
         </div>
     </div>
-</div>
+</dialog>
 
 <script>
-    const drawerPanel = document.getElementById('drawerPanel');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const durianDialog = document.getElementById('durianDialog');
     let currentActive = true;
 
-    function openDrawer(id = '', name = '', size = 'M', weight = '1800', price = '250.000', stock = '10', type = 'ready', eta = '', description = '', isActive = true) {
-        if (!drawerPanel || !drawerBackdrop) return;
-        
+    function openDrawer(data = null) {
+        if (!durianDialog) return;
+        const item = data || {};
         const form = document.getElementById('durianForm');
         const methodInput = document.getElementById('durianFormMethod');
 
-        if (id) {
+        if (item.id) {
             document.getElementById('drawerTitle').textContent = 'Ubah Durian';
             document.getElementById('drawerSubtitle').textContent = 'Perbarui data varian durian.';
-            form.action = '{{ url("/admin/durian") }}/' + id;
+            form.action = '{{ url("/admin/durian") }}/' + item.id;
             methodInput.value = 'PUT';
         } else {
             document.getElementById('drawerTitle').textContent = 'Tambah Durian';
@@ -298,25 +289,24 @@
             methodInput.value = 'POST';
         }
 
-        document.getElementById('inputName').value = name || '';
-        document.getElementById('inputWeight').value = weight || '1800';
-        document.getElementById('inputPrice').value = price || '250.000';
-        document.getElementById('inputStock').value = stock || '10';
-        document.getElementById('inputEta').value = eta || '';
-        document.getElementById('inputDescription').value = description || '';
-        
-        selectSize(size || 'M');
-        selectType(type || 'ready');
-        setActiveStatus(isActive);
+        document.getElementById('inputName').value = item.name || '';
+        document.getElementById('inputWeight').value = item.weight || '1800';
+        document.getElementById('inputPrice').value = item.price || '250.000';
+        document.getElementById('inputStock').value = item.stock ?? '10';
+        document.getElementById('inputEta').value = item.eta || '';
+        document.getElementById('inputDescription').value = item.description || '';
 
-        drawerPanel.classList.remove('translate-x-full');
-        drawerBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+        selectSize(item.size || 'M');
+        selectType(item.type || 'ready');
+        setActiveStatus(item.is_active !== undefined ? Boolean(item.is_active) : true);
+
+        durianDialog.showModal();
     }
 
     function closeDrawer() {
-        if (!drawerPanel || !drawerBackdrop) return;
-        drawerPanel.classList.add('translate-x-full');
-        drawerBackdrop.classList.add('opacity-0', 'pointer-events-none');
+        if (durianDialog && durianDialog.open) {
+            durianDialog.close();
+        }
     }
 
     function submitDurianForm() {
@@ -379,19 +369,21 @@
     }
 
     @if ($errors->any())
+        @php
+            $oldDurianPayload = [
+                'name' => old('name', ''),
+                'size' => old('size', 'M'),
+                'weight' => old('est_weight_gram', '1800'),
+                'price' => old('price', '250000'),
+                'stock' => old('stock', '10'),
+                'type' => old('type', 'ready'),
+                'eta' => old('eta_text', ''),
+                'description' => old('description', ''),
+                'is_active' => (bool) old('is_active', 1),
+            ];
+        @endphp
         document.addEventListener('DOMContentLoaded', function() {
-            openDrawer(
-                '',
-                '{{ addslashes(old("name", "")) }}',
-                '{{ old("size", "M") }}',
-                '{{ old("est_weight_gram", "1800") }}',
-                '{{ old("price", "250000") }}',
-                '{{ old("stock", "10") }}',
-                '{{ old("type", "ready") }}',
-                '{{ addslashes(old("eta_text", "")) }}',
-                '{{ addslashes(old("description", "")) }}',
-                {{ old("is_active", 1) ? 'true' : 'false' }}
-            );
+            openDrawer(@json($oldDurianPayload));
         });
     @endif
 </script>

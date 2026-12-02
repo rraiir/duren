@@ -41,29 +41,28 @@ Route::middleware(['auth', 'buyer'])->group(function () {
     Route::get('/katalog', [CatalogController::class, 'index'])->name('buyer.catalog');
     Route::get('/katalog/{id}', [CatalogController::class, 'show'])->name('buyer.product.show');
 
-    Route::get('/keranjang', function () {
-        return view('buyer.cart');
-    })->name('buyer.cart');
+    Route::get('/keranjang', [OrderController::class, 'cart'])->name('buyer.cart');
+    Route::post('/keranjang', [OrderController::class, 'addToCart'])->name('buyer.cart.store');
+    Route::patch('/keranjang/{id}', [OrderController::class, 'updateCart'])->name('buyer.cart.update');
+    Route::delete('/keranjang/{id}', [OrderController::class, 'removeCart'])->name('buyer.cart.destroy');
 
     Route::get('/checkout', [OrderController::class, 'showCheckout'])->name('buyer.checkout');
     Route::post('/checkout', [OrderController::class, 'processCheckout'])->name('buyer.checkout.process');
 
-    Route::get('/pembayaran/{code?}', function ($code = 'DRN-0042') {
-        return view('buyer.payment', ['code' => $code]);
-    })->name('buyer.payment');
+    Route::get('/pembayaran/{code?}', [OrderController::class, 'showPayment'])->name('buyer.payment');
+    Route::post('/pembayaran/{code}', [OrderController::class, 'uploadProof'])->name('buyer.payment.upload');
 
     Route::get('/pesanan-saya', [OrderController::class, 'buyerOrders'])->name('buyer.orders');
 
     Route::get('/pesanan-saya/{code}', [OrderController::class, 'buyerOrderDetail'])->name('buyer.orders.show');
+    Route::post('/pesanan-saya/{code}/selesai', [OrderController::class, 'completeOrder'])->name('buyer.orders.complete');
     Route::post('/pesanan-saya/{code}/ulasan', [OrderController::class, 'storeReview'])->name('buyer.review.store');
 
     Route::get('/pesanan', function () {
         return redirect('/pesanan-saya');
     });
 
-    Route::get('/aturan-garansi', function () {
-        return view('buyer.rules');
-    })->name('buyer.rules');
+    Route::get('/aturan-garansi', [DashboardController::class, 'rules'])->name('buyer.rules');
 });
 
 // Area Admin (wajib login & peran admin)
@@ -81,7 +80,9 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/pesanan', [OrderController::class, 'index'])->name('admin.orders');
     Route::get('/pesanan/{code}', [OrderController::class, 'show'])->name('admin.orders.show');
     Route::post('/pesanan/{code}/verify', [OrderController::class, 'verify'])->name('admin.orders.verify');
+    Route::post('/pesanan/{code}/shipping-fee-paid', [OrderController::class, 'confirmShippingFee'])->name('admin.orders.shipping-fee');
     Route::put('/pesanan/{code}/shipping', [OrderController::class, 'updateShipping'])->name('admin.orders.shipping');
+    Route::post('/pesanan/{code}/cancel', [OrderController::class, 'cancelOrder'])->name('admin.orders.cancel');
     Route::post('/pesanan/{code}/nego/approve', [OrderController::class, 'approveNegotiation'])->name('admin.orders.nego.approve');
     Route::post('/pesanan/{code}/nego/reject', [OrderController::class, 'rejectNegotiation'])->name('admin.orders.nego.reject');
 
@@ -100,11 +101,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('/artikel/{id}', [ArticleController::class, 'destroy'])->name('admin.articles.destroy');
 
     // 5. Laporan & Pengaturan
-    Route::get('/laporan', function () {
-        return view('admin.reports');
-    })->name('admin.reports');
+    Route::get('/laporan', [DashboardController::class, 'reports'])->name('admin.reports');
 
-    Route::get('/pengaturan', function () {
-        return view('admin.settings');
-    })->name('admin.settings');
+    Route::get('/pengaturan', [DashboardController::class, 'settings'])->name('admin.settings');
+    Route::put('/pengaturan', [DashboardController::class, 'updateSettings'])->name('admin.settings.update');
 });

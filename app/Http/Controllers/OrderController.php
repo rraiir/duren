@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\BuyerAddress;
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\Setting;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
 {
@@ -103,6 +106,10 @@ class OrderController extends Controller
     {
         $order = Order::where('code', $code)->firstOrFail();
 
+        if ($order->status !== Order::STATUS_WAITING_VERIFICATION) {
+            return back()->with('error', 'Hanya pesanan berstatus Menunggu Verifikasi yang dapat diproses.');
+        }
+
         $action = $request->input('action'); // 'accept' atau 'reject'
 
         if ($action === 'accept') {
@@ -113,7 +120,9 @@ class OrderController extends Controller
 
             return redirect()->route('admin.orders.show', $code)
                 ->with('success', 'Pembayaran berhasil diverifikasi. Status pesanan kini Menunggu Ongkir.');
-        } elseif ($action === 'reject') {
+        }
+
+        if ($action === 'reject') {
             $request->validate([
                 'reject_reason' => ['required', 'string', 'max:255'],
             ], [
@@ -132,11 +141,34 @@ class OrderController extends Controller
     }
 
     /**
+     * Tandai ongkos kirim telah dilunasi pembeli via WhatsApp.
+     */
+    public function confirmShippingFee($code)
+    {
+        $order = Order::where('code', $code)->firstOrFail();
+
+        if ($order->status !== 'waiting_shipping_fee') {
+            return back()->with('error', 'Pesanan tidak berada pada tahap menunggu pelunasan ongkir.');
+        }
+
+        $order->shipping_fee_paid_at = Carbon::now();
+        $order->status = Order::STATUS_PROCESSING;
+        $order->save();
+
+        return redirect()->route('admin.orders.show', $code)
+            ->with('success', 'Ongkos kirim dikonfirmasi lunas. Pesanan kini Diproses dan siap dikirim.');
+    }
+
+    /**
      * Perbarui data pengiriman (kurir & nomor resi).
      */
     public function updateShipping(Request $request, $code)
     {
         $order = Order::where('code', $code)->firstOrFail();
+
+        if (! in_array($order->status, ['waiting_shipping_fee', Order::STATUS_PROCESSING, Order::STATUS_SHIPPED], true)) {
+            return back()->with('error', 'Pesanan belum siap untuk pengisian kurir & resi.');
+        }
 
         $validated = $request->validate([
             'courier_name' => ['required', 'string', 'max:50'],
@@ -146,9 +178,12 @@ class OrderController extends Controller
             'tracking_number.required' => 'Nomor resi pengiriman wajib diisi.',
         ]);
 
+        if (! $order->shipping_fee_paid_at) {
+            $order->shipping_fee_paid_at = Carbon::now();
+        }
         $order->courier_name = trim($validated['courier_name']);
         $order->tracking_number = trim($validated['tracking_number']);
-        $order->status = 'shipped';
+        $order->status = Order::STATUS_SHIPPED;
         $order->save();
 
         return redirect()->route('admin.orders.show', $code)
@@ -156,46 +191,182 @@ class OrderController extends Controller
     }
 
     /**
+     * Batalkan pesanan oleh admin dan kembalikan stok durian ready stock.
+     */
+    public function cancelOrder(Request $request, $code)
+    {
+        $request->validate([
+            'cancel_reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $cancelled = DB::transaction(function () use ($request, $code) {
+            $order = Order::with('orderItems.product')->where('code', $code)->lockForUpdate()->firstOrFail();
+
+            if (in_array($order->status, [Order::STATUS_COMPLETED, Order::STATUS_CANCELLED], true)) {
+                return false;
+            }
+
+            $this->restoreReadyStock($order);
+            $order->status = Order::STATUS_CANCELLED;
+            $order->cancel_reason = trim((string) $request->input('cancel_reason', '')) ?: 'Pesanan dibatalkan oleh Admin.';
+            $order->save();
+
+            return true;
+        });
+
+        if (! $cancelled) {
+            return back()->with('error', 'Pesanan sudah selesai atau sebelumnya sudah dibatalkan.');
+        }
+
+        return redirect()->route('admin.orders.show', $code)
+            ->with('success', 'Pesanan dibatalkan dan stok ready stock telah dikembalikan.');
+    }
+
+    /**
      * Setujui tawaran negosiasi harga pembeli oleh admin (ala inDrive approval).
      */
     public function approveNegotiation(Request $request, $code)
     {
-        $order = Order::where('code', $code)->firstOrFail();
+        $approvedOrder = DB::transaction(function () use ($code) {
+            $order = Order::where('code', $code)->lockForUpdate()->firstOrFail();
 
-        if ($order->negotiation_status === Order::NEGO_PENDING) {
-            $order->total_price = $order->proposed_price;
+            if ($order->negotiation_status !== Order::NEGO_PENDING) {
+                return null;
+            }
+
+            $order->total_price = $order->proposed_price ?? $order->total_price;
             $order->negotiation_status = Order::NEGO_APPROVED;
             $order->status = Order::STATUS_WAITING_PAYMENT;
             $order->pay_deadline = Carbon::now()->addMinutes(Order::PAY_DEADLINE_MINUTES);
             $order->save();
 
-            return back()->with('success', "Tawaran harga pesanan {$order->code} disetujui sebesar " . numberToRupiah($order->total_price) . ". Pembeli kini dapat membayar via QRIS.");
+            return $order;
+        });
+
+        if (! $approvedOrder) {
+            return back()->with('error', 'Pesanan tidak dalam status pengajuan negosiasi.');
         }
 
-        return back()->with('error', 'Pesanan tidak dalam status pengajuan negosiasi.');
+        return back()->with('success', "Tawaran harga pesanan {$approvedOrder->code} disetujui sebesar " . numberToRupiah($approvedOrder->total_price) . '. Pembeli kini dapat membayar via QRIS.');
     }
 
     /**
-     * Tolak tawaran negosiasi harga pembeli oleh admin.
+     * Tolak tawaran negosiasi harga pembeli oleh admin dan kembalikan stok ready.
      */
     public function rejectNegotiation(Request $request, $code)
     {
-        $order = Order::where('code', $code)->firstOrFail();
+        $rejectedOrder = DB::transaction(function () use ($request, $code) {
+            $order = Order::with('orderItems.product')->where('code', $code)->lockForUpdate()->firstOrFail();
 
-        if ($order->negotiation_status === Order::NEGO_PENDING) {
+            if ($order->negotiation_status !== Order::NEGO_PENDING) {
+                return null;
+            }
+
+            $this->restoreReadyStock($order);
             $order->negotiation_status = Order::NEGO_REJECTED;
             $order->status = Order::STATUS_CANCELLED;
-            $order->cancel_reason = $request->input('reason', 'Tawaran harga belum dapat disetujui oleh toko.');
+            $order->cancel_reason = trim((string) $request->input('reason', '')) ?: 'Tawaran harga belum dapat disetujui oleh toko.';
             $order->save();
 
-            return back()->with('info', "Tawaran harga pesanan {$order->code} ditolak.");
+            return $order;
+        });
+
+        if (! $rejectedOrder) {
+            return back()->with('error', 'Pesanan tidak dalam status pengajuan negosiasi.');
         }
 
-        return back()->with('error', 'Pesanan tidak dalam status pengajuan negosiasi.');
+        return back()->with('info', "Tawaran harga pesanan {$rejectedOrder->code} ditolak dan stok produk telah dikembalikan.");
     }
 
     /**
-     * Tampilkan halaman checkout pembeli dengan dukungan multi-alamat dan negosiasi.
+     * Tampilkan halaman keranjang belanja pembeli.
+     */
+    public function cart()
+    {
+        $cartItems = CartItem::with('product')
+            ->where('user_id', Auth::id())
+            ->whereHas('product', fn ($q) => $q->where('is_active', true))
+            ->orderByDesc('created_at')
+            ->get();
+
+        $subtotal = $cartItems->sum(fn ($item) => ($item->product->price ?? 0) * $item->quantity);
+
+        return view('buyer.cart', compact('cartItems', 'subtotal'));
+    }
+
+    /**
+     * Tambahkan durian ke keranjang belanja pembeli.
+     */
+    public function addToCart(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        $product = Product::where('is_active', true)->findOrFail($validated['product_id']);
+        $qtyToAdd = (int) ($validated['quantity'] ?? 1);
+
+        $existing = CartItem::where('user_id', Auth::id())
+            ->where('product_id', $product->id)
+            ->first();
+
+        $newQty = ($existing ? $existing->quantity : 0) + $qtyToAdd;
+
+        if ($product->isReady() && $newQty > $product->stock) {
+            return back()->with('error', "Stok {$product->name} ({$product->size}) hanya tersisa {$product->stock} buah.");
+        }
+
+        CartItem::updateOrCreate(
+            ['user_id' => Auth::id(), 'product_id' => $product->id],
+            ['quantity' => $newQty]
+        );
+
+        return back()->with('success', "{$product->name} ({$product->size}) ditambahkan ke keranjang.");
+    }
+
+    /**
+     * Perbarui jumlah item pada keranjang pembeli.
+     */
+    public function updateCart(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:0', 'max:99'],
+        ]);
+
+        $item = CartItem::with('product')
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        $qty = (int) $validated['quantity'];
+        if ($qty === 0) {
+            $item->delete();
+            return redirect()->route('buyer.cart')->with('info', 'Item dihapus dari keranjang.');
+        }
+
+        if ($item->product && $item->product->isReady() && $qty > $item->product->stock) {
+            return redirect()->route('buyer.cart')->with('error', "Stok {$item->product->name} tersisa {$item->product->stock} buah.");
+        }
+
+        $item->quantity = $qty;
+        $item->save();
+
+        return redirect()->route('buyer.cart')->with('success', 'Jumlah keranjang diperbarui.');
+    }
+
+    /**
+     * Hapus satu item dari keranjang pembeli.
+     */
+    public function removeCart($id)
+    {
+        $item = CartItem::where('user_id', Auth::id())->findOrFail($id);
+        $item->delete();
+
+        return redirect()->route('buyer.cart')->with('info', 'Durian dihapus dari keranjang.');
+    }
+
+    /**
+     * Tampilkan halaman checkout pembeli dengan dukungan multi-alamat, keranjang, dan negosiasi.
      */
     public function showCheckout(Request $request)
     {
@@ -203,143 +374,304 @@ class OrderController extends Controller
         $addresses = $user->addresses()->orderByDesc('is_primary')->get();
         $primaryAddress = $addresses->firstWhere('is_primary', true) ?? $addresses->first();
 
-        // Ambil produk yang dibeli
-        $productId = $request->input('product_id', 1);
-        $product = Product::where('is_active', true)->find($productId) ?? Product::where('is_active', true)->first();
-        $quantity = max(1, (int) $request->input('quantity', 1));
+        if ($request->filled('product_id')) {
+            $product = Product::where('is_active', true)->find($request->input('product_id'));
+            if (! $product) {
+                return redirect()->route('buyer.catalog')->with('error', 'Durian tidak ditemukan atau sedang nonaktif.');
+            }
 
-        // Jika ada tawaran nego dari halaman detail
-        $proposedUnitPrice = (int) $request->input('proposed_price', $product ? $product->price : 0);
-        $isNegotiated = $request->boolean('is_negotiated', false) && ($proposedUnitPrice < ($product ? $product->price : 0));
+            $quantity = max(1, (int) $request->input('quantity', 1));
+            $proposedUnitPrice = (int) $request->input('proposed_price', $product->price);
+            $isNegotiated = $request->boolean('is_negotiated', false) && $proposedUnitPrice > 0 && $proposedUnitPrice < $product->price;
+            $fromCart = false;
+            $unitPrice = $isNegotiated ? $proposedUnitPrice : $product->price;
 
-        return view('buyer.checkout', compact('user', 'addresses', 'primaryAddress', 'product', 'quantity', 'proposedUnitPrice', 'isNegotiated'));
+            $checkoutItems = collect([
+                (object) ['product' => $product, 'quantity' => $quantity, 'unit_price' => $unitPrice],
+            ]);
+            $subtotal = $unitPrice * $quantity;
+        } else {
+            $cartItems = CartItem::with('product')
+                ->where('user_id', $user->id)
+                ->get()
+                ->filter(fn ($ci) => $ci->product && $ci->product->is_active);
+
+            if ($cartItems->isEmpty()) {
+                return redirect()->route('buyer.cart')->with('info', 'Keranjang belanja Anda masih kosong. Pilih durian terlebih dahulu.');
+            }
+
+            $fromCart = true;
+            $checkoutItems = $cartItems->map(fn ($ci) => (object) [
+                'product' => $ci->product,
+                'quantity' => $ci->quantity,
+                'unit_price' => $ci->product->price,
+            ]);
+            $product = $checkoutItems->first()->product;
+            $quantity = (int) $checkoutItems->sum('quantity');
+            $proposedUnitPrice = $product->price;
+            $isNegotiated = false;
+            $subtotal = (int) $checkoutItems->sum(fn ($it) => $it->unit_price * $it->quantity);
+        }
+
+        return view('buyer.checkout', compact(
+            'user',
+            'addresses',
+            'primaryAddress',
+            'product',
+            'quantity',
+            'proposedUnitPrice',
+            'isNegotiated',
+            'fromCart',
+            'checkoutItems',
+            'subtotal'
+        ));
     }
 
     /**
-     * Proses pembuatan pesanan pembeli (checkout) dengan multi-alamat & negosiasi harga inDrive.
+     * Proses pembuatan pesanan pembeli (checkout) dengan penguncian stok atomik, multi-alamat & negosiasi harga inDrive.
      */
     public function processCheckout(Request $request)
     {
         $user = Auth::user();
+        $fromCart = $request->boolean('from_cart', false);
 
-        $request->validate([
-            'product_id' => ['required', 'exists:products,id'],
-            'quantity' => ['required', 'integer', 'min:1'],
+        $rules = [
             'address_choice' => ['required', 'in:primary,saved,new'],
             'terms' => ['accepted'],
-        ], [
+            'proposed_price' => ['nullable', 'integer', 'min:1'],
+            'negotiation_note' => ['nullable', 'string', 'max:255'],
+        ];
+
+        if (! $fromCart) {
+            $rules['product_id'] = ['required', 'integer', 'exists:products,id'];
+            $rules['quantity'] = ['required', 'integer', 'min:1', 'max:99'];
+        }
+
+        if ($request->input('address_choice') === 'new') {
+            $rules['new_recipient_name'] = ['required', 'string', 'max:100'];
+            $rules['new_phone'] = ['required', 'string', 'max:25'];
+            $rules['new_address_line'] = ['required', 'string', 'max:500'];
+        }
+
+        $request->validate($rules, [
             'terms.accepted' => 'Anda harus menyetujui Aturan & Garansi toko untuk melanjutkan.',
+            'new_recipient_name.required' => 'Nama penerima alamat baru wajib diisi.',
+            'new_phone.required' => 'Nomor WhatsApp penerima wajib diisi.',
+            'new_address_line.required' => 'Alamat lengkap tujuan wajib diisi.',
         ]);
 
-        $product = Product::findOrFail($request->product_id);
-        $qty = (int) $request->quantity;
+        try {
+            $result = DB::transaction(function () use ($request, $user, $fromCart) {
+                $lineSpecs = [];
 
-        // Validasi stok
-        if ($product->isReady() && $product->stock < $qty) {
-            return back()->with('error', "Stok durian {$product->name} tidak mencukupi (sisa {$product->stock}).");
+                if ($fromCart) {
+                    $cartRows = CartItem::where('user_id', $user->id)->lockForUpdate()->get();
+                    foreach ($cartRows as $row) {
+                        $lineSpecs[] = ['product_id' => $row->product_id, 'quantity' => $row->quantity];
+                    }
+                    if (empty($lineSpecs)) {
+                        throw new \DomainException('Keranjang belanja Anda kosong atau sudah diproses.');
+                    }
+                } else {
+                    $lineSpecs[] = [
+                        'product_id' => (int) $request->input('product_id'),
+                        'quantity' => (int) $request->input('quantity'),
+                    ];
+                }
+
+                $productIds = array_values(array_unique(array_column($lineSpecs, 'product_id')));
+                $products = Product::whereIn('id', $productIds)
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                foreach ($lineSpecs as $spec) {
+                    $product = $products->get($spec['product_id']);
+                    if (! $product) {
+                        throw new \DomainException('Salah satu produk sudah tidak aktif atau tidak tersedia.');
+                    }
+                    if ($product->isReady() && $product->stock < $spec['quantity']) {
+                        throw new \DomainException("Stok durian {$product->name} ({$product->size}) tidak mencukupi (sisa {$product->stock}).");
+                    }
+                }
+
+                $shippingText = $this->resolveShippingAddress($user, $request);
+
+                // Negosiasi inDrive hanya berlaku pada pembelian langsung satu produk
+                $isNego = false;
+                $proposedUnitPrice = null;
+                $totalPrice = 0;
+
+                if (! $fromCart && count($lineSpecs) === 1) {
+                    $singleProduct = $products->get($lineSpecs[0]['product_id']);
+                    $qty = $lineSpecs[0]['quantity'];
+                    $rawProposed = (int) $request->input('proposed_price', $singleProduct->price);
+
+                    if ($request->boolean('is_negotiated') && $rawProposed < $singleProduct->price) {
+                        if ($rawProposed < $singleProduct->min_negotiation_price) {
+                            throw new \DomainException('Tawaran harga terlalu rendah. Batas minimal tawar adalah ' . numberToRupiah($singleProduct->min_negotiation_price) . ' per buah.');
+                        }
+                        $isNego = true;
+                        $proposedUnitPrice = $rawProposed;
+                        $totalPrice = $proposedUnitPrice * $qty;
+                    } else {
+                        $totalPrice = $singleProduct->price * $qty;
+                    }
+                } else {
+                    foreach ($lineSpecs as $spec) {
+                        $totalPrice += $products->get($spec['product_id'])->price * $spec['quantity'];
+                    }
+                }
+
+                $orderStatus = $isNego ? Order::STATUS_WAITING_PRICE_APPROVAL : Order::STATUS_WAITING_PAYMENT;
+                $negoStatus = $isNego ? Order::NEGO_PENDING : Order::NEGO_NONE;
+                $payDeadline = $isNego ? null : Carbon::now()->addMinutes(Order::PAY_DEADLINE_MINUTES);
+                $orderType = $products->contains(fn ($p) => $p->type === Product::TYPE_PREORDER)
+                    ? Product::TYPE_PREORDER
+                    : Product::TYPE_READY;
+
+                $orderCode = $this->generateOrderCode();
+
+                $order = Order::create([
+                    'code' => $orderCode,
+                    'user_id' => $user->id,
+                    'status' => $orderStatus,
+                    'type' => $orderType,
+                    'total_price' => $totalPrice,
+                    'proposed_price' => $isNego ? $totalPrice : null,
+                    'negotiation_status' => $negoStatus,
+                    'negotiation_note' => $isNego ? trim((string) $request->input('negotiation_note', '')) : null,
+                    'shipping_address' => $shippingText,
+                    'checkout_at' => Carbon::now(),
+                    'pay_deadline' => $payDeadline,
+                    'terms_accepted_at' => Carbon::now(),
+                ]);
+
+                foreach ($lineSpecs as $spec) {
+                    $product = $products->get($spec['product_id']);
+                    $unitPrice = $isNego ? $proposedUnitPrice : $product->price;
+
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $product->id,
+                        'quantity' => $spec['quantity'],
+                        'price_at_purchase' => $unitPrice,
+                    ]);
+
+                    if ($product->isReady()) {
+                        $product->decrement('stock', $spec['quantity']);
+                    }
+                }
+
+                if ($fromCart) {
+                    CartItem::where('user_id', $user->id)->delete();
+                }
+
+                return ['code' => $orderCode, 'is_nego' => $isNego];
+            });
+        } catch (\DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
         }
 
-        // Penanganan Alamat Pengiriman
-        $shippingText = '';
-        if ($request->address_choice === 'new') {
-            $request->validate([
-                'new_recipient_name' => ['required', 'string', 'max:100'],
-                'new_phone' => ['required', 'string'],
-                'new_address_line' => ['required', 'string'],
-            ], [
-                'new_recipient_name.required' => 'Nama penerima alamat baru wajib diisi.',
-                'new_phone.required' => 'Nomor WhatsApp penerima wajib diisi.',
-                'new_address_line.required' => 'Alamat lengkap tujuan wajib diisi.',
-            ]);
-
-            $isFirst = $user->addresses()->count() === 0;
-            $newAddr = BuyerAddress::create([
-                'user_id' => $user->id,
-                'label' => $request->input('new_label', 'Alamat Tambahan'),
-                'recipient_name' => trim($request->new_recipient_name),
-                'phone' => trim($request->new_phone),
-                'address_line' => trim($request->new_address_line),
-                'is_primary' => $isFirst || $request->boolean('set_primary'),
-            ]);
-
-            if ($newAddr->is_primary && ! $isFirst) {
-                $user->addresses()->where('id', '!=', $newAddr->id)->update(['is_primary' => false]);
-            }
-
-            $shippingText = "{$newAddr->recipient_name} ({$newAddr->phone}) - {$newAddr->address_line}";
-        } elseif ($request->address_choice === 'saved' && $request->filled('saved_address_id')) {
-            $savedAddr = $user->addresses()->findOrFail($request->saved_address_id);
-            $shippingText = "{$savedAddr->recipient_name} ({$savedAddr->phone}) - {$savedAddr->address_line}";
-        } else {
-            $primary = $user->primaryAddress ?? $user->addresses()->first();
-            if ($primary) {
-                $shippingText = "{$primary->recipient_name} ({$primary->phone}) - {$primary->address_line}";
-            } else {
-                $shippingText = "{$user->name} ({$user->phone}) - " . ($user->address ?? 'Alamat toko');
-            }
-        }
-
-        // Penanganan Negosiasi inDrive
-        $isNego = $request->boolean('is_negotiated');
-        $proposedUnitPrice = (int) $request->input('proposed_price', $product->price);
-        $totalNormal = $product->price * $qty;
-
-        if ($isNego && $proposedUnitPrice < $product->price) {
-            // Validasi batas bawah tawar (tidak boleh lebih rendah dari batas toleransi toko)
-            if ($proposedUnitPrice < $product->min_negotiation_price) {
-                return back()->with('error', 'Tawaran harga terlalu rendah. Batas minimal tawar adalah ' . numberToRupiah($product->min_negotiation_price) . ' per buah.');
-            }
-
-            $totalPrice = $proposedUnitPrice * $qty;
-            $negoStatus = Order::NEGO_PENDING;
-            $orderStatus = Order::STATUS_WAITING_PRICE_APPROVAL;
-            $payDeadline = null;
-        } else {
-            $totalPrice = $totalNormal;
-            $negoStatus = Order::NEGO_NONE;
-            $orderStatus = Order::STATUS_WAITING_PAYMENT;
-            $payDeadline = Carbon::now()->addMinutes(Order::PAY_DEADLINE_MINUTES);
-        }
-
-        // Generate Order Code (misal DRN-0006)
-        $latestId = Order::max('id') ?? 0;
-        $orderCode = 'DRN-' . str_pad($latestId + 1, 4, '0', STR_PAD_LEFT);
-
-        DB::transaction(function () use ($orderCode, $user, $orderStatus, $product, $totalPrice, $isNego, $negoStatus, $request, $shippingText, $payDeadline, $qty) {
-            $order = Order::create([
-                'code' => $orderCode,
-                'user_id' => $user->id,
-                'status' => $orderStatus,
-                'type' => $product->type,
-                'total_price' => $totalPrice,
-                'proposed_price' => $isNego ? $totalPrice : null,
-                'negotiation_status' => $negoStatus,
-                'negotiation_note' => $isNego ? trim($request->input('negotiation_note', '')) : null,
-                'shipping_address' => $shippingText,
-                'checkout_at' => Carbon::now(),
-                'pay_deadline' => $payDeadline ?? Carbon::now()->addMinutes(15),
-                'terms_accepted_at' => Carbon::now(),
-            ]);
-
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $product->id,
-                'quantity' => $qty,
-                'price_at_purchase' => $isNego ? (int) $request->input('proposed_price') : $product->price,
-            ]);
-
-            if ($product->isReady()) {
-                $product->decrement('stock', $qty);
-            }
-        });
-
-        if ($isNego) {
-            return redirect()->route('buyer.orders.show', $orderCode)
+        if ($result['is_nego']) {
+            return redirect()->route('buyer.orders.show', $result['code'])
                 ->with('success', 'Tawaran harga Anda berhasil diajukan ke Admin. Mohon menunggu persetujuan.');
         }
 
-        return redirect()->route('buyer.payment', $orderCode)
+        return redirect()->route('buyer.payment', $result['code'])
             ->with('success', 'Pesanan berhasil dibuat. Silakan transfer dan unggah bukti QRIS.');
+    }
+
+    /**
+     * Tampilkan halaman pembayaran QRIS pembeli untuk pesanan tertentu.
+     */
+    public function showPayment($code = null)
+    {
+        $userId = Auth::id();
+        $baseQuery = Order::with(['orderItems.product'])->where('user_id', $userId);
+
+        if ($code) {
+            $order = (clone $baseQuery)->where('code', $code)->firstOrFail();
+        } else {
+            $order = (clone $baseQuery)
+                ->whereIn('status', [Order::STATUS_WAITING_PAYMENT, 'payment_rejected'])
+                ->orderByDesc('created_at')
+                ->first()
+                ?? (clone $baseQuery)->orderByDesc('created_at')->first();
+        }
+
+        if (! $order) {
+            return redirect()->route('buyer.catalog')->with('info', 'Belum ada pesanan yang perlu dibayar.');
+        }
+
+        $setting = Setting::current();
+
+        return view('buyer.payment', [
+            'order' => $order,
+            'code' => $order->code,
+            'setting' => $setting,
+        ]);
+    }
+
+    /**
+     * Unggah bukti pembayaran QRIS oleh pembeli (maksimal 2 kali percobaan).
+     */
+    public function uploadProof(Request $request, $code)
+    {
+        $order = Order::where('code', $code)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        if (! in_array($order->status, [Order::STATUS_WAITING_PAYMENT, 'payment_rejected'], true)) {
+            return back()->with('error', 'Pesanan ini tidak berada dalam status menunggu pembayaran.');
+        }
+
+        if ($order->proof_upload_count >= Order::MAX_PROOF_UPLOADS) {
+            return back()->with('error', 'Batas unggah bukti pembayaran (maksimal ' . Order::MAX_PROOF_UPLOADS . ' kali) sudah tercapai. Silakan hubungi Admin via WhatsApp.');
+        }
+
+        $request->validate([
+            'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:2048'],
+        ], [
+            'proof.required' => 'File bukti pembayaran wajib dipilih.',
+            'proof.mimes' => 'Format bukti harus berupa gambar JPG, PNG, WebP, atau PDF.',
+            'proof.max' => 'Ukuran file bukti maksimal 2 MB.',
+        ]);
+
+        if ($order->proof_path && Storage::disk('public')->exists($order->proof_path)) {
+            Storage::disk('public')->delete($order->proof_path);
+        }
+
+        $order->proof_path = $request->file('proof')->store('proofs', 'public');
+        $order->proof_upload_count = $order->proof_upload_count + 1;
+        $order->status = Order::STATUS_WAITING_VERIFICATION;
+        $order->reject_reason = null;
+        $order->save();
+
+        return redirect()->route('buyer.orders.show', $order->code)
+            ->with('success', 'Bukti pembayaran berhasil diunggah. Pesanan sedang diverifikasi oleh Admin.');
+    }
+
+    /**
+     * Konfirmasi pesanan telah diterima oleh pembeli.
+     */
+    public function completeOrder($code)
+    {
+        $order = Order::where('code', $code)
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        if ($order->status !== Order::STATUS_SHIPPED) {
+            return back()->with('error', 'Hanya pesanan yang sedang dikirim yang dapat dikonfirmasi diterima.');
+        }
+
+        $order->status = Order::STATUS_COMPLETED;
+        $order->completed_at = Carbon::now();
+        $order->save();
+
+        return redirect()->route('buyer.orders.show', $order->code)
+            ->with('success', 'Pesanan selesai! Silakan berikan ulasan buah durian di bawah.');
     }
 
     /**
@@ -367,12 +699,15 @@ class OrderController extends Controller
             'comment.min' => 'Ulasan minimal 5 karakter.',
         ]);
 
-        $productId = $order->orderItems->first()?->product_id ?? 1;
+        $firstItem = $order->orderItems->first();
+        if (! $firstItem) {
+            return back()->with('error', 'Item durian untuk pesanan ini tidak ditemukan.');
+        }
 
         Review::create([
             'order_id' => $order->id,
             'user_id' => $user->id,
-            'product_id' => $productId,
+            'product_id' => $firstItem->product_id,
             'rating' => $validated['rating'],
             'comment' => trim($validated['comment']),
         ]);
@@ -402,11 +737,77 @@ class OrderController extends Controller
         $user = Auth::user();
         $order = Order::with(['orderItems.product', 'review', 'user'])
             ->where('code', $code)
-            ->first();
+            ->where('user_id', $user->id)
+            ->firstOrFail();
 
         return view('buyer.order-detail', [
             'code' => $code,
             'order' => $order,
         ]);
+    }
+
+    /**
+     * Selesaikan string alamat pengiriman berdasarkan pilihan checkout pembeli.
+     */
+    private function resolveShippingAddress($user, Request $request): string
+    {
+        if ($request->address_choice === 'new') {
+            $isFirst = $user->addresses()->count() === 0;
+            $newAddr = BuyerAddress::create([
+                'user_id' => $user->id,
+                'label' => $request->input('new_label', 'Alamat Tambahan'),
+                'recipient_name' => trim((string) $request->new_recipient_name),
+                'phone' => normalizePhoneNumber((string) $request->new_phone),
+                'address_line' => trim((string) $request->new_address_line),
+                'is_primary' => $isFirst || $request->boolean('set_primary'),
+            ]);
+
+            if ($newAddr->is_primary && ! $isFirst) {
+                $user->addresses()->where('id', '!=', $newAddr->id)->update(['is_primary' => false]);
+            }
+
+            return "{$newAddr->recipient_name} ({$newAddr->phone}) - {$newAddr->address_line}";
+        }
+
+        if ($request->address_choice === 'saved' && $request->filled('saved_address_id')) {
+            $savedAddr = $user->addresses()->findOrFail($request->saved_address_id);
+
+            return "{$savedAddr->recipient_name} ({$savedAddr->phone}) - {$savedAddr->address_line}";
+        }
+
+        $primary = $user->primaryAddress ?? $user->addresses()->first();
+        if ($primary) {
+            return "{$primary->recipient_name} ({$primary->phone}) - {$primary->address_line}";
+        }
+
+        return "{$user->name} ({$user->phone}) - " . ($user->address ?? 'Alamat toko');
+    }
+
+    /**
+     * Hasilkan kode pesanan unik berformat DRN-XXXX.
+     */
+    private function generateOrderCode(): string
+    {
+        $latestId = (int) Order::lockForUpdate()->max('id') + 1;
+        $orderCode = 'DRN-' . str_pad((string) $latestId, 4, '0', STR_PAD_LEFT);
+
+        while (Order::where('code', $orderCode)->exists()) {
+            $latestId++;
+            $orderCode = 'DRN-' . str_pad((string) $latestId, 4, '0', STR_PAD_LEFT);
+        }
+
+        return $orderCode;
+    }
+
+    /**
+     * Kembalikan stok produk ready stock saat pesanan dibatalkan.
+     */
+    private function restoreReadyStock(Order $order): void
+    {
+        foreach ($order->orderItems as $item) {
+            if ($item->product && $item->product->isReady()) {
+                Product::where('id', $item->product_id)->increment('stock', $item->quantity);
+            }
+        }
     }
 }

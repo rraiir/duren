@@ -31,6 +31,7 @@
 
 <form action="{{ route('buyer.checkout.process') }}" method="POST">
     @csrf
+    <input type="hidden" name="from_cart" value="{{ !empty($fromCart) ? '1' : '0' }}">
     <input type="hidden" name="product_id" value="{{ $product->id ?? 1 }}">
     <input type="hidden" name="quantity" value="{{ $quantity ?? 1 }}">
     <input type="hidden" name="proposed_price" value="{{ $proposedUnitPrice ?? ($product->price ?? 0) }}">
@@ -109,21 +110,21 @@
                                 <div id="new-address-form" class="{{ old('address_choice') === 'new' ? 'block' : 'hidden' }} mt-4 pt-4 border-t border-[#E4E9DA] space-y-3">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Label Alamat</label>
-                                            <input type="text" name="new_label" value="{{ old('new_label', 'Alamat Hadiah') }}" placeholder="Contoh: Rumah Mertua, Kantor" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
+                                            <label for="newLabelAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Label Alamat</label>
+                                            <input id="newLabelAdd" type="text" name="new_label" value="{{ old('new_label', 'Alamat Hadiah') }}" placeholder="Contoh: Rumah Mertua, Kantor" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
                                         </div>
                                         <div>
-                                            <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Nama Penerima <span class="text-[#BA1A1A]">*</span></label>
-                                            <input type="text" name="new_recipient_name" value="{{ old('new_recipient_name') }}" placeholder="Nama lengkap penerima" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
+                                            <label for="newRecipientAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Nama Penerima <span class="text-[#BA1A1A]">*</span></label>
+                                            <input id="newRecipientAdd" type="text" name="new_recipient_name" autocomplete="name" value="{{ old('new_recipient_name') }}" placeholder="Nama lengkap penerima" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Nomor WhatsApp Penerima <span class="text-[#BA1A1A]">*</span></label>
-                                        <input type="text" name="new_phone" value="{{ old('new_phone') }}" placeholder="Contoh: 08123456789" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
+                                        <label for="newPhoneAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Nomor WhatsApp Penerima <span class="text-[#BA1A1A]">*</span></label>
+                                        <input id="newPhoneAdd" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" name="new_phone" value="{{ old('new_phone') }}" placeholder="Contoh: 08123456789" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
                                     </div>
                                     <div>
-                                        <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Alamat Lengkap Pengiriman <span class="text-[#BA1A1A]">*</span></label>
-                                        <textarea name="new_address_line" rows="2" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten" class="w-full p-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">{{ old('new_address_line') }}</textarea>
+                                        <label for="newAddressLineAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Alamat Lengkap Pengiriman <span class="text-[#BA1A1A]">*</span></label>
+                                        <textarea id="newAddressLineAdd" name="new_address_line" autocomplete="street-address" rows="2" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten" class="w-full p-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">{{ old('new_address_line') }}</textarea>
                                     </div>
                                     <label class="flex items-center gap-2 pt-1 text-[13px] text-[#1F261D] cursor-pointer">
                                         <input type="checkbox" name="set_primary" value="1" class="rounded text-[#4E6B43] focus:ring-0">
@@ -147,21 +148,21 @@
                     <div class="space-y-3">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Label Alamat</label>
-                                <input type="text" name="new_label" value="{{ old('new_label', 'Rumah') }}" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
+                                <label for="firstLabelAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Label Alamat</label>
+                                <input id="firstLabelAdd" type="text" name="new_label" value="{{ old('new_label', 'Rumah') }}" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
                             </div>
                             <div>
-                                <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Nama Penerima <span class="text-[#BA1A1A]">*</span></label>
-                                <input type="text" name="new_recipient_name" value="{{ old('new_recipient_name', $user->name) }}" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
+                                <label for="firstRecipientAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Nama Penerima <span class="text-[#BA1A1A]">*</span></label>
+                                <input id="firstRecipientAdd" type="text" name="new_recipient_name" autocomplete="name" value="{{ old('new_recipient_name', $user->name) }}" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white" required>
                             </div>
                         </div>
                         <div>
-                            <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Nomor WhatsApp Penerima <span class="text-[#BA1A1A]">*</span></label>
-                            <input type="text" name="new_phone" value="{{ old('new_phone', $user->phone) }}" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">
+                            <label for="firstPhoneAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Nomor WhatsApp Penerima <span class="text-[#BA1A1A]">*</span></label>
+                            <input id="firstPhoneAdd" type="tel" inputmode="tel" autocomplete="tel" spellcheck="false" name="new_phone" value="{{ old('new_phone', $user->phone) }}" class="w-full h-10 px-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white" required>
                         </div>
                         <div>
-                            <label class="block text-[12px] font-medium text-[#4A5246] mb-1">Alamat Lengkap Tujuan <span class="text-[#BA1A1A]">*</span></label>
-                            <textarea name="new_address_line" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten" class="w-full p-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white">{{ old('new_address_line') }}</textarea>
+                            <label for="firstAddressLineAdd" class="block text-[12px] font-medium text-[#4A5246] mb-1">Alamat Lengkap Tujuan <span class="text-[#BA1A1A]">*</span></label>
+                            <textarea id="firstAddressLineAdd" name="new_address_line" autocomplete="street-address" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten" class="w-full p-3 rounded-[10px] border border-[#E4E9DA] text-[13px] bg-white" required>{{ old('new_address_line') }}</textarea>
                         </div>
                     </div>
                 @endif
@@ -177,24 +178,28 @@
                     <x-badge-status :type="$product->type ?? 'ready'" />
                 </div>
 
-                <div class="py-3 flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-[12px] bg-[#E3F1DC] flex items-center justify-center text-[#1F3318] font-bold text-[16px]">
-                            {{ $product->size ?? 'L' }}
+                <div class="divide-y divide-[#E4E9DA]">
+                    @foreach($checkoutItems as $cItem)
+                        <div class="py-3 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-[12px] bg-[#E3F1DC] flex items-center justify-center text-[#1F3318] font-bold text-[16px] shrink-0">
+                                    {{ $cItem->product->size }}
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-[15px] text-[#1F261D]">{{ $cItem->product->name }} {{ $cItem->product->size }} ({{ $cItem->quantity }} buah)</h4>
+                                    <span class="text-[12px] text-[#6B7366]">Est. {{ number_format($cItem->product->est_weight_gram / 1000, 1, ',', '.') }} kg per buah</span>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                @if ($isNegotiated)
+                                    <span class="text-[13px] text-[#7A8275] line-through block">{{ numberToRupiah($cItem->product->price * $cItem->quantity) }}</span>
+                                    <span class="font-bold text-[17px] text-[#1F3318]">{{ numberToRupiah($cItem->unit_price * $cItem->quantity) }}</span>
+                                @else
+                                    <span class="font-bold text-[16px] text-[#1F261D]">{{ numberToRupiah($cItem->unit_price * $cItem->quantity) }}</span>
+                                @endif
+                            </div>
                         </div>
-                        <div>
-                            <h4 class="font-semibold text-[15px] text-[#1F261D]">{{ $product->name ?? 'Durian Montong' }} {{ $product->size ?? 'L' }} ({{ $quantity }} buah)</h4>
-                            <span class="text-[12px] text-[#6B7366]">Est. {{ number_format(($product->est_weight_gram ?? 3200) / 1000, 1, ',', '.') }} kg per buah</span>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        @if ($isNegotiated)
-                            <span class="text-[13px] text-[#7A8275] line-through block">{{ numberToRupiah($product->price * $quantity) }}</span>
-                            <span class="font-bold text-[17px] text-[#1F3318]">{{ numberToRupiah($proposedUnitPrice * $quantity) }}</span>
-                        @else
-                            <span class="font-bold text-[16px] text-[#1F261D]">{{ numberToRupiah(($product->price ?? 250000) * $quantity) }}</span>
-                        @endif
-                    </div>
+                    @endforeach
                 </div>
 
                 @if ($isNegotiated)
@@ -238,9 +243,9 @@
                     <div class="flex items-center justify-between text-[14px]">
                         <span class="text-[#4A5246]">Harga Durian ({{ $quantity }} buah)</span>
                         @if ($isNegotiated)
-                            <span class="font-medium text-[#1F3318]">{{ numberToRupiah($proposedUnitPrice * $quantity) }}</span>
+                            <span class="font-medium text-[#1F3318]">{{ numberToRupiah($subtotal) }}</span>
                         @else
-                            <span class="font-medium text-[#1F261D]">{{ numberToRupiah(($product->price ?? 250000) * $quantity) }}</span>
+                            <span class="font-medium text-[#1F261D]">{{ numberToRupiah($subtotal) }}</span>
                         @endif
                     </div>
                     <div class="flex items-center justify-between text-[14px]">
@@ -250,14 +255,14 @@
 
                     <div class="p-3 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] text-[12px] text-[#4A5246] space-y-1.5 leading-relaxed">
                         <p class="text-[#6B7366]">
-                            💡 <strong>Alur Ongkir:</strong> Admin akan menghubungi WhatsApp Anda ({{ $user->phone }}) untuk menyepakati kurir & ongkir setelah pembayaran durian selesai diverifikasi.
+                            <strong>Alur Ongkir:</strong> Admin akan menghubungi WhatsApp Anda ({{ $user->phone }}) untuk menyepakati kurir &amp; ongkir setelah pembayaran durian selesai diverifikasi.
                         </p>
                     </div>
 
                     <div class="flex items-center justify-between text-[16px] pt-2 border-t border-[#E4E9DA]">
                         <span class="font-semibold text-[#1F261D]">Total {{ $isNegotiated ? 'Tawaran' : 'Pembayaran' }}</span>
                         <span class="font-bold text-[20px] {{ $isNegotiated ? 'text-[#1F3318]' : 'text-[#1F261D]' }}">
-                            {{ numberToRupiah(($isNegotiated ? $proposedUnitPrice : ($product->price ?? 250000)) * $quantity) }}
+                            {{ numberToRupiah($subtotal) }}
                         </span>
                     </div>
                 </div>

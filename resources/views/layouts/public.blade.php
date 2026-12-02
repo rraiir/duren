@@ -44,11 +44,11 @@
                     <span class="font-semibold text-[20px] tracking-tight text-[#1F261D]">DuREN</span>
                 </a>
 
-                <nav class="flex items-center gap-1">
-                    <a href="{{ url('/') }}" class="h-10 px-4 rounded-[14px] {{ request()->is('/') ? 'bg-[#E3F1DC] text-[#1F3318] font-semibold shadow-sm' : 'text-[#1F261D] hover:bg-[#F8FAF2] font-medium' }} text-[14px] flex items-center justify-center transition-colors">
+                <nav aria-label="Navigasi utama" class="flex items-center gap-1">
+                    <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="h-10 px-4 rounded-[14px] {{ request()->is('/') ? 'bg-[#E3F1DC] text-[#1F3318] font-semibold shadow-sm' : 'text-[#1F261D] hover:bg-[#F8FAF2] font-medium' }} text-[14px] flex items-center justify-center transition-colors">
                         Beranda
                     </a>
-                    <a href="{{ url('/artikel') }}" class="h-10 px-4 rounded-[14px] {{ request()->is('artikel*') ? 'bg-[#E3F1DC] text-[#1F3318] font-semibold shadow-sm' : 'text-[#1F261D] hover:bg-[#F8FAF2] font-medium' }} text-[14px] flex items-center justify-center transition-colors">
+                    <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="h-10 px-4 rounded-[14px] {{ request()->is('artikel*') ? 'bg-[#E3F1DC] text-[#1F3318] font-semibold shadow-sm' : 'text-[#1F261D] hover:bg-[#F8FAF2] font-medium' }} text-[14px] flex items-center justify-center transition-colors">
                         Artikel
                     </a>
                 </nav>
@@ -56,9 +56,9 @@
 
             <div class="flex items-center gap-3">
                 @auth
-                    <a href="{{ auth()->user()->role === 'admin' ? url('/admin') : url('/dashboard') }}" class="h-10 px-5 rounded-[14px] bg-[#E3F1DC] text-[#1F3318] hover:bg-[#d5ebd0] font-semibold text-[14px] flex items-center gap-2 transition-colors">
-                        <span class="material-symbols-outlined text-[18px]">dashboard</span>
-                        <span>Dashboard</span>
+                    <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('buyer.catalog') }}" class="h-10 px-5 rounded-[14px] bg-[#E3F1DC] text-[#1F3318] hover:bg-[#d5ebd0] font-semibold text-[14px] flex items-center gap-2 transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">{{ auth()->user()->role === 'admin' ? 'dashboard' : 'storefront' }}</span>
+                        <span>{{ auth()->user()->role === 'admin' ? 'Dashboard' : 'Katalog Durian' }}</span>
                     </a>
                 @else
                     <a href="{{ url('/login') }}" class="h-10 px-5 rounded-[14px] bg-white border border-[#E4E9DA] text-[#1F261D] hover:bg-[#F8FAF2] font-medium text-[14px] flex items-center justify-center transition-colors">

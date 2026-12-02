@@ -58,11 +58,11 @@
 
                 <!-- Input Nama Lengkap -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5 leading-[20px]">
+                    <label for="regNameInput" class="block text-[14px] font-medium text-[#1F261D] mb-1.5 leading-[20px]">
                         Nama lengkap
                     </label>
                     <div class="relative">
-                        <input class="w-full h-[48px] px-4 rounded-[12px] border @error('name') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" name="name" placeholder="Masukkan nama lengkap" type="text" value="{{ old('name') }}" required autofocus>
+                        <input id="regNameInput" class="w-full h-[48px] px-4 rounded-[12px] border @error('name') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" name="name" type="text" autocomplete="name" enterkeyhint="next" placeholder="Masukkan nama lengkap" value="{{ old('name') }}" required autofocus>
                     </div>
                     @error('name')
                         <p class="text-[12px] text-red-600 mt-1 font-medium leading-[17px] flex items-center gap-1">
@@ -74,11 +74,11 @@
 
                 <!-- Input WhatsApp -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5 leading-[20px]">
+                    <label for="regPhoneInput" class="block text-[14px] font-medium text-[#1F261D] mb-1.5 leading-[20px]">
                         Nomor WhatsApp
                     </label>
                     <div class="relative">
-                        <input class="w-full h-[48px] px-4 rounded-[12px] border @error('phone') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" name="phone" placeholder="Contoh 0812xxxxxxx" type="text" value="{{ old('phone') }}" required>
+                        <input id="regPhoneInput" class="w-full h-[48px] px-4 rounded-[12px] border @error('phone') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" spellcheck="false" placeholder="Contoh 0812xxxxxxx" value="{{ old('phone') }}" required>
                     </div>
                     @error('phone')
                         <p class="text-[12px] text-red-600 mt-1 font-medium leading-[17px] flex items-center gap-1">
@@ -94,13 +94,13 @@
 
                 <!-- Input Password -->
                 <div>
-                    <label class="block text-[14px] font-medium text-[#1F261D] mb-1.5 leading-[20px]">
+                    <label for="regPasswordInput" class="block text-[14px] font-medium text-[#1F261D] mb-1.5 leading-[20px]">
                         Password
                     </label>
                     <div class="relative flex items-center">
-                        <input class="w-full h-[48px] pl-4 pr-11 rounded-[12px] border @error('password') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" id="regPasswordInput" name="password" placeholder="Masukkan password" type="password" required>
-                        <button aria-label="Toggle password visibility" class="absolute right-3.5 text-[#7A8275] hover:text-[#1F261D] transition p-1 flex items-center justify-center cursor-pointer" onclick="toggleRegPassword()" type="button">
-                            <span class="material-symbols-outlined text-[20px]" id="regEyeIcon">visibility</span>
+                        <input class="w-full h-[48px] pl-4 pr-11 rounded-[12px] border @error('password') border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 @else border-[#E4E9DA] focus:border-[#F2D98A] focus:ring-2 focus:ring-[#FAF1CE] @enderror bg-white text-[#1F261D] placeholder-[#7A8275] text-[14px] leading-[20px] focus:outline-none transition" id="regPasswordInput" name="password" type="password" autocomplete="new-password" enterkeyhint="done" minlength="8" placeholder="Masukkan password" required>
+                        <button aria-label="Tampilkan password" aria-pressed="false" id="toggleRegPwdBtn" class="absolute right-3.5 text-[#7A8275] hover:text-[#1F261D] transition p-1 flex items-center justify-center cursor-pointer" onclick="toggleRegPassword()" type="button">
+                            <span class="material-symbols-outlined text-[20px]" id="regEyeIcon" aria-hidden="true">visibility</span>
                         </button>
                     </div>
                     @error('password')
@@ -138,13 +138,12 @@
     function toggleRegPassword() {
         const input = document.getElementById('regPasswordInput');
         const icon = document.getElementById('regEyeIcon');
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.textContent = 'visibility_off';
-        } else {
-            input.type = 'password';
-            icon.textContent = 'visibility';
-        }
+        const btn = document.getElementById('toggleRegPwdBtn');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
     }
 </script>
 @endpush

@@ -113,31 +113,15 @@
                 <p class="text-[13px] text-[#6B7366] mb-6">Aktivitas volume transaksi pesanan harian.</p>
 
                 <div class="h-[140px] flex items-end justify-between px-6 pt-4">
-                    <div class="flex flex-col items-center space-y-2">
-                        <span class="text-[11px] font-medium text-[#6B7366]">2</span>
-                        <div class="w-10 bg-[#CFE6C5] rounded-t-[8px]" style="height: 48px;"></div>
-                        <span class="text-[12px] font-medium text-[#4A5246] pt-1">Sen</span>
-                    </div>
-                    <div class="flex flex-col items-center space-y-2">
-                        <span class="text-[11px] font-medium text-[#6B7366]">3</span>
-                        <div class="w-10 bg-[#CFE6C5] rounded-t-[8px]" style="height: 64px;"></div>
-                        <span class="text-[12px] font-medium text-[#4A5246] pt-1">Sel</span>
-                    </div>
-                    <div class="flex flex-col items-center space-y-2">
-                        <span class="text-[11px] font-medium text-[#6B7366]">5</span>
-                        <div class="w-10 bg-[#B7D7A8] rounded-t-[8px]" style="height: 96px;"></div>
-                        <span class="text-[12px] font-medium text-[#4A5246] pt-1">Rab</span>
-                    </div>
-                    <div class="flex flex-col items-center space-y-2">
-                        <span class="text-[11px] font-medium text-[#6B7366]">4</span>
-                        <div class="w-10 bg-[#CFE6C5] rounded-t-[8px]" style="height: 80px;"></div>
-                        <span class="text-[12px] font-medium text-[#4A5246] pt-1">Kam</span>
-                    </div>
-                    <div class="flex flex-col items-center space-y-2">
-                        <span class="text-[11px] font-semibold text-[#1F3318]">6</span>
-                        <div class="w-10 bg-[#F2D98A] rounded-t-[8px]" style="height: 112px;"></div>
-                        <span class="text-[12px] font-bold text-[#1F261D] pt-1">Hari Ini</span>
-                    </div>
+                    @php($maxTrend = max(1, collect($dailyTrend ?? [])->max('count') ?? 1))
+                    @foreach(($dailyTrend ?? []) as $day)
+                        @php($barHeight = $day['count'] > 0 ? max(20, (int) round(($day['count'] / $maxTrend) * 108)) : 10)
+                        <div class="flex flex-col items-center space-y-2">
+                            <span class="text-[11px] {{ $day['is_today'] ? 'font-semibold text-[#1F3318]' : 'font-medium text-[#6B7366]' }}">{{ $day['count'] }}</span>
+                            <div class="w-10 rounded-t-[8px] {{ $day['is_today'] ? 'bg-[#F2D98A]' : ($day['count'] > 0 ? 'bg-[#B7D7A8]' : 'bg-[#E4E9DA]') }}" style="height: {{ $barHeight }}px;"></div>
+                            <span class="text-[12px] {{ $day['is_today'] ? 'font-bold text-[#1F261D]' : 'font-medium text-[#4A5246]' }} pt-1">{{ $day['label'] }}</span>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
@@ -171,9 +155,10 @@
                                         @else receipt @endif
                                     </span>
                                 </div>
-                                <span class="text-[14px] leading-[20px] font-medium text-[#1F261D] truncate">
-                                    Pesanan <strong>{{ $ro->code }}</strong> ({{ $ro->user->name ?? 'Pembeli' }}) — <span class="capitalize">{{ str_replace('_', ' ', $ro->status) }}</span>
-                                </span>
+                                <a href="{{ route('admin.orders.show', $ro->code) }}" class="text-[14px] leading-[20px] font-medium text-[#1F261D] hover:text-[#7A6420] truncate flex items-center gap-2">
+                                    <span>Pesanan <strong>{{ $ro->code }}</strong> ({{ $ro->user->name ?? 'Pembeli' }})</span>
+                                    <x-badge-status :type="$ro->status" />
+                                </a>
                             </div>
                             <span class="text-[12px] leading-[17px] font-medium text-[#6B7366] shrink-0">
                                 {{ $ro->updated_at ? $ro->updated_at->diffForHumans() : '-' }}
@@ -189,8 +174,8 @@
 
             <!-- Footer Bergaris Atas -->
             <div class="pt-4 mt-6 border-t border-[#E4E9DA] flex items-center justify-between text-[12px] leading-[17px] text-[#6B7366]">
-                <span>Tercatat di sistem</span>
-                <span class="font-medium text-[#4A5246]">Tabel orders</span>
+                <span>Diperbarui otomatis</span>
+                <span class="font-medium text-[#4A5246]">{{ now()->format('H:i') }} WIB</span>
             </div>
         </div>
     </section>

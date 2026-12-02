@@ -96,13 +96,22 @@
                         <x-badge-status :type="$a->is_published ? 'terbit' : 'draft'" />
                     </div>
                     <div class="w-[120px] shrink-0 flex items-center justify-end gap-2">
-                        <button aria-label="Edit artikel" class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#4A5246] hover:bg-white hover:text-[#1F261D] transition-colors cursor-pointer" type="button" onclick="openDrawerEdit('{{ $a->id }}', '{{ addslashes($a->title) }}', '{{ addslashes($a->summary) }}', '{{ addslashes(str_replace(["\r", "\n"], ['\\r', '\\n'], $a->body)) }}', {{ $a->is_published ? 'true' : 'false' }})">
+                        @php
+                            $articlePayload = [
+                                'id' => $a->id,
+                                'title' => $a->title,
+                                'summary' => $a->summary,
+                                'body' => $a->body,
+                                'published' => (bool) $a->is_published,
+                            ];
+                        @endphp
+                        <button aria-label="Edit artikel {{ $a->title }}" class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#4A5246] hover:bg-white hover:text-[#1F261D] transition-colors cursor-pointer" type="button" data-article='@json($articlePayload)' onclick="openDrawerEdit(JSON.parse(this.dataset.article))">
                             <span class="material-symbols-outlined text-[18px]">edit</span>
                         </button>
                         <form method="POST" action="{{ route('admin.articles.destroy', $a->id) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus artikel ini?');">
                             @csrf
                             @method('DELETE')
-                            <button aria-label="Hapus artikel" class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#4A5246] hover:bg-[#FFDAD6] hover:text-[#BA1A1A] transition-colors cursor-pointer" type="submit">
+                            <button aria-label="Hapus artikel {{ $a->title }}" class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#4A5246] hover:bg-[#FFDAD6] hover:text-[#BA1A1A] transition-colors cursor-pointer" type="submit">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </button>
                         </form>
@@ -117,97 +126,87 @@
     </div>
 </div>
 
-<!-- Drawer Backdrop -->
-<div class="fixed inset-0 bg-[#1F261D]/25 backdrop-blur-[1px] z-40 hidden transition-opacity opacity-0" id="drawer-backdrop" onclick="closeDrawer()"></div>
+<!-- Native Dialog Drawer Tulis / Edit Artikel -->
+<dialog id="articleDialog" class="duren-drawer border-l border-[#E4E9DA] shadow-2xl" closedby="any" aria-labelledby="drawer-title">
+    <div class="flex flex-col h-full w-full bg-white">
+        <div class="h-[72px] px-8 border-b border-[#E4E9DA] flex items-center justify-between shrink-0">
+            <h2 class="text-[20px] font-semibold text-[#1F261D]" id="drawer-title">Tulis Artikel</h2>
+            <button aria-label="Tutup panel artikel" class="w-9 h-9 rounded-[12px] border border-[#E4E9DA] bg-white flex items-center justify-center text-[#4A5246] hover:bg-[#F8FAF2] transition-colors cursor-pointer" id="btn-close-drawer" onclick="closeDrawer()" type="button">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
 
-<!-- Write / Edit Article Drawer Side Panel (480px wide) -->
-<aside class="fixed top-0 right-0 bottom-0 w-[480px] bg-white z-50 shadow-[-8px_0_32px_rgba(40,52,30,0.12)] border-l border-[#E4E9DA] flex flex-col h-full translate-x-full transition-transform duration-300 ease-out" id="drawer-panel">
-    <!-- Drawer Header -->
-    <div class="h-[72px] px-8 border-b border-[#E4E9DA] flex items-center justify-between shrink-0">
-        <h2 class="text-[20px] font-semibold text-[#1F261D]" id="drawer-title">Tulis Artikel</h2>
-        <button class="w-9 h-9 rounded-[12px] border border-[#E4E9DA] bg-white flex items-center justify-center text-[#4A5246] hover:bg-[#F8FAF2] transition-colors cursor-pointer" id="btn-close-drawer" onclick="closeDrawer()" type="button">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
-    </div>
+        <form id="articleForm" method="POST" action="{{ route('admin.articles.store') }}" enctype="multipart/form-data" class="flex-1 flex flex-col justify-between overflow-hidden">
+            @csrf
+            <input type="hidden" name="_method" id="articleFormMethod" value="POST">
+            <input type="hidden" name="is_published" id="inputIsPublishedHidden" value="1">
 
-    <!-- Drawer Body Form -->
-    <form id="articleForm" method="POST" action="{{ route('admin.articles.store') }}" enctype="multipart/form-data" class="flex-1 flex flex-col justify-between overflow-hidden">
-        @csrf
-        <input type="hidden" name="_method" id="articleFormMethod" value="POST">
-        <input type="hidden" name="is_published" id="inputIsPublishedHidden" value="1">
+            <div class="flex-1 overflow-y-auto p-8 space-y-5">
+                @if ($errors->any())
+                    <div class="p-4 rounded-[12px] bg-[#FFF0ED] border border-[#FFDAD6] text-[#BA1A1A] text-[13px] space-y-1">
+                        <p class="font-semibold flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]">error</span>
+                            Periksa kembali isian formulir:
+                        </p>
+                        <ul class="list-disc list-inside space-y-0.5 pl-1 text-[12px]">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-        <div class="flex-1 overflow-y-auto p-8 space-y-5">
-            @if ($errors->any())
-                <div class="p-4 rounded-[12px] bg-[#FFF0ED] border border-[#FFDAD6] text-[#BA1A1A] text-[13px] space-y-1">
-                    <p class="font-semibold flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-[18px]">error</span>
-                        Periksa kembali isian formulir:
-                    </p>
-                    <ul class="list-disc list-inside space-y-0.5 pl-1 text-[12px]">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-title">Judul</label>
+                    <input class="h-12 px-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] transition-colors" id="input-article-title" name="title" placeholder="Masukkan judul artikel" type="text" required>
                 </div>
-            @endif
 
-            <!-- Field: Judul -->
-            <div class="flex flex-col gap-1.5">
-                <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-title">Judul</label>
-                <input class="h-12 px-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] transition-colors" id="input-article-title" name="title" placeholder="Masukkan judul artikel" type="text" required>
-            </div>
-
-            <!-- Field: Ringkasan -->
-            <div class="flex flex-col gap-1.5">
-                <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-summary">Ringkasan</label>
-                <textarea class="min-h-[72px] p-3 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] resize-none transition-colors" id="input-article-summary" name="summary" placeholder="Tulis ringkasan singkat artikel..." rows="2" required></textarea>
-            </div>
-
-            <!-- Field: Gambar Sampul -->
-            <div class="flex flex-col gap-1.5">
-                <label class="text-[14px] font-medium text-[#1F261D]">Gambar sampul</label>
-                <label for="cover_file" class="border-2 border-dashed border-[#B7D7A8] bg-[#F8FAF2] rounded-[16px] h-[110px] flex flex-col items-center justify-center cursor-pointer hover:bg-[#F1F5E8] transition-colors group">
-                    <span class="material-symbols-outlined text-[26px] text-[#4E6B43] group-hover:scale-105 transition-transform">image</span>
-                    <span class="text-[13px] font-medium text-[#1F261D] mt-1" id="coverFileName">Klik untuk memilih gambar</span>
-                    <span class="text-[11px] text-[#6B7366] mt-0.5">JPG atau PNG, maksimal 2 MB</span>
-                    <input type="file" name="cover" id="cover_file" class="hidden" accept="image/jpeg,image/png,image/jpg" onchange="handleCoverChange(this)">
-                </label>
-            </div>
-
-            <!-- Field: Isi Artikel -->
-            <div class="flex flex-col gap-1.5">
-                <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-content">Isi artikel</label>
-                <textarea class="h-[180px] p-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] resize-none transition-colors" id="input-article-content" name="body" placeholder="Tulis isi lengkap artikel di sini (paragraf dipisah baris kosong)..." required></textarea>
-            </div>
-
-            <!-- Switch Terbitkan -->
-            <div class="flex items-center justify-between py-2 border-t border-[#E4E9DA]">
-                <div>
-                    <span class="text-[14px] font-medium text-[#1F261D] block">Terbitkan</span>
-                    <span class="text-[12px] text-[#6B7366]">Langsung tampilkan di arsip artikel</span>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-summary">Ringkasan</label>
+                    <textarea class="min-h-[72px] p-3 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] resize-none transition-colors" id="input-article-summary" name="summary" placeholder="Tulis ringkasan singkat artikel..." rows="2" required></textarea>
                 </div>
-                <button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#4E6B43] transition-colors duration-200 ease-in-out focus:outline-none" id="btn-toggle-publish" onclick="togglePublishState()" role="switch" type="button">
-                    <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out" id="toggle-dot"></span>
+
+                <div class="flex flex-col gap-1.5">
+                    <span class="text-[14px] font-medium text-[#1F261D]">Gambar sampul</span>
+                    <label for="cover_file" class="border-2 border-dashed border-[#B7D7A8] bg-[#F8FAF2] rounded-[16px] h-[110px] flex flex-col items-center justify-center cursor-pointer hover:bg-[#F1F5E8] transition-colors group">
+                        <span class="material-symbols-outlined text-[26px] text-[#4E6B43] group-hover:scale-105 transition-transform">image</span>
+                        <span class="text-[13px] font-medium text-[#1F261D] mt-1" id="coverFileName">Klik untuk memilih gambar</span>
+                        <span class="text-[11px] text-[#6B7366] mt-0.5">JPG atau PNG, maksimal 2 MB</span>
+                        <input type="file" name="cover" id="cover_file" class="hidden" accept="image/jpeg,image/png,image/jpg" onchange="handleCoverChange(this)">
+                    </label>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-content">Isi artikel</label>
+                    <textarea class="h-[180px] p-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] resize-none transition-colors" id="input-article-content" name="body" placeholder="Tulis isi lengkap artikel di sini (paragraf dipisah baris kosong)..." required></textarea>
+                </div>
+
+                <div class="flex items-center justify-between py-2 border-t border-[#E4E9DA]">
+                    <div>
+                        <span class="text-[14px] font-medium text-[#1F261D] block">Terbitkan</span>
+                        <span class="text-[12px] text-[#6B7366]">Langsung tampilkan di arsip artikel</span>
+                    </div>
+                    <button aria-label="Toggle terbitkan artikel" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#4E6B43] transition-colors duration-200 ease-in-out focus:outline-none" id="btn-toggle-publish" onclick="togglePublishState()" role="switch" type="button">
+                        <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out" id="toggle-dot"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-[#E4E9DA] bg-white flex gap-3 shrink-0">
+                <button class="flex-1 h-12 rounded-[14px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] font-medium hover:bg-[#F8FAF2] transition-colors cursor-pointer" onclick="closeDrawer()" type="button">
+                    Batal
+                </button>
+                <button class="flex-1 h-12 rounded-[14px] bg-[#F2D98A] text-[#1F261D] text-[14px] font-semibold hover:bg-[#ECDDA1] transition-colors cursor-pointer shadow-xs" type="submit">
+                    Simpan
                 </button>
             </div>
-        </div>
-
-        <!-- Drawer Footer Actions -->
-        <div class="p-6 border-t border-[#E4E9DA] bg-white flex gap-3 shrink-0">
-            <button class="flex-1 h-12 rounded-[14px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] font-medium hover:bg-[#F8FAF2] transition-colors cursor-pointer" onclick="closeDrawer()" type="button">
-                Batal
-            </button>
-            <button class="flex-1 h-12 rounded-[14px] bg-[#F2D98A] text-[#1F261D] text-[14px] font-semibold hover:bg-[#ECDDA1] transition-colors cursor-pointer shadow-xs" type="submit">
-                Simpan
-            </button>
-        </div>
-    </form>
-</aside>
+        </form>
+    </div>
+</dialog>
 
 @push('scripts')
 <script>
-    const backdrop = document.getElementById('drawer-backdrop');
-    const drawer = document.getElementById('drawer-panel');
+    const articleDialog = document.getElementById('articleDialog');
     const drawerTitle = document.getElementById('drawer-title');
     const form = document.getElementById('articleForm');
     const methodInput = document.getElementById('articleFormMethod');
@@ -222,23 +221,15 @@
     let isPublished = true;
 
     function openDrawer() {
-        backdrop.classList.remove('hidden');
-        requestAnimationFrame(() => {
-            backdrop.classList.remove('opacity-0');
-            backdrop.classList.add('opacity-100');
-            drawer.classList.remove('translate-x-full');
-            drawer.classList.add('translate-x-0');
-        });
+        if (articleDialog && !articleDialog.open) {
+            articleDialog.showModal();
+        }
     }
 
     function closeDrawer() {
-        drawer.classList.remove('translate-x-0');
-        drawer.classList.add('translate-x-full');
-        backdrop.classList.remove('opacity-100');
-        backdrop.classList.add('opacity-0');
-        setTimeout(() => {
-            backdrop.classList.add('hidden');
-        }, 300);
+        if (articleDialog && articleDialog.open) {
+            articleDialog.close();
+        }
     }
 
     function openDrawerCreate() {
@@ -253,15 +244,15 @@
         openDrawer();
     }
 
-    function openDrawerEdit(id, title, summary, body, published) {
+    function openDrawerEdit(article) {
         drawerTitle.textContent = 'Ubah Artikel';
-        form.action = '{{ url("/admin/artikel") }}/' + id;
+        form.action = '{{ url("/admin/artikel") }}/' + article.id;
         methodInput.value = 'PUT';
-        inputTitle.value = title;
-        inputSummary.value = summary;
-        inputContent.value = body.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n');
+        inputTitle.value = article.title || '';
+        inputSummary.value = article.summary || '';
+        inputContent.value = article.body || '';
         coverFileName.textContent = 'Klik jika ingin mengganti gambar';
-        setPublishState(published);
+        setPublishState(Boolean(article.published));
         openDrawer();
     }
 

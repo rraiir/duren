@@ -31,7 +31,7 @@ class EnsureAdmin
         }
 
         if (! $user->isAdmin()) {
-            return redirect()->route('buyer.dashboard');
+            return redirect()->route('buyer.catalog');
         }
 
         return $next($request);

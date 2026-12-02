@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
 @php
-    $displayCode = $order->code ?? ($code ?? 'DRN-0042');
-    $orderStatus = $order->status ?? 'shipped';
-    $orderType = $order->type ?? 'ready';
-    $orderTotal = $order ? $order->total_price : 570000;
-    $orderCreatedAt = $order && $order->created_at ? $order->created_at->format('d M Y, H:i') . ' WIB' : '18 Okt 2026, 10:05 WIB';
-    $hasReview = $order && $order->review;
+    $displayCode = $order->code;
+    $orderStatus = $order->status;
+    $orderType = $order->type;
+    $orderTotal = $order->total_price;
+    $orderCreatedAt = $order->created_at ? $order->created_at->format('d M Y, H:i') . ' WIB' : '-';
+    $hasReview = (bool) $order->review;
 @endphp
 
 @section('title', 'Detail Pesanan ' . $displayCode . ' - DuREN')
@@ -37,7 +37,17 @@
     </div>
 </div>
 
-@if ($orderStatus === 'waiting_price_approval' || ($order && $order->negotiation_status === 'pending'))
+@if ($orderStatus === 'payment_rejected' && $order->reject_reason)
+    <div class="mb-6 p-5 rounded-[16px] bg-[#FBDDC6] border border-[#EFC3A3] flex items-start gap-3.5 text-[#8C4A1A]">
+        <span class="material-symbols-outlined text-[#BA1A1A] text-[24px] shrink-0 mt-0.5">warning</span>
+        <div class="text-[14px]">
+            <h3 class="font-bold text-[15px] mb-0.5">Bukti Pembayaran Ditolak Admin</h3>
+            <p>{{ $order->reject_reason }}. Silakan unggah ulang bukti transfer yang valid.</p>
+        </div>
+    </div>
+@endif
+
+@if ($orderStatus === 'waiting_price_approval' || ($order->negotiation_status === 'pending'))
     <!-- BANNER PERSETUJUAN NEGO inDrive -->
     <div class="mb-6 p-5 rounded-[16px] bg-[#FFF9E6] border border-[#ECDDA1] flex items-start gap-3.5 shadow-xs">
         <span class="material-symbols-outlined text-[#7A6420] text-[26px] shrink-0 mt-0.5">hourglass_top</span>
@@ -146,35 +156,22 @@
         <div class="custom-card p-6 bg-white">
             <h2 class="text-[18px] font-semibold text-[#1F261D] mb-4">Item Pesanan</h2>
             <div class="space-y-3">
-                @if ($order && $order->orderItems && $order->orderItems->isNotEmpty())
-                    @foreach ($order->orderItems as $item)
-                        <div class="p-3.5 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-[#E8F3E1] flex items-center justify-center text-[#1F3318]">
-                                    <span class="material-symbols-outlined text-[20px]">eco</span>
-                                </div>
-                                <div>
-                                    <h4 class="font-semibold text-[14px] text-[#1F261D]">{{ $item->product->name ?? 'Durian' }} {{ $item->product->size ?? '' }} ({{ $item->quantity }} buah)</h4>
-                                    <span class="text-[12px] text-[#6B7366]">Est. {{ number_format(($item->product->est_weight_gram ?? 2400) / 1000, 1, ',', '.') }} kg per buah</span>
-                                </div>
-                            </div>
-                            <span class="font-bold text-[16px] text-[#1F261D]">{{ numberToRupiah($item->price_at_purchase * $item->quantity) }}</span>
-                        </div>
-                    @endforeach
-                @else
-                    <div class="p-3 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-between">
+                @forelse ($order->orderItems as $item)
+                    <div class="p-3.5 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-[#E8F3E1] flex items-center justify-center text-[#1F3318]">
                                 <span class="material-symbols-outlined text-[20px]">eco</span>
                             </div>
                             <div>
-                                <h4 class="font-semibold text-[14px] text-[#1F261D]">Montong M (3 buah)</h4>
-                                <span class="text-[12px] text-[#6B7366]">Est. 2,4 kg per buah</span>
+                                <h4 class="font-semibold text-[14px] text-[#1F261D]">{{ $item->product->name ?? 'Durian' }} {{ $item->product->size ?? '' }} ({{ $item->quantity }} buah)</h4>
+                                <span class="text-[12px] text-[#6B7366]">Est. {{ number_format(($item->product->est_weight_gram ?? 2500) / 1000, 1, ',', '.') }} kg per buah</span>
                             </div>
                         </div>
-                        <span class="font-bold text-[16px] text-[#1F261D]">Rp 570.000</span>
+                        <span class="font-bold text-[16px] text-[#1F261D]">{{ numberToRupiah($item->price_at_purchase * $item->quantity) }}</span>
                     </div>
-                @endif
+                @empty
+                    <p class="text-[14px] text-[#6B7366]">Belum ada item pada pesanan ini.</p>
+                @endforelse
             </div>
         </div>
 
@@ -185,19 +182,21 @@
                 <div class="p-3.5 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA]">
                     <span class="text-[12px] text-[#6B7366] block">Kurir Pengiriman</span>
                     <span class="font-semibold text-[14px] text-[#1F261D] mt-0.5 block">
-                        {{ $order->courier_name ?? 'Lalamove' }}
+                        {{ $order->courier_name ?? 'Belum ditentukan' }}
                     </span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-between">
                     <div>
                         <span class="text-[12px] text-[#6B7366] block">Nomor Resi</span>
                         <span class="font-mono font-bold text-[14px] text-[#1F261D] mt-0.5 block">
-                            {{ $order->tracking_number ?? 'LLM-892104-JKT' }}
+                            {{ $order->tracking_number ?? 'Belum tersedia' }}
                         </span>
                     </div>
-                    <button type="button" class="px-2.5 py-1 rounded-[8px] bg-white border border-[#E4E9DA] text-[12px] font-medium text-[#1F261D] hover:bg-[#F8FAF2] cursor-pointer" onclick="navigator.clipboard.writeText('{{ $order->tracking_number ?? 'LLM-892104-JKT' }}'); this.innerText='Tersalin!';">
-                        Salin
-                    </button>
+                    @if($order->tracking_number)
+                        <button type="button" class="px-2.5 py-1 rounded-[8px] bg-white border border-[#E4E9DA] text-[12px] font-medium text-[#1F261D] hover:bg-[#F8FAF2] cursor-pointer" data-tracking="{{ $order->tracking_number }}" onclick="navigator.clipboard?.writeText(this.dataset.tracking); this.innerText='Tersalin!';">
+                            Salin
+                        </button>
+                    @endif
                 </div>
             </div>
         </div>
@@ -297,18 +296,21 @@
             </div>
 
             <div class="pt-4 flex flex-col gap-3">
-                @if ($orderStatus === 'waiting_payment')
+                @if (in_array($orderStatus, ['waiting_payment', 'payment_rejected'], true))
                     <a href="{{ route('buyer.payment', $displayCode) }}" class="w-full h-11 rounded-[12px] bg-[#F2D98A] hover:bg-[#ECDDA1] text-[#1F261D] font-bold text-[13px] flex items-center justify-center gap-2 transition-colors shadow-xs">
                         <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
-                        <span>Bayar Sekarang via QRIS</span>
+                        <span>{{ $orderStatus === 'payment_rejected' ? 'Unggah Ulang Bukti QRIS' : 'Bayar Sekarang via QRIS' }}</span>
                     </a>
                 @elseif ($orderStatus === 'shipped')
-                    <button type="button" class="w-full h-11 rounded-[12px] bg-[#E3F1DC] hover:bg-[#CFE6C5] text-[#1F3318] font-semibold text-[13px] flex items-center justify-center transition-colors">
-                        Konfirmasi Pesanan Diterima
-                    </button>
+                    <form method="POST" action="{{ route('buyer.orders.complete', $displayCode) }}">
+                        @csrf
+                        <button type="submit" class="w-full h-11 rounded-[12px] bg-[#E3F1DC] hover:bg-[#CFE6C5] text-[#1F3318] font-semibold text-[13px] flex items-center justify-center transition-colors cursor-pointer">
+                            Konfirmasi Pesanan Diterima
+                        </button>
+                    </form>
                 @endif
 
-                <a href="https://wa.me/{{ $waAdminSistem ?? '62881081111833' }}?text=Halo%20Admin%20DuREN,%20saya%20ingin%20menanyakan%20pesanan%20saya%20{{ $displayCode }}" target="_blank" class="w-full h-11 rounded-[12px] bg-white hover:bg-[#F8FAF2] border border-[#E4E9DA] text-[#1F261D] font-medium text-[13px] flex items-center justify-center gap-1.5 transition-colors">
+                <a href="https://wa.me/{{ $waAdminSistem ?? '62881081111833' }}?text={{ urlencode('Halo Admin DuREN, saya ingin menanyakan pesanan saya ' . $displayCode) }}" target="_blank" class="w-full h-11 rounded-[12px] bg-white hover:bg-[#F8FAF2] border border-[#E4E9DA] text-[#1F261D] font-medium text-[13px] flex items-center justify-center gap-1.5 transition-colors">
                     <span class="material-symbols-outlined text-[16px] text-[#4E6B43]">chat</span>
                     <span>Hubungi Admin WhatsApp</span>
                 </a>
@@ -319,16 +321,9 @@
         <div class="custom-card p-6 bg-white">
             <h2 class="text-[18px] font-semibold text-[#1F261D] mb-3">Alamat Pengiriman</h2>
             <div class="space-y-1">
-                @if ($order && $order->shipping_address)
-                    <p class="text-[13px] text-[#4A5246] leading-relaxed">
-                        {{ $order->shipping_address }}
-                    </p>
-                @else
-                    <span class="font-semibold text-[14px] text-[#1F261D] block">Rina (0812-3456-7890)</span>
-                    <p class="text-[13px] text-[#4A5246] leading-relaxed">
-                        Jl. Melati No. 18, Cilandak Barat, Jakarta Selatan, DKI Jakarta 12430
-                    </p>
-                @endif
+                <p class="text-[13px] text-[#4A5246] leading-relaxed">
+                    {{ $order->shipping_address ?: 'Belum ada rincian alamat pengiriman.' }}
+                </p>
             </div>
         </div>
     </div>
