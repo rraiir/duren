@@ -1,83 +1,87 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Penjualan - DuREN')
+@section('title', 'Laporan Penjualan — DuREN Admin')
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div class="flex flex-col">
-            <h1 class="text-[40px] leading-[56px] font-bold text-[#1F261D] tracking-[-0.02em]">Laporan Penjualan</h1>
-            <p class="text-[16px] leading-[22px] text-[#6B7366] mt-1">Rekapitulasi transaksi, produk terlaris, dan omzet durian.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Laporan Penjualan</h1>
+            <p class="text-[13.5px] text-[#556052] mt-1">Rekapitulasi transaksi, varian durian terlaris, dan realisasi omzet.</p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             @foreach(['all' => 'Semua Waktu', '30days' => '30 Hari', 'month' => 'Bulan Ini'] as $key => $label)
-                <a href="{{ route('admin.reports', ['period' => $key]) }}" class="px-4 py-2 rounded-full text-[13px] transition-colors {{ $period === $key ? 'bg-[#E3F1DC] border border-[#B7D7A8] text-[#1F3318] font-semibold' : 'bg-white border border-[#E4E9DA] text-[#4A5246] hover:bg-[#F8FAF2] font-medium' }}">
+                <a href="{{ route('admin.reports', ['period' => $key]) }}"
+                   class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $period === $key ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                     {{ $label }}
                 </a>
             @endforeach
         </div>
     </div>
 
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {{-- 3 KARTU RINGKASAN --}}
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <x-card-stat
+            :featured="true"
+            title="Omzet Pesanan Selesai"
+            :value="numberToRupiah($completedRevenue)"
+            badgeText="Pendapatan Durian Selesai"
+            icon="payments"
+        />
+
         <x-card-stat
             title="Total Pesanan"
-            value="{{ $totalOrdersCount }}"
-            caption="{{ $completedCount }} Selesai • {{ $activeCount }} Aktif • {{ $cancelledCount }} Batal"
+            :value="$totalOrdersCount . ' Transaksi'"
+            :caption="$completedCount . ' Selesai • ' . $activeCount . ' Aktif • ' . $cancelledCount . ' Batal'"
+            badgeClass="bg-[#DCEAD0] text-[#2C502E]"
             icon="shopping_bag"
-            iconBg="bg-[#E3F1DC]"
-            iconColor="text-[#3F5B34]"
         />
 
         <x-card-stat
             title="Buah Terjual"
-            value="{{ $topProducts->sum('total_qty') }}"
+            :value="$topProducts->sum('total_qty') . ' Buah'"
             caption="Pesanan valid (non-batal)"
+            badgeClass="bg-[#DCEAD0] text-[#1B1E19]"
             icon="inventory_2"
-            iconBg="bg-[#FAF1CE]"
-            iconColor="text-[#5C4A12]"
-        />
-
-        <x-card-stat
-            title="Omzet Pesanan Selesai"
-            value="{{ numberToRupiah($completedRevenue) }}"
-            caption="Pesanan Selesai"
-            badgeText="Durian Saja"
-            badgeClass="bg-[#CDEBD9] border border-[#ABD9C0] text-[#14382A]"
         />
     </section>
 
-    <section class="custom-card !p-6">
-        <h2 class="text-[20px] font-semibold text-[#1F261D] mb-4">Varian Durian Terlaris</h2>
+    {{-- TABEL VARIAN TERLARIS --}}
+    <section class="glass-card p-5 sm:p-6">
+        <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Varian Durian Terlaris</h2>
         <div tabindex="0" role="region" aria-label="Tabel produk terlaris" class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[600px]">
                 <thead>
-                    <tr class="border-b border-[#E4E9DA] text-[12px] font-semibold text-[#6B7366] uppercase tracking-wider bg-[#F8FAF2]">
-                        <th scope="col" class="py-3 px-4">Varian</th>
-                        <th scope="col" class="py-3 px-4">Tipe</th>
-                        <th scope="col" class="py-3 px-4 text-right">Terjual</th>
-                        <th scope="col" class="py-3 px-4 text-right">Total Nilai</th>
+                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                        <th scope="col" class="py-3 px-3">Varian</th>
+                        <th scope="col" class="py-3 px-3">Tipe</th>
+                        <th scope="col" class="py-3 px-3 text-right">Terjual</th>
+                        <th scope="col" class="py-3 px-3 text-right">Total Nilai</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#E4E9DA]">
+                <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse($topProducts as $tp)
-                        <tr>
-                            <td class="py-3 px-4 font-semibold text-[14px] text-[#1F261D]">
-                                {{ $tp->product->name ?? 'Durian' }} ({{ $tp->product->size ?? '-' }})
+                        <tr class="hover:bg-white/55 transition-colors">
+                            <td class="py-3 px-3">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ $tp->product ? $tp->product->photo_url : asset('images/showcase-durian.jpg') }}" alt="Durian" class="w-10 h-10 rounded-[10px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                                    <span class="font-bold text-[#1B1E19]">{{ $tp->product->name ?? 'Durian' }} ({{ $tp->product->size ?? '-' }})</span>
+                                </div>
                             </td>
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-3">
                                 @if($tp->product)
                                     <x-badge-status :type="$tp->product->type" />
                                 @else
                                     -
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-right text-[14px] text-[#1F261D] font-medium">{{ (int) $tp->total_qty }} buah</td>
-                            <td class="py-3 px-4 text-right text-[14px] font-bold text-[#1F261D]">{{ numberToRupiah((int) $tp->total_sales) }}</td>
+                            <td class="py-3 px-3 text-right font-semibold text-[#1B1E19]">{{ (int) $tp->total_qty }} buah</td>
+                            <td class="py-3 px-3 text-right font-extrabold text-[#1B1E19]">{{ numberToRupiah((int) $tp->total_sales) }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-[14px] text-[#6B7366]">Belum ada data penjualan pada periode ini.</td>
+                            <td colspan="4" class="py-8 text-center text-[#556052]">Belum ada data penjualan pada periode ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -85,35 +89,34 @@
         </div>
     </section>
 
-    <section class="custom-card !p-6">
-        <h2 class="text-[20px] font-semibold text-[#1F261D] mb-4">Riwayat Pesanan</h2>
+    {{-- TABEL RIWAYAT PESANAN --}}
+    <section class="glass-card p-5 sm:p-6">
+        <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Riwayat Pesanan</h2>
         <div tabindex="0" role="region" aria-label="Tabel riwayat pesanan" class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[680px]">
                 <thead>
-                    <tr class="border-b border-[#E4E9DA] text-[12px] font-semibold text-[#6B7366] uppercase tracking-wider bg-[#F8FAF2]">
-                        <th scope="col" class="py-3 px-4">Kode</th>
-                        <th scope="col" class="py-3 px-4">Pembeli</th>
-                        <th scope="col" class="py-3 px-4">Tanggal</th>
-                        <th scope="col" class="py-3 px-4">Status</th>
-                        <th scope="col" class="py-3 px-4 text-right">Total Buah</th>
+                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                        <th scope="col" class="py-3 px-3">Kode</th>
+                        <th scope="col" class="py-3 px-3">Pembeli</th>
+                        <th scope="col" class="py-3 px-3">Tanggal</th>
+                        <th scope="col" class="py-3 px-3">Status</th>
+                        <th scope="col" class="py-3 px-3 text-right">Total</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#E4E9DA]">
+                <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse($reportOrders as $ro)
-                        <tr class="hover:bg-[#F8FAF2]">
-                            <td class="py-3 px-4">
-                                <a href="{{ route('admin.orders.show', $ro->code) }}" class="font-bold text-[14px] text-[#7A6420] hover:underline">
-                                    {{ $ro->code }}
-                                </a>
+                        <tr class="hover:bg-white/55 transition-colors">
+                            <td class="py-3 px-3">
+                                <a href="{{ route('admin.orders.show', $ro->code) }}" class="font-extrabold text-[#2C502E] hover:underline">{{ $ro->code }}</a>
                             </td>
-                            <td class="py-3 px-4 text-[14px] text-[#1F261D]">{{ $ro->user->name ?? '-' }}</td>
-                            <td class="py-3 px-4 text-[13px] text-[#6B7366]">{{ $ro->created_at ? $ro->created_at->format('d M Y, H:i') . ' WIB' : '-' }}</td>
-                            <td class="py-3 px-4"><x-badge-status :type="$ro->status" /></td>
-                            <td class="py-3 px-4 text-right text-[14px] font-semibold text-[#1F261D]">{{ numberToRupiah($ro->total_price) }}</td>
+                            <td class="py-3 px-3 font-medium text-[#1B1E19]">{{ $ro->user->name ?? '-' }}</td>
+                            <td class="py-3 px-3 text-[12.5px] text-[#556052]">{{ $ro->created_at ? $ro->created_at->format('d M Y, H:i') . ' WIB' : '-' }}</td>
+                            <td class="py-3 px-3"><x-badge-status :type="$ro->status" /></td>
+                            <td class="py-3 px-3 text-right font-extrabold text-[#1B1E19]">{{ numberToRupiah($ro->total_price) }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-8 text-center text-[14px] text-[#6B7366]">Belum ada pesanan pada periode ini.</td>
+                            <td colspan="5" class="py-8 text-center text-[#556052]">Belum ada pesanan pada periode ini.</td>
                         </tr>
                     @endforelse
                 </tbody>

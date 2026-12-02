@@ -4,89 +4,43 @@
 @source '../../resources/js/**/*.js';
 
 @theme {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-    /* Warna DuREN */
-    --color-duren-bg: #FFFFFF;
-    --color-duren-tint: #F8FAF2;
-    --color-duren-tint2: #F1F5E8;
-    --color-duren-border: #E4E9DA;
+    /* Warna Palet Utama (Selaras Glassmorphism Organik) */
+    --color-duren-canvas: #F1F3EC;
+    --color-duren-forest: #2C502E;
+    --color-duren-forest-deep: #214024;
+    --color-duren-lime: #A8E832;
+    --color-duren-mint-soft: #DCEAD0;
+    --color-duren-sage-border: #D7DDD0;
 
-    --color-duren-green-soft: #E3F1DC;
-    --color-duren-green-box: #CFE6C5;
-    --color-duren-green-ornament: #B7D7A8;
-    --color-duren-green-text1: #1F3318;
-    --color-duren-green-text2: #3F5B34;
-    --color-duren-green-pill: #E8F3E1;
-    --color-duren-green-pill-text: #3C5732;
-
-    --color-duren-yellow-soft: #F2D98A;
-    --color-duren-yellow-pale: #FAF1CE;
-    --color-duren-yellow-text: #5C4A12;
-    --color-duren-yellow-accent: #7A6420;
-
-    --color-duren-mint: #CDEBD9;
-    --color-duren-mint-border: #ABD9C0;
-    --color-duren-butter: #FBEFB5;
-    --color-duren-butter-border: #ECDDA1;
-    --color-duren-sage: #DDEDCF;
-    --color-duren-sage-border: #C3DCAF;
-    --color-duren-peach: #FBDDC6;
-    --color-duren-peach-border: #EFC3A3;
-    --color-duren-cream: #FFF3C9;
-    --color-duren-cream-border: #EEDFA6;
-
-    --color-duren-text-primary: #1F261D;
-    --color-duren-text-secondary: #4A5246;
-    --color-duren-text-sub: #6B7366;
-    --color-duren-placeholder: #7A8275;
-    --color-duren-error: #BA1A1A;
-
-    /* Radius */
-    --radius-card: 20px;
-    --radius-btn: 14px;
-    --radius-input: 12px;
-    --radius-icon: 12px;
-
-    /* Shadows */
-    --shadow-card: 0 8px 24px rgba(40, 52, 30, 0.06);
-    --shadow-card-hover: 0 12px 28px rgba(40, 52, 30, 0.09);
-    --shadow-chip: 0 2px 8px rgba(40, 52, 30, 0.05);
-
-    /* Typography / Font sizes */
-    --text-login-title: 72px;
-    --text-login-title--line-height: 100px;
-    --text-login-title--letter-spacing: -0.03em;
-
-    --text-page-title: 40px;
-    --text-page-title--line-height: 56px;
-    --text-page-title--letter-spacing: -0.02em;
-
-    --text-card-title: 20px;
-    --text-card-title--line-height: 28px;
-
-    --text-body-reg: 16px;
-    --text-body-reg--line-height: 22px;
-
-    --text-body-sm: 14px;
-    --text-body-sm--line-height: 20px;
-
-    --text-caption: 12px;
-    --text-caption--line-height: 17px;
+    --color-duren-ink: #1B1E19;
+    --color-duren-ink-2: #3E473B;
+    --color-duren-ink-muted: #556052;
+    --color-duren-error: #B42318;
 }
 
-body {
-    font-family: 'Inter', sans-serif;
-    background-color: #FFFFFF;
-    color: #1F261D;
-    -webkit-font-smoothing: antialiased;
+@layer base {
+    html {
+        background-color: #F1F3EC;
+        color: #1B1E19;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #F1F3EC;
+        color: #1B1E19;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100dvh;
+    }
 }
 
 .material-symbols-outlined {
     font-family: 'Material Symbols Outlined';
     font-weight: normal;
     font-style: normal;
-    font-size: 24px;
+    font-size: 20px;
     line-height: 1;
     letter-spacing: normal;
     text-transform: none;
@@ -95,51 +49,246 @@ body {
     word-wrap: normal;
     direction: ltr;
     -webkit-font-smoothing: antialiased;
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
     vertical-align: middle;
 }
 
-.custom-card {
-    background: #FFFFFF;
-    border: 1px solid #E4E9DA;
+/* ================= GLASSMORPHISM SURFACES ================= */
+.glass-navbar {
+    background: linear-gradient(177deg, rgba(20, 28, 19, 0.72) 0%, rgba(30, 44, 29, 0.56) 72%);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1.25px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 14px 32px rgba(10, 20, 13, 0.2);
+}
+
+.glass-nav-pill {
+    background: linear-gradient(158deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 72%);
+    border: 1px solid rgba(255, 255, 255, 0.52);
+    color: #FFFFFF;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.glass-nav-pill:hover {
+    background: linear-gradient(158deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.12) 72%);
+    border-color: rgba(255, 255, 255, 0.85);
+}
+
+.glass-nav-pill-active {
+    background: linear-gradient(156deg, rgba(255, 255, 255, 0.96) 0%, rgba(243, 247, 240, 0.88) 72%);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    color: #1B1E19;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(10, 20, 13, 0.12);
+}
+
+.glass-nav-admin {
+    background: linear-gradient(158deg, rgba(44, 80, 46, 0.88) 0%, rgba(56, 104, 59, 0.74) 72%);
+    border: 1.1px solid rgba(168, 232, 50, 0.68);
+    color: #FFFFFF;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.glass-nav-admin:hover {
+    filter: brightness(1.08);
+}
+
+.glass-sidebar {
+    background: linear-gradient(177deg, rgba(20, 28, 19, 0.72) 0%, rgba(30, 44, 29, 0.58) 72%);
+    backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    border: 1.25px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 18px 40px rgba(10, 20, 13, 0.2);
+}
+
+.glass-card {
+    background: linear-gradient(142deg, rgba(255, 255, 255, 0.76) 0%, rgba(244, 247, 241, 0.58) 72%);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1.1px solid rgba(255, 255, 255, 0.96);
+    border-radius: 26px;
+    box-shadow: 0 10px 28px rgba(20, 41, 23, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.glass-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px rgba(20, 41, 23, 0.09);
+    border-color: rgba(255, 255, 255, 1);
+}
+
+.glass-card-inset {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(215, 221, 208, 0.9);
     border-radius: 20px;
-    box-shadow: 0 8px 24px rgba(40, 52, 30, 0.06);
+}
+
+.glass-forest {
+    background: linear-gradient(132deg, rgba(44, 80, 46, 0.95) 0%, rgba(33, 64, 36, 0.92) 72%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(168, 232, 50, 0.45);
+    border-radius: 26px;
+    box-shadow: 0 14px 30px rgba(20, 36, 20, 0.16);
+    color: #FFFFFF;
+}
+
+.glass-bubble {
+    background: linear-gradient(130deg, rgba(20, 28, 19, 0.72) 0%, rgba(30, 42, 29, 0.56) 72%);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1.3px solid rgba(168, 232, 50, 0.85);
+    box-shadow: 0 12px 26px rgba(10, 20, 13, 0.22);
+    color: #FFFFFF;
+}
+
+.glass-input {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(215, 221, 208, 0.95);
+    border-radius: 16px;
+    color: #1B1E19;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.glass-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #2C502E;
+    box-shadow: 0 0 0 3px rgba(44, 80, 46, 0.14);
+}
+
+.pill-btn-dark {
+    background: #1B1E19;
+    color: #FFFFFF;
+    border-radius: 9999px;
+    font-weight: 600;
+    transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pill-btn-dark:hover {
+    background: #2C502E;
+    box-shadow: 0 8px 20px rgba(27, 30, 25, 0.16);
+}
+
+.pill-btn-glass {
+    background: linear-gradient(156deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 247, 241, 0.74) 72%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    color: #1B1E19;
+    border-radius: 9999px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(20, 41, 23, 0.06);
+    transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pill-btn-glass:hover {
+    background: #FFFFFF;
+    box-shadow: 0 8px 18px rgba(20, 41, 23, 0.09);
+}
+
+.pill-btn-lime {
+    background: #A8E832;
+    color: #1B1E19;
+    border-radius: 9999px;
+    font-weight: 700;
+    transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.pill-btn-lime:hover {
+    filter: brightness(0.95);
+}
+
+/* Legacy compatibility alias wrapped into frosted glass */
+.custom-card {
+    background: linear-gradient(142deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 247, 241, 0.62) 72%);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1.1px solid rgba(255, 255, 255, 0.96);
+    border-radius: 24px;
+    box-shadow: 0 10px 28px rgba(20, 41, 23, 0.06);
     padding: 24px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .custom-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(40, 52, 30, 0.09);
+    box-shadow: 0 16px 32px rgba(20, 41, 23, 0.09);
 }
 
 .hover-lift {
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hover-lift:hover {
     transform: translateY(-2px);
 }
 
-/* Native dialog & backdrop containment (Modern Web Guidance) */
+/* ================= POPOVER MOBILE NAV (Modern Web Guidance) ================= */
+.glass-popover-nav[popover] {
+    inset: auto;
+    top: 5.5rem;
+    right: 1rem;
+    width: min(86dvw, 21rem);
+    max-height: calc(100dvh - 7rem);
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 24px;
+    background: linear-gradient(170deg, rgba(18, 25, 17, 0.97) 0%, rgba(28, 44, 28, 0.96) 100%);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1.2px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 22px 48px rgba(10, 20, 13, 0.36);
+    overflow-y: auto;
+}
+
+.glass-popover-nav::backdrop {
+    background: rgba(18, 25, 17, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.glass-popover-nav:not(:is(:popover-open, .\:popover-open)) {
+    display: none;
+}
+
+.glass-popover-nav:is(:popover-open, .\:popover-open) {
+    display: block;
+}
+
+@supports not selector(:popover-open) {
+    [popover]:not(.\:popover-open) {
+        display: none;
+    }
+}
+
+/* ================= NATIVE DIALOG DRAWER & MODAL ================= */
 dialog.duren-drawer {
     margin: 0 0 0 auto;
     height: 100dvh;
     max-height: 100dvh;
-    max-width: min(100vw, 480px);
+    max-width: min(100dvw, 490px);
     width: 100%;
     border: 0;
+    border-left: 1.2px solid rgba(255, 255, 255, 0.98);
     padding: 0;
-    background: #FFFFFF;
+    background: rgba(248, 250, 246, 0.98);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: -16px 0 42px rgba(20, 36, 20, 0.18);
 }
 
 dialog.duren-modal {
     margin: auto;
-    max-width: min(calc(100vw - 2rem), 460px);
+    max-width: min(calc(100dvw - 2rem), 460px);
     width: 100%;
-    border: 0;
+    border: 1.2px solid rgba(255, 255, 255, 0.98);
     padding: 0;
-    background: #FFFFFF;
+    border-radius: 26px;
+    background: rgba(252, 253, 250, 0.98);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 24px 48px rgba(20, 36, 20, 0.22);
 }
 
 dialog:modal {
@@ -149,16 +298,55 @@ dialog:modal {
 dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: rgba(31, 38, 29, 0.42);
-    backdrop-filter: blur(2px);
+    background: rgba(20, 28, 19, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+/* ================= ACCESSIBILITY & MOTION PREFERENCES ================= */
+:focus-visible {
+    outline: 2px solid #2C502E;
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .glass-navbar,
+    .glass-sidebar,
+    .glass-card,
+    .glass-forest,
+    .glass-nav-pill,
+    .glass-nav-pill-active,
+    .custom-card,
+    dialog.duren-drawer,
+    dialog.duren-modal {
+        background: Canvas;
+        color: CanvasText;
+        border: 1px solid CanvasText;
+        backdrop-filter: none;
+        box-shadow: none;
+    }
+
+    [aria-current="page"] {
+        border: 2px solid Highlight;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .glass-card,
+    .glass-card-hover,
     .custom-card,
     .hover-lift,
+    .pill-btn-dark,
+    .pill-btn-glass,
+    .glass-nav-pill,
     dialog,
     dialog::backdrop {
         transition: none !important;
         animation: none !important;
+        transform: none !important;
     }
 }

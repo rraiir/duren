@@ -1,28 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Artikel - DuREN')
+@section('title', 'Kelola Artikel — DuREN Admin')
 
 @section('content')
+@php
+    $currentFilter = request('filter');
+@endphp
+
 <div class="space-y-6">
-    <!-- 1. KEPALA HALAMAN -->
-    <div class="flex items-center justify-between pb-2">
-        <div class="flex flex-col">
-            <h1 class="text-[40px] leading-[56px] font-bold text-[#1F261D] tracking-[-0.02em]">Kelola Artikel</h1>
-            <p class="text-[16px] leading-[22px] text-[#6B7366] mt-1">Tulis dan atur artikel untuk pengunjung.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kelola Artikel Edukasi</h1>
+            <p class="text-[13.5px] text-[#556052] mt-1">Tulis dan kelola panduan durian serta ketentuan garansi untuk pengunjung.</p>
         </div>
-        <button class="h-12 px-6 rounded-[14px] bg-[#F2D98A] text-[#1F261D] font-semibold text-[16px] shadow-[0_8px_24px_rgba(40,52,30,0.08)] hover:bg-[#ECDDA1] transition-colors flex items-center gap-2 cursor-pointer" id="btn-open-drawer" type="button" onclick="openDrawerCreate()">
-            <span class="material-symbols-outlined text-[20px]">add</span>
+        <button id="btn-open-drawer" type="button" onclick="openDrawerCreate()" class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">add</span>
             <span>Tulis Artikel</span>
         </button>
     </div>
 
     @if ($errors->any())
-        <div class="p-4 rounded-[14px] bg-[#FBDDC6] border border-[#EFC3A3] text-[#8C4A1A] text-[14px] shadow-xs">
-            <div class="flex items-center gap-2 font-semibold mb-1">
-                <span class="material-symbols-outlined text-[20px]">error</span>
-                <span>Terjadi kesalahan pengisian form:</span>
-            </div>
-            <ul class="list-disc list-inside text-[13px] space-y-0.5">
+        <div role="alert" class="p-4 rounded-[20px] bg-[#FEE4E2]/90 border border-white text-[#912018] text-[13px]">
+            <ul class="list-disc list-inside space-y-0.5 text-[12px]">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -30,72 +29,47 @@
         </div>
     @endif
 
-    <!-- 2. KARTU FILTER & PENCARIAN -->
-    @php
-        $currentFilter = request('filter');
-    @endphp
-    <div class="rounded-[20px] border border-[#E4E9DA] bg-white shadow-[0_8px_24px_rgba(40,52,30,0.06)] px-6 py-5 flex items-center justify-between">
-        <!-- Kotak Pencarian -->
-        <form method="GET" action="{{ route('admin.articles') }}" class="relative w-[320px]">
-            @if(request('filter'))
-                <input type="hidden" name="filter" value="{{ request('filter') }}">
-            @endif
-            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#7A8275] text-[20px]">search</span>
-            <input class="w-full h-12 pl-11 pr-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] transition-colors" name="search" placeholder="Cari judul artikel" type="text" value="{{ request('search') }}">
-        </form>
-        <!-- Status Filter Chips -->
-        <div class="flex items-center gap-2">
-            <a href="{{ route('admin.articles', array_filter(['search' => request('search')])) }}" class="h-[38px] px-5 rounded-full text-[14px] {{ empty($currentFilter) ? 'bg-[#E8F3E1] text-[#1F3318] font-semibold border border-[#CFE6C5]' : 'bg-white border border-[#E4E9DA] text-[#4A5246] hover:bg-[#F8FAF2] font-medium' }} transition-all flex items-center shadow-xs cursor-pointer">
+    {{-- FILTER BAR KACA --}}
+    <div class="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.articles', array_filter(['search' => request('search')])) }}"
+               class="px-4 py-2 rounded-full text-[12.5px] {{ empty($currentFilter) ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Semua
             </a>
-            <a href="{{ route('admin.articles', array_filter(['filter' => 'terbit', 'search' => request('search')])) }}" class="h-[38px] px-5 rounded-full text-[14px] {{ $currentFilter === 'terbit' ? 'bg-[#E8F3E1] text-[#1F3318] font-semibold border border-[#CFE6C5]' : 'bg-white border border-[#E4E9DA] text-[#4A5246] hover:bg-[#F8FAF2] font-medium' }} transition-all flex items-center cursor-pointer">
+            <a href="{{ route('admin.articles', array_filter(['filter' => 'terbit', 'search' => request('search')])) }}"
+               class="px-4 py-2 rounded-full text-[12.5px] {{ $currentFilter === 'terbit' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Terbit
             </a>
-            <a href="{{ route('admin.articles', array_filter(['filter' => 'draft', 'search' => request('search')])) }}" class="h-[38px] px-5 rounded-full text-[14px] {{ $currentFilter === 'draft' ? 'bg-[#E8F3E1] text-[#1F3318] font-semibold border border-[#CFE6C5]' : 'bg-white border border-[#E4E9DA] text-[#4A5246] hover:bg-[#F8FAF2] font-medium' }} transition-all flex items-center cursor-pointer">
+            <a href="{{ route('admin.articles', array_filter(['filter' => 'draft', 'search' => request('search')])) }}"
+               class="px-4 py-2 rounded-full text-[12.5px] {{ $currentFilter === 'draft' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Draft
             </a>
         </div>
+
+        <form method="GET" action="{{ route('admin.articles') }}" class="relative w-full sm:w-[300px]">
+            @if(request('filter'))
+                <input type="hidden" name="filter" value="{{ request('filter') }}">
+            @endif
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
+            <input name="search" type="text" value="{{ request('search') }}" placeholder="Cari judul artikel..."
+                   class="glass-input w-full h-10 pl-10 pr-4 !rounded-full text-[13px]">
+        </form>
     </div>
 
-    <!-- 3. KARTU TABEL ARTIKEL -->
-    <div class="rounded-[20px] border border-[#E4E9DA] bg-white shadow-[0_8px_24px_rgba(40,52,30,0.06)] overflow-hidden">
-        <!-- Table Header Row -->
-        <div class="h-[52px] bg-[#F8FAF2] border-b border-[#E4E9DA] px-6 flex items-center text-[14px] font-semibold text-[#6B7366]">
-            <div class="flex-1 min-w-0">Artikel</div>
-            <div class="w-[160px] shrink-0">Tanggal</div>
-            <div class="w-[140px] shrink-0">Status</div>
-            <div class="w-[120px] shrink-0 text-right">Aksi</div>
-        </div>
-
-        <!-- Table Rows Container -->
-        <div class="divide-y divide-[#E4E9DA]" id="article-table-body">
-            @forelse ($articles as $a)
-                <div class="article-row h-[76px] px-6 flex items-center hover:bg-[#F8FAF2] transition-colors">
-                    <div class="flex-1 min-w-0 flex items-center gap-4 pr-4">
-                        <div class="w-14 h-14 rounded-[14px] bg-[#E8F3E1] flex items-center justify-center shrink-0 border border-[#B7D7A8]/40 overflow-hidden">
-                            @if ($a->cover_path)
-                                <img src="{{ asset('storage/' . $a->cover_path) }}" alt="{{ $a->title }}" class="w-full h-full object-cover">
-                            @else
-                                <svg class="w-9 h-9" fill="none" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M20 6C13.5 6 8 13.5 8 22C8 28.5 13.5 34 20 34C26.5 34 32 28.5 32 22C32 13.5 26.5 6 20 6Z" fill="#CDEBD9"></path>
-                                    <path d="M20 10C16 10 12 15 12 21C12 26 16 29 20 29C24 29 28 26 28 21C28 15 24 10 20 10Z" fill="#FBEFB5"></path>
-                                    <circle cx="17" cy="20" fill="#EFC3A3" r="2.5"></circle>
-                                    <circle cx="23" cy="22" fill="#EFC3A3" r="2.5"></circle>
-                                </svg>
-                            @endif
-                        </div>
-                        <div class="flex flex-col min-w-0">
-                            <span class="font-semibold text-[14px] text-[#1F261D] truncate">{{ $a->title }}</span>
-                            <span class="text-[12px] text-[#6B7366] truncate">{{ $a->summary }}</span>
-                        </div>
-                    </div>
-                    <div class="w-[160px] shrink-0 text-[14px] text-[#4A5246]">
-                        {{ $a->published_at ? $a->published_at->format('d M Y') : $a->created_at->format('d M Y') }}
-                    </div>
-                    <div class="w-[140px] shrink-0">
-                        <x-badge-status :type="$a->is_published ? 'terbit' : 'draft'" />
-                    </div>
-                    <div class="w-[120px] shrink-0 flex items-center justify-end gap-2">
+    {{-- DAFTAR ARTIKEL KACA + FOTO ASLI --}}
+    <div class="glass-card p-5 sm:p-6">
+        <div tabindex="0" role="region" aria-label="Tabel daftar artikel" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[720px]">
+                <thead>
+                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                        <th scope="col" class="py-3 px-3">Artikel</th>
+                        <th scope="col" class="py-3 px-3">Tanggal</th>
+                        <th scope="col" class="py-3 px-3">Status</th>
+                        <th scope="col" class="py-3 px-3 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
+                    @forelse ($articles as $a)
                         @php
                             $articlePayload = [
                                 'id' => $a->id,
@@ -105,34 +79,54 @@
                                 'published' => (bool) $a->is_published,
                             ];
                         @endphp
-                        <button aria-label="Edit artikel {{ $a->title }}" class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#4A5246] hover:bg-white hover:text-[#1F261D] transition-colors cursor-pointer" type="button" data-article='@json($articlePayload)' onclick="openDrawerEdit(JSON.parse(this.dataset.article))">
-                            <span class="material-symbols-outlined text-[18px]">edit</span>
-                        </button>
-                        <form method="POST" action="{{ route('admin.articles.destroy', $a->id) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus artikel ini?');">
-                            @csrf
-                            @method('DELETE')
-                            <button aria-label="Hapus artikel {{ $a->title }}" class="w-9 h-9 rounded-[12px] bg-[#F8FAF2] border border-[#E4E9DA] flex items-center justify-center text-[#4A5246] hover:bg-[#FFDAD6] hover:text-[#BA1A1A] transition-colors cursor-pointer" type="submit">
-                                <span class="material-symbols-outlined text-[18px]">delete</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @empty
-                <div class="text-center py-8 text-[#6B7366]">
-                    Belum ada artikel yang sesuai kriteria.
-                </div>
-            @endforelse
+                        <tr class="hover:bg-white/55 transition-colors">
+                            <td class="py-3.5 px-3">
+                                <div class="flex items-center gap-3.5">
+                                    <img src="{{ $a->cover_url }}" alt="{{ $a->title }}" class="w-16 h-12 rounded-[12px] object-cover border border-white shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-[#1B1E19] truncate max-w-[380px]">{{ $a->title }}</p>
+                                        <p class="text-[12px] text-[#556052] truncate max-w-[380px]">{{ $a->summary }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-3 text-[#556052] text-[12.5px] whitespace-nowrap">
+                                {{ $a->published_at ? $a->published_at->format('d M Y') : $a->created_at->format('d M Y') }}
+                            </td>
+                            <td class="py-3.5 px-3"><x-badge-status :type="$a->is_published ? 'terbit' : 'draft'" /></td>
+                            <td class="py-3.5 px-3 text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    <button type="button" data-article='@json($articlePayload)' onclick="openDrawerEdit(JSON.parse(this.dataset.article))"
+                                            aria-label="Edit artikel {{ $a->title }}" class="pill-btn-dark h-8 px-3.5 text-[12px] cursor-pointer">
+                                        Edit
+                                    </button>
+                                    <form method="POST" action="{{ route('admin.articles.destroy', $a->id) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus artikel ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" aria-label="Hapus artikel {{ $a->title }}" class="pill-btn-glass w-8 h-8 inline-flex items-center justify-center hover:text-[#B42318] cursor-pointer">
+                                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" class="py-10 text-center text-[#556052]">Belum ada artikel.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 
-<!-- Native Dialog Drawer Tulis / Edit Artikel -->
-<dialog id="articleDialog" class="duren-drawer border-l border-[#E4E9DA] shadow-2xl" closedby="any" aria-labelledby="drawer-title">
-    <div class="flex flex-col h-full w-full bg-white">
-        <div class="h-[72px] px-8 border-b border-[#E4E9DA] flex items-center justify-between shrink-0">
-            <h2 class="text-[20px] font-semibold text-[#1F261D]" id="drawer-title">Tulis Artikel</h2>
-            <button aria-label="Tutup panel artikel" class="w-9 h-9 rounded-[12px] border border-[#E4E9DA] bg-white flex items-center justify-center text-[#4A5246] hover:bg-[#F8FAF2] transition-colors cursor-pointer" id="btn-close-drawer" onclick="closeDrawer()" type="button">
-                <span class="material-symbols-outlined text-[20px]">close</span>
+{{-- DRAWER TULIS / EDIT ARTIKEL --}}
+<dialog id="articleDialog" class="duren-drawer" closedby="any" aria-labelledby="drawer-title">
+    <div class="flex flex-col h-full w-full">
+        <div class="p-6 border-b border-[#D7DDD0] flex items-center justify-between shrink-0">
+            <h2 class="text-[19px] font-extrabold text-[#1B1E19]" id="drawer-title">Tulis Artikel</h2>
+            <button id="btn-close-drawer" aria-label="Tutup panel" onclick="closeDrawer()" type="button" class="pill-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer">
+                <span class="material-symbols-outlined text-[19px]">close</span>
             </button>
         </div>
 
@@ -141,64 +135,47 @@
             <input type="hidden" name="_method" id="articleFormMethod" value="POST">
             <input type="hidden" name="is_published" id="inputIsPublishedHidden" value="1">
 
-            <div class="flex-1 overflow-y-auto p-8 space-y-5">
-                @if ($errors->any())
-                    <div class="p-4 rounded-[12px] bg-[#FFF0ED] border border-[#FFDAD6] text-[#BA1A1A] text-[13px] space-y-1">
-                        <p class="font-semibold flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-[18px]">error</span>
-                            Periksa kembali isian formulir:
-                        </p>
-                        <ul class="list-disc list-inside space-y-0.5 pl-1 text-[12px]">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-title">Judul</label>
-                    <input class="h-12 px-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] transition-colors" id="input-article-title" name="title" placeholder="Masukkan judul artikel" type="text" required>
+            <div class="flex-1 overflow-y-auto p-6 space-y-4">
+                <div>
+                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="input-article-title">Judul Artikel</label>
+                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="input-article-title" name="title" placeholder="Masukkan judul..." type="text" required>
                 </div>
 
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-summary">Ringkasan</label>
-                    <textarea class="min-h-[72px] p-3 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] resize-none transition-colors" id="input-article-summary" name="summary" placeholder="Tulis ringkasan singkat artikel..." rows="2" required></textarea>
+                <div>
+                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="input-article-summary">Ringkasan</label>
+                    <textarea class="glass-input w-full p-3 text-[13.5px]" id="input-article-summary" name="summary" rows="2" placeholder="Ringkasan singkat..." required></textarea>
                 </div>
 
-                <div class="flex flex-col gap-1.5">
-                    <span class="text-[14px] font-medium text-[#1F261D]">Gambar sampul</span>
-                    <label for="cover_file" class="border-2 border-dashed border-[#B7D7A8] bg-[#F8FAF2] rounded-[16px] h-[110px] flex flex-col items-center justify-center cursor-pointer hover:bg-[#F1F5E8] transition-colors group">
-                        <span class="material-symbols-outlined text-[26px] text-[#4E6B43] group-hover:scale-105 transition-transform">image</span>
-                        <span class="text-[13px] font-medium text-[#1F261D] mt-1" id="coverFileName">Klik untuk memilih gambar</span>
-                        <span class="text-[11px] text-[#6B7366] mt-0.5">JPG atau PNG, maksimal 2 MB</span>
+                <div>
+                    <span class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Gambar Sampul</span>
+                    <label for="cover_file" class="border-2 border-dashed border-[#8EAF7E] bg-white/75 rounded-[18px] p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-white transition-colors">
+                        <span class="material-symbols-outlined text-[26px] text-[#2C502E]">image</span>
+                        <span class="text-[12.5px] font-bold text-[#1B1E19] mt-1" id="coverFileName">Klik untuk memilih foto</span>
+                        <span class="text-[11px] text-[#556052]">JPG atau PNG, maks. 2 MB</span>
                         <input type="file" name="cover" id="cover_file" class="hidden" accept="image/jpeg,image/png,image/jpg" onchange="handleCoverChange(this)">
                     </label>
                 </div>
 
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-[14px] font-medium text-[#1F261D]" for="input-article-content">Isi artikel</label>
-                    <textarea class="h-[180px] p-4 rounded-[12px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] resize-none transition-colors" id="input-article-content" name="body" placeholder="Tulis isi lengkap artikel di sini (paragraf dipisah baris kosong)..." required></textarea>
+                <div>
+                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="input-article-content">Isi Artikel</label>
+                    <textarea class="glass-input w-full p-3 text-[13.5px]" id="input-article-content" name="body" rows="6" placeholder="Tulis isi artikel..." required></textarea>
                 </div>
 
-                <div class="flex items-center justify-between py-2 border-t border-[#E4E9DA]">
+                <div class="flex items-center justify-between pt-2 border-t border-[#D7DDD0]">
                     <div>
-                        <span class="text-[14px] font-medium text-[#1F261D] block">Terbitkan</span>
-                        <span class="text-[12px] text-[#6B7366]">Langsung tampilkan di arsip artikel</span>
+                        <span class="text-[13px] font-bold text-[#1B1E19] block">Terbitkan</span>
+                        <span class="text-[11.5px] text-[#556052]">Tampil langsung di arsip artikel</span>
                     </div>
-                    <button aria-label="Toggle terbitkan artikel" aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#4E6B43] transition-colors duration-200 ease-in-out focus:outline-none" id="btn-toggle-publish" onclick="togglePublishState()" role="switch" type="button">
-                        <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out" id="toggle-dot"></span>
+                    <button id="btn-toggle-publish" aria-label="Toggle terbitkan" aria-checked="true" role="switch" type="button" onclick="togglePublishState()"
+                            class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#2C502E] transition-colors">
+                        <span id="toggle-dot" class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-white shadow-xs transition-transform"></span>
                     </button>
                 </div>
             </div>
 
-            <div class="p-6 border-t border-[#E4E9DA] bg-white flex gap-3 shrink-0">
-                <button class="flex-1 h-12 rounded-[14px] border border-[#E4E9DA] bg-white text-[#1F261D] text-[14px] font-medium hover:bg-[#F8FAF2] transition-colors cursor-pointer" onclick="closeDrawer()" type="button">
-                    Batal
-                </button>
-                <button class="flex-1 h-12 rounded-[14px] bg-[#F2D98A] text-[#1F261D] text-[14px] font-semibold hover:bg-[#ECDDA1] transition-colors cursor-pointer shadow-xs" type="submit">
-                    Simpan
-                </button>
+            <div class="p-5 border-t border-[#D7DDD0] flex gap-3 shrink-0">
+                <button class="pill-btn-glass flex-1 h-11 text-[13px] cursor-pointer" onclick="closeDrawer()" type="button">Batal</button>
+                <button class="pill-btn-dark flex-1 h-11 text-[13px] cursor-pointer" type="submit">Simpan Artikel</button>
             </div>
         </form>
     </div>
@@ -217,29 +194,24 @@
     const toggleDot = document.getElementById('toggle-dot');
     const inputIsPublishedHidden = document.getElementById('inputIsPublishedHidden');
     const coverFileName = document.getElementById('coverFileName');
-
     let isPublished = true;
 
     function openDrawer() {
-        if (articleDialog && !articleDialog.open) {
-            articleDialog.showModal();
-        }
+        if (articleDialog && !articleDialog.open) articleDialog.showModal();
     }
 
     function closeDrawer() {
-        if (articleDialog && articleDialog.open) {
-            articleDialog.close();
-        }
+        if (articleDialog && articleDialog.open) articleDialog.close();
     }
 
     function openDrawerCreate() {
-        drawerTitle.textContent = 'Tulis Artikel';
+        drawerTitle.textContent = 'Tulis Artikel Baru';
         form.action = '{{ route("admin.articles.store") }}';
         methodInput.value = 'POST';
         inputTitle.value = '';
         inputSummary.value = '';
         inputContent.value = '';
-        coverFileName.textContent = 'Klik untuk memilih gambar';
+        coverFileName.textContent = 'Klik untuk memilih foto';
         setPublishState(true);
         openDrawer();
     }
@@ -251,7 +223,7 @@
         inputTitle.value = article.title || '';
         inputSummary.value = article.summary || '';
         inputContent.value = article.body || '';
-        coverFileName.textContent = 'Klik jika ingin mengganti gambar';
+        coverFileName.textContent = 'Klik jika ingin mengganti foto sampul';
         setPublishState(Boolean(article.published));
         openDrawer();
     }
@@ -261,13 +233,13 @@
         inputIsPublishedHidden.value = isPublished ? '1' : '0';
         toggleBtn.setAttribute('aria-checked', String(isPublished));
         if (isPublished) {
-            toggleBtn.classList.remove('bg-[#E2E2E2]');
-            toggleBtn.classList.add('bg-[#4E6B43]');
+            toggleBtn.classList.remove('bg-[#D7DDD0]');
+            toggleBtn.classList.add('bg-[#2C502E]');
             toggleDot.classList.remove('translate-x-0');
             toggleDot.classList.add('translate-x-5');
         } else {
-            toggleBtn.classList.remove('bg-[#4E6B43]');
-            toggleBtn.classList.add('bg-[#E2E2E2]');
+            toggleBtn.classList.remove('bg-[#2C502E]');
+            toggleBtn.classList.add('bg-[#D7DDD0]');
             toggleDot.classList.remove('translate-x-5');
             toggleDot.classList.add('translate-x-0');
         }
@@ -278,9 +250,7 @@
     }
 
     function handleCoverChange(input) {
-        if (input.files && input.files[0]) {
-            coverFileName.textContent = input.files[0].name;
-        }
+        if (input.files && input.files[0]) coverFileName.textContent = input.files[0].name;
     }
 </script>
 @endpush

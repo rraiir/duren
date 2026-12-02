@@ -6,67 +6,83 @@
     <title>{{ $title ?? ($namaSistem ?? 'DuREN') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="relative min-h-screen w-full bg-white text-[#1F261D] overflow-x-hidden font-sans">
+<body class="relative min-h-dvh w-full bg-[#F1F3EC] text-[#1B1E19] overflow-x-hidden font-sans selection:bg-[#DCEAD0] selection:text-[#1B1E19]">
 
-    @include('layouts.partials.header')
+    {{-- Ambient Blurred Glass Refraction Orbs (Mengacu Figma Canvas) --}}
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[180px] rounded-full bg-[#A8E832]/20 blur-[90px]"></div>
+        <div class="absolute -top-20 -right-24 w-[520px] h-[520px] rounded-full bg-[#C5D8BC]/55 blur-[95px]"></div>
+        <div class="absolute top-[380px] -left-28 w-[480px] h-[480px] rounded-full bg-[#E3ECD2]/65 blur-[95px]"></div>
+    </div>
 
     @php
         $role = $sidebarRole ?? (auth()->check() ? auth()->user()->role : (request()->is('admin*') ? 'admin' : 'buyer'));
     @endphp
 
     @if($role === 'admin')
+        {{-- TATA LETAK ADMIN: Sidebar Floating Kaca Gelap di Kiri (Admin Portal) --}}
         @include('layouts.partials.sidebar-admin')
-        <!-- AREA KONTEN ADMIN (Padding kiri 260px untuk sidebar admin) -->
-        <main class="ml-[260px] mt-[72px] p-[48px] max-w-[1440px] relative bg-white min-h-[calc(100vh-72px)]">
+
+        <main class="relative z-10 lg:pl-[284px] pr-4 sm:pr-6 lg:pr-8 pl-4 sm:pl-6 pt-24 lg:pt-8 pb-12 min-h-dvh">
+            <div class="max-w-[1220px] mx-auto">
     @else
-        <!-- AREA KONTEN PEMBELI (Toko Modern Consumer, Lebar Penuh Tanpa Sidebar Kaku) -->
-        <main class="max-w-[1240px] mx-auto mt-[72px] px-6 py-8 relative bg-white min-h-[calc(100vh-72px)]">
+        {{-- TATA LETAK PEMBELI: Storefront Konsumen Penuh + Navbar Pil Kaca Mengambang (Non-Dashboard) --}}
+        @include('layouts.partials.header')
+
+        <main class="relative z-10 max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 min-h-dvh">
+            <div>
     @endif
-        <!-- LINGKARAN BLUR DEKORATIF LATAR BELAKANG -->
-        <!-- Kanan atas: hijau #E3F1DC (144px, opacity 60%) -->
-        <div class="pointer-events-none absolute top-8 right-16 w-[144px] h-[144px] rounded-full bg-[#E3F1DC] opacity-60 blur-2xl z-0"></div>
-        <!-- Kiri tengah: kuning #FAF1CE (176px, opacity 40%) -->
-        <div class="pointer-events-none absolute top-[360px] left-8 w-[176px] h-[176px] rounded-full bg-[#FAF1CE] opacity-40 blur-3xl z-0"></div>
+                {{-- Pesan Flash Terpusat Bergaya Glass Pill --}}
+                @if(session('success'))
+                    <div id="flash-success" role="status" class="mb-6 flex items-center gap-3 px-4 py-3 rounded-[18px] bg-[#DCEAD0]/90 backdrop-blur-md border border-white text-[#1B1E19] shadow-sm">
+                        <span class="material-symbols-outlined text-[#2C502E] text-[20px] shrink-0">check_circle</span>
+                        <span class="text-[13.5px] font-semibold leading-snug">{{ session('success') }}</span>
+                        <button type="button" onclick="document.getElementById('flash-success').remove()" aria-label="Tutup notifikasi" class="ml-auto text-[#3E473B] hover:text-[#1B1E19] shrink-0 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                @endif
+                @if(session('error'))
+                    <div id="flash-error" role="alert" class="mb-6 flex items-center gap-3 px-4 py-3 rounded-[18px] bg-[#FEE4E2]/90 backdrop-blur-md border border-white text-[#912018] shadow-sm">
+                        <span class="material-symbols-outlined text-[#B42318] text-[20px] shrink-0">error</span>
+                        <span class="text-[13.5px] font-semibold leading-snug">{{ session('error') }}</span>
+                        <button type="button" onclick="document.getElementById('flash-error').remove()" aria-label="Tutup notifikasi" class="ml-auto text-[#912018] hover:opacity-70 shrink-0 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                @endif
+                @if(session('info'))
+                    <div id="flash-info" role="status" class="mb-6 flex items-center gap-3 px-4 py-3 rounded-[18px] bg-white/85 backdrop-blur-md border border-white text-[#1B1E19] shadow-sm">
+                        <span class="material-symbols-outlined text-[#2C502E] text-[20px] shrink-0">info</span>
+                        <span class="text-[13.5px] font-semibold leading-snug">{{ session('info') }}</span>
+                        <button type="button" onclick="document.getElementById('flash-info').remove()" aria-label="Tutup notifikasi" class="ml-auto text-[#556052] hover:text-[#1B1E19] shrink-0 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                @endif
 
-        <!-- WRAPPER KONTEN (z-10 di atas ornamen blur) -->
-        <div class="relative z-10">
-            {{-- Pesan flash terpusat --}}
-            @if(session('success'))
-                <div id="flash-success" class="mb-6 flex items-start gap-3 px-4 py-3 rounded-[14px] bg-[#CDEBD9] border border-[#ABD9C0] text-[#1F3318]">
-                    <span class="material-symbols-outlined text-[20px] mt-0.5 shrink-0">check_circle</span>
-                    <span class="text-[14px] font-medium leading-[20px]">{{ session('success') }}</span>
-                    <button onclick="document.getElementById('flash-success').remove()" class="ml-auto text-[#1F3318] hover:opacity-70 shrink-0 cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-            @endif
-            @if(session('error'))
-                <div id="flash-error" class="mb-6 flex items-start gap-3 px-4 py-3 rounded-[14px] bg-[#FBDDC6] border border-[#EFC3A3] text-[#8C4A1A]">
-                    <span class="material-symbols-outlined text-[20px] mt-0.5 shrink-0">error</span>
-                    <span class="text-[14px] font-medium leading-[20px]">{{ session('error') }}</span>
-                    <button onclick="document.getElementById('flash-error').remove()" class="ml-auto text-[#8C4A1A] hover:opacity-70 shrink-0 cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-            @endif
-            @if(session('info'))
-                <div id="flash-info" class="mb-6 flex items-start gap-3 px-4 py-3 rounded-[14px] bg-[#E3F1DC] border border-[#B7D7A8] text-[#1F3318]">
-                    <span class="material-symbols-outlined text-[20px] mt-0.5 shrink-0">info</span>
-                    <span class="text-[14px] font-medium leading-[20px]">{{ session('info') }}</span>
-                    <button onclick="document.getElementById('flash-info').remove()" class="ml-auto text-[#1F3318] hover:opacity-70 shrink-0 cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
-                    </button>
-                </div>
-            @endif
+                @yield('content')
+            </div>
+        </main>
 
-            @yield('content')
-        </div>
-    </main>
+    @if($role !== 'admin')
+        <footer class="relative z-10 max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+            <div class="glass-card px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-[#556052]">
+                <div class="flex items-center gap-2.5 font-semibold text-[#1B1E19]">
+                    <img src="{{ asset('images/duren-logo.jpg') }}" alt="Logo DuREN" class="w-6 h-6 rounded-[7px] object-cover border border-white">
+                    <span>{{ $namaSistem ?? 'DuREN' }} • {{ $taglineSistem ?? 'Pusat Durian Utuh Terpilih' }}</span>
+                </div>
+                <div class="text-center sm:text-right">
+                    Garansi Kesegaran Video Unboxing • Surabaya &amp; Sekitarnya • © {{ date('Y') }}
+                </div>
+            </div>
+        </footer>
+    @endif
 
     @stack('scripts')
 </body>

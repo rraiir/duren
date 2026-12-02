@@ -1,78 +1,99 @@
-@extends('layouts.public')
+@php
+    $isBuyerLogged = auth()->check() && auth()->user()->role === 'buyer';
+@endphp
 
-@section('title', 'Artikel - DuREN')
+@extends($isBuyerLogged ? 'layouts.app' : 'layouts.public')
+
+@section('title', 'Edukasi & Panduan Durian — DuREN')
 
 @section('content')
-<!-- KEPALA HALAMAN ARSIP ARTIKEL -->
-<section class="py-12 flex flex-col items-start">
-    <h1 class="text-[40px] leading-[56px] font-bold text-[#1F261D] tracking-[-0.02em]">
-        Artikel
-    </h1>
-    <p class="mt-2 text-[16px] text-[#6B7366]">
-        Tips dan panduan seputar durian.
-    </p>
+<div class="{{ $isBuyerLogged ? '' : 'max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-10' }}">
+    {{-- Header & Pencarian Kaca --}}
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+            <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Edukasi &amp; Panduan Durian</h1>
+            <p class="text-[14px] text-[#556052] mt-1">Artikel kurasi dari tim {{ $namaSistem ?? 'DuREN' }} tentang memilih durian matang, penyimpanan, dan klaim garansi.</p>
+        </div>
 
-    <!-- Baris Pencarian -->
-    <div class="mt-6 w-full flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <form method="GET" action="{{ route('articles.index') }}" class="relative w-full">
-            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A8275] text-[20px] pointer-events-none">
-                search
-            </span>
-            <input class="w-full h-12 pl-11 pr-4 bg-white border border-[#E4E9DA] rounded-[14px] text-[14px] text-[#1F261D] placeholder-[#7A8275] focus:outline-none focus:border-[#B7D7A8] transition-all shadow-xs" name="search" placeholder="Cari artikel..." type="text" value="{{ request('search') }}">
+        <form method="GET" action="{{ route('articles.index') }}" class="relative w-full md:w-[320px]">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
+            <input name="search" type="text" value="{{ request('search') }}" placeholder="Cari topik panduan..."
+                   class="glass-input w-full h-11 pl-10 pr-4 !rounded-full text-[13.5px]">
         </form>
     </div>
-</section>
 
-<!-- GRID KARTU ARTIKEL (3 Kolom) -->
-<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="article-grid">
-    @forelse ($articles as $a)
-        <article class="article-card duren-card p-5 flex flex-col justify-between group">
-            <div>
-                <div class="h-40 w-full rounded-[14px] bg-[#E8F3E1] flex items-center justify-center relative overflow-hidden mb-4">
-                    @if ($a->cover_path)
-                        <img src="{{ asset('storage/' . $a->cover_path) }}" alt="{{ $a->title }}" class="w-full h-full object-cover">
-                    @else
-                        <svg class="w-24 h-24 relative z-10 transition-transform duration-300 group-hover:scale-105" fill="none" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                            <ellipse cx="50" cy="54" fill="#B7D7A8" rx="34" ry="38"></ellipse>
-                            <path d="M50 16 C50 16 52 8 58 10" stroke="#3F5B34" stroke-linecap="round" stroke-width="4"></path>
-                            <polygon fill="#88AD76" points="50,16 46,24 54,24"></polygon>
-                            <polygon fill="#88AD76" points="30,26 22,34 33,36"></polygon>
-                            <polygon fill="#88AD76" points="70,26 78,34 67,36"></polygon>
-                            <ellipse cx="42" cy="46" fill="#F2D98A" rx="8" ry="14"></ellipse>
-                            <ellipse cx="58" cy="46" fill="#F2D98A" rx="8" ry="14"></ellipse>
-                            <ellipse cx="50" cy="64" fill="#F2D98A" rx="10" ry="16"></ellipse>
-                        </svg>
-                    @endif
+    @php
+        $featuredArticle = $articles->first();
+        $otherArticles = $articles->skip(1);
+    @endphp
+
+    @if($featuredArticle)
+        {{-- Banner Artikel Unggulan (.glass-forest) --}}
+        <a href="{{ route('articles.show', $featuredArticle->id) }}" class="block glass-forest p-5 sm:p-6 mb-7 group transition-transform hover:-translate-y-0.5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-5 rounded-[20px] overflow-hidden aspect-[16/10] bg-[#1B1E19] border border-white/25">
+                    <img src="{{ $featuredArticle->cover_url }}" alt="{{ $featuredArticle->title }}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
                 </div>
-                <div class="flex items-center justify-between">
-                    <span class="text-[12px] font-medium text-[#6B7366]">
-                        {{ $a->published_at ? $a->published_at->format('d M Y') : $a->created_at->format('d M Y') }}
+                <div class="lg:col-span-7 space-y-3.5">
+                    <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-[#1B1E19] text-[#A8E832] text-[11.5px] font-bold">
+                        Panduan Unggulan • {{ optional($featuredArticle->published_at ?? $featuredArticle->created_at)->format('d M Y') }}
                     </span>
+                    <h2 class="text-[22px] sm:text-[26px] font-extrabold text-white leading-snug">
+                        {{ $featuredArticle->title }}
+                    </h2>
+                    <p class="text-[14px] text-[#DCEAD0] leading-relaxed line-clamp-3">
+                        {{ $featuredArticle->summary }}
+                    </p>
+                    <div class="pt-1">
+                        <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#1B1E19] text-[13px] font-bold group-hover:bg-[#A8E832] transition-colors">
+                            <span>Baca Artikel Lengkap</span>
+                            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </span>
+                    </div>
                 </div>
-                <h2 class="mt-2 text-[20px] font-semibold text-[#1F261D] line-clamp-2 group-hover:text-[#7A6420] transition-colors leading-[28px]">
-                    {{ $a->title }}
-                </h2>
-                <p class="mt-2 text-[14px] text-[#4A5246] line-clamp-2 leading-[20px]">
-                    {{ $a->summary }}
-                </p>
             </div>
-            <div class="mt-4 pt-3 flex items-center justify-between border-t border-[#E4E9DA]">
-                <a class="inline-flex items-center gap-1.5 text-[#7A6420] text-[14px] font-semibold hover:gap-2.5 transition-all" href="{{ route('articles.show', $a->id) }}">
-                    <span>Baca selengkapnya</span>
-                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </a>
-            </div>
-        </article>
-    @empty
-        <div class="col-span-3 text-center py-12 text-[#6B7366]">
-            Tidak ada artikel yang sesuai dengan pencarian Anda.
-        </div>
-    @endforelse
-</section>
+        </a>
+    @endif
 
-@if ($articles->hasPages())
-    <div class="mt-12 flex justify-center">
-        {{ $articles->links() }}
-    </div>
-@endif
+    {{-- Grid Artikel Kaca --}}
+    @if($otherArticles->isNotEmpty())
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach($otherArticles as $a)
+                <a href="{{ route('articles.show', $a->id) }}" class="glass-card glass-card-hover p-3.5 flex flex-col justify-between group">
+                    <div>
+                        <div class="aspect-[16/10] rounded-[18px] overflow-hidden bg-[#E6ECE0] mb-4">
+                            <img src="{{ $a->cover_url }}" alt="{{ $a->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold mb-2">
+                            Panduan {{ $namaSistem ?? 'DuREN' }}
+                        </span>
+                        <h3 class="font-bold text-[16.5px] text-[#1B1E19] leading-snug group-hover:text-[#2C502E] transition-colors line-clamp-2">
+                            {{ $a->title }}
+                        </h3>
+                        <p class="text-[12.5px] text-[#556052] mt-1.5 line-clamp-2">{{ $a->summary }}</p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-[#D7DDD0]/70 flex items-center justify-between text-[12px] text-[#556052]">
+                        <span>{{ optional($a->published_at ?? $a->created_at)->format('d M Y') }}</span>
+                        <span class="w-8 h-8 rounded-full bg-[#1B1E19] group-hover:bg-[#2C502E] text-white flex items-center justify-center transition-colors">
+                            <span class="material-symbols-outlined text-[15px]">north_east</span>
+                        </span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    @elseif(!$featuredArticle)
+        <div class="glass-card p-12 text-center">
+            <span class="material-symbols-outlined text-[40px] text-[#556052] mb-2">article</span>
+            <p class="font-bold text-[16px] text-[#1B1E19]">Artikel tidak ditemukan</p>
+            <p class="text-[13px] text-[#556052] mt-1">Coba kata kunci lain atau lihat semua panduan yang tersedia.</p>
+        </div>
+    @endif
+
+    @if($articles->hasPages())
+        <div class="mt-8">
+            {{ $articles->withQueryString()->links() }}
+        </div>
+    @endif
+</div>
 @endsection

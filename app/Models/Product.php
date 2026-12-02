@@ -125,4 +125,39 @@ class Product extends Model
     {
         return $this->type === 'preorder';
     }
+
+    /**
+     * Dapatkan URL foto studio asli sesuai varietas durian.
+     */
+    public function getPhotoUrlAttribute(): string
+    {
+        $name = strtolower((string) $this->name);
+
+        if (str_contains($name, 'montong')) {
+            return asset('images/durian/montong-parigi.jpg');
+        }
+        if (str_contains($name, 'musang')) {
+            return asset('images/durian/musang-king.jpg');
+        }
+        if (str_contains($name, 'black') || str_contains($name, 'hitam') || str_contains($name, 'ochee')) {
+            return asset('images/durian/black-thorn.jpg');
+        }
+        if (str_contains($name, 'bawor')) {
+            return asset('images/durian/bawor-banyumas.jpg');
+        }
+        if (str_contains($name, 'petruk')) {
+            return asset('images/durian/petruk-jepara.jpg');
+        }
+
+        return asset('images/durian/montong-parigi.jpg');
+    }
+
+    /**
+     * Ringkasan label berat dalam kg yang mudah dibaca pembeli.
+     */
+    public function getFormattedWeightAttribute(): string
+    {
+        $kg = $this->est_weight_gram / 1000;
+        return ($kg == floor($kg) ? number_format($kg, 0) : number_format($kg, 1, ',', '.')) . ' kg';
+    }
 }

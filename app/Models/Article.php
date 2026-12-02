@@ -46,4 +46,32 @@ class Article extends Model
             'published_at' => 'datetime',
         ];
     }
+
+    /**
+     * Dapatkan URL gambar sampul artikel (upload admin maupun foto editorial bawaan).
+     */
+    public function getCoverUrlAttribute(): string
+    {
+        if ($this->cover_path) {
+            if (str_starts_with($this->cover_path, 'images/') || str_starts_with($this->cover_path, '/images/')) {
+                return asset(ltrim($this->cover_path, '/'));
+            }
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($this->cover_path)) {
+                return asset('storage/' . $this->cover_path);
+            }
+        }
+
+        $title = strtolower((string) $this->title);
+        if (str_contains($title, 'musang') || str_contains($title, 'hitam')) {
+            return asset('images/articles/artikel-musang-duri-hitam.jpg');
+        }
+        if (str_contains($title, 'simpan') || str_contains($title, 'kualitas')) {
+            return asset('images/articles/artikel-simpan-durian.jpg');
+        }
+        if (str_contains($title, 'garansi') || str_contains($title, 'unboxing')) {
+            return asset('images/articles/artikel-garansi-unboxing.jpg');
+        }
+
+        return asset('images/articles/artikel-memilih-matang.jpg');
+    }
 }
