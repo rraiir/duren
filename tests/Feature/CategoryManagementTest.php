@@ -188,14 +188,14 @@ class CategoryManagementTest extends TestCase
             'type' => 'ready',
             'is_active' => '1',
         ]);
-        $goodRes->assertRedirect(route('admin.durian'));
+        $goodRes->assertRedirect(route('admin.durian.index'));
         $this->assertDatabaseHas('products', [
             'name' => 'Montong Baru',
             'category_id' => $category->id,
         ]);
 
         // Admin durian page renders category name and select dropdown
-        $durianPage = $this->actingAs($admin)->get(route('admin.durian'));
+        $durianPage = $this->actingAs($admin)->get(route('admin.durian.index'));
         $durianPage->assertStatus(200);
         $durianPage->assertSee('Durian Montong');
         $durianPage->assertSee('Kategori Durian');

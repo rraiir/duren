@@ -40,7 +40,7 @@
 
         <x-card-stat
             title="Buah Terjual"
-            :value="$topProducts->sum('total_qty') . ' Buah'"
+            :value="$totalSoldQty . ' Buah'"
             caption="Pesanan valid (non-batal)"
             badgeClass="bg-[#DCEAD0] text-[#1B1E19]"
             icon="inventory_2"
@@ -65,16 +65,12 @@
                         <tr class="hover:bg-white/55 transition-colors">
                             <td class="py-3 px-3">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $tp->product ? $tp->product->photo_url : asset('images/showcase-durian.jpg') }}" alt="Durian" class="w-10 h-10 rounded-[10px] object-cover bg-white border border-[#D7DDD0] shrink-0">
-                                    <span class="font-bold text-[#1B1E19]">{{ $tp->product->name ?? 'Durian' }} ({{ $tp->product->size ?? '-' }})</span>
+                                    <img src="{{ $tp->photo_url }}" alt="{{ $tp->product_name }}" class="w-10 h-10 rounded-[10px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                                    <span class="font-bold text-[#1B1E19]">{{ $tp->product_name }} ({{ $tp->product_size }})</span>
                                 </div>
                             </td>
                             <td class="py-3 px-3">
-                                @if($tp->product)
-                                    <x-badge-status :type="$tp->product->type" />
-                                @else
-                                    -
-                                @endif
+                                <x-badge-status :type="$tp->product_type" />
                             </td>
                             <td class="py-3 px-3 text-right font-semibold text-[#1B1E19]">{{ (int) $tp->total_qty }} buah</td>
                             <td class="py-3 px-3 text-right font-extrabold text-[#1B1E19]">{{ numberToRupiah((int) $tp->total_sales) }}</td>
@@ -122,6 +118,12 @@
                 </tbody>
             </table>
         </div>
+
+        @if($reportOrders->hasPages())
+            <div class="mt-5 pt-4 border-t border-[#D7DDD0]/70">
+                {{ $reportOrders->links() }}
+            </div>
+        @endif
     </section>
 </div>
 @endsection

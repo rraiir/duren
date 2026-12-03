@@ -31,7 +31,7 @@ class ProductController extends Controller
             $query->where('is_active', false);
         }
 
-        $products = $query->orderBy('name')->orderBy('size')->get();
+        $products = $query->orderBy('name')->orderBy('size')->paginate(8)->withQueryString();
         $categories = Category::orderBy('name')->get();
 
         return view('admin.durian', compact('products', 'categories'));
@@ -51,7 +51,7 @@ class ProductController extends Controller
 
         Product::create($data);
 
-        return redirect()->route('admin.durian')->with('success', 'Durian baru berhasil ditambahkan.');
+        return redirect()->route('admin.durian.index')->with('success', 'Durian baru berhasil ditambahkan.');
     }
 
     /**
@@ -69,7 +69,7 @@ class ProductController extends Controller
 
         $product->update($data);
 
-        return redirect()->route('admin.durian')->with('success', 'Data durian ' . $product->name . ' berhasil diperbarui.');
+        return redirect()->route('admin.durian.index')->with('success', 'Data durian ' . $product->name . ' berhasil diperbarui.');
     }
 
     /**
@@ -83,6 +83,27 @@ class ProductController extends Controller
 
         $statusText = $product->is_active ? 'diaktifkan kembali' : 'dinonaktifkan';
 
-        return redirect()->route('admin.durian')->with('success', "Durian {$product->name} ({$product->size}) berhasil {$statusText}.");
+        return redirect()->route('admin.durian.index')->with('success', "Durian {$product->name} ({$product->size}) berhasil {$statusText}.");
+    }
+
+    /**
+     * Hapus data durian (ditolak jika sudah terkait pesanan atau keranjang).
+     */
+    public function destroy($id)
+    {
+        $product = Product::findOrFail($id);
+
+        if ($product->orderItems()->exists() || $product->cartItems()->exists()) {
+            return redirect()
+                ->route('admin.durian.index')
+                ->with('error', "Durian \"{$product->name} ({$product->size})\" tidak dapat dihapus karena sudah terikat transaksi pesanan atau keranjang pembeli. Silakan nonaktifkan produk saja.");
+        }
+
+        $productLabel = "{$product->name} ({$product->size})";
+        $product->delete();
+
+        return redirect()
+            ->route('admin.durian.index')
+            ->with('success', "Durian \"{$productLabel}\" berhasil dihapus.");
     }
 }
