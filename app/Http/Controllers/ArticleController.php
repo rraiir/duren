@@ -20,7 +20,7 @@ class ArticleController extends Controller
 
         // Pencarian judul
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+            $query->whereLike('title', '%' . $request->search . '%');
         }
 
         // Filter status

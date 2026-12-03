@@ -6,19 +6,20 @@ Web penjualan durian utuh dengan manajemen stok ready dan pre-order, tawar harga
 
 ### Opsi A: Menggunakan Docker (Direkomendasikan)
 - Docker Desktop (Windows/macOS) atau Docker Engine + plugin Docker Compose (Linux)
-- Port `8080` (web) dan `3307` (database MySQL container) tersedia
+- Port `8080` (web) dan `5432` (database PostgreSQL container) tersedia
 
 ### Opsi B: Lingkungan Lokal Tanpa Docker
-- PHP 8.4 ke atas (disarankan PHP 8.5)
+- PHP 8.3 ke atas (disarankan PHP 8.4+) dengan ekstensi `pdo_pgsql` dan `pgsql` aktif
 - Composer
 - Node.js & npm
-- MySQL / MariaDB (port 3306)
+- PostgreSQL 16+ (port 5432)
 
 ## Cara Menjalankan dengan Docker
 
-1. **Salin berkas lingkungan & bangun aset frontend (jika belum ada):**
+1. **Salin berkas lingkungan, atur akun admin seeder di `.env`, lalu bangun aset frontend:**
    ```bash
    cp .env.example .env
+   # Isi ADMIN_PHONE & ADMIN_PASSWORD di file .env
    npm install && npm run build
    ```
 
@@ -26,12 +27,12 @@ Web penjualan durian utuh dengan manajemen stok ready dan pre-order, tawar harga
    ```bash
    docker compose up -d --build
    ```
-   *(Container `db` akan mengimpor `duren_full.sql` secara otomatis pada startup pertama)*
 
-3. **Pasang dependensi PHP dan siapkan izin penyimpanan di dalam container `app`:**
+3. **Pasang dependensi PHP, migrasi PostgreSQL, dan siapkan izin penyimpanan:**
    ```bash
    docker compose exec app composer install
    docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate --seed
    docker compose exec app php artisan storage:link
    docker compose exec app chmod -R 777 storage bootstrap/cache
    ```
@@ -47,19 +48,21 @@ Web penjualan durian utuh dengan manajemen stok ready dan pre-order, tawar harga
    docker compose down
    docker compose up -d
    ```
-   *(Gunakan `docker compose down -v` hanya jika ingin menghapus seluruh data volume database)*
+   *(Gunakan `docker compose down -v` hanya jika ingin mereset seluruh volume database PostgreSQL)*
 
 ## Cara Menjalankan Secara Lokal
 
-1. **Impor Database:**
-   - Impor berkas `duren_full.sql` ke MySQL / MariaDB lokal.
+1. **Siapkan database PostgreSQL lokal:**
+   - Buat database `duren` dan sesuaikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, serta `ADMIN_PHONE` & `ADMIN_PASSWORD` di file `.env`.
 
-2. **Konfigurasi lingkungan & instal dependensi:**
+2. **Konfigurasi lingkungan, instal dependensi, dan jalankan migrasi:**
    ```bash
    cp .env.example .env
    composer install
    npm install && npm run build
    php artisan key:generate
+   php artisan migrate --seed
+   php artisan storage:link
    ```
 
 3. **Jalankan server aplikasi:**
