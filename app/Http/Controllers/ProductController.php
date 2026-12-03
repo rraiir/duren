@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::query();
+        $query = Product::with('category');
 
         // Pencarian nama varian
         if ($request->filled('search')) {
@@ -31,8 +32,9 @@ class ProductController extends Controller
         }
 
         $products = $query->orderBy('name')->orderBy('size')->get();
+        $categories = Category::orderBy('name')->get();
 
-        return view('admin.durian', compact('products'));
+        return view('admin.durian', compact('products', 'categories'));
     }
 
     /**

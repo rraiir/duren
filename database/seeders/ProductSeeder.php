@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 
@@ -12,8 +13,22 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
+        $montong = Category::firstOrCreate(
+            ['slug' => 'durian-montong'],
+            ['name' => 'Durian Montong', 'description' => 'Durian berdaging tebal dan manis legit.']
+        );
+        $premium = Category::firstOrCreate(
+            ['slug' => 'durian-premium-malaysia'],
+            ['name' => 'Durian Premium Malaysia', 'description' => 'Varietas premium bittersweet dan creamy.']
+        );
+        $lokal = Category::firstOrCreate(
+            ['slug' => 'durian-lokal-nusantara'],
+            ['name' => 'Durian Lokal Nusantara', 'description' => 'Durian lokal unggulan Indonesia.']
+        );
+
         $products = [
             [
+                'category_id' => $montong->id,
                 'name' => 'Montong Parigi',
                 'size' => 'L',
                 'est_weight_gram' => 3200,
@@ -25,6 +40,7 @@ class ProductSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'category_id' => $montong->id,
                 'name' => 'Montong Parigi',
                 'size' => 'M',
                 'est_weight_gram' => 2400,
@@ -36,6 +52,7 @@ class ProductSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'category_id' => $premium->id,
                 'name' => 'Musang King',
                 'size' => 'M',
                 'est_weight_gram' => 1800,
@@ -47,6 +64,7 @@ class ProductSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'category_id' => $premium->id,
                 'name' => 'Musang King',
                 'size' => 'S',
                 'est_weight_gram' => 1300,
@@ -58,6 +76,7 @@ class ProductSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'category_id' => $premium->id,
                 'name' => 'Black Thorn (Duri Hitam)',
                 'size' => 'L',
                 'est_weight_gram' => 2600,
@@ -69,6 +88,7 @@ class ProductSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'category_id' => $lokal->id,
                 'name' => 'Bawor Banyumas',
                 'size' => 'L',
                 'est_weight_gram' => 3500,
@@ -80,6 +100,7 @@ class ProductSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'category_id' => $lokal->id,
                 'name' => 'Petruk Jepara',
                 'size' => 'M',
                 'est_weight_gram' => 2000,
@@ -91,6 +112,7 @@ class ProductSeeder extends Seeder
                 'is_active' => true,
             ],
             [
+                'category_id' => $lokal->id,
                 'name' => 'Bawor Banyumas',
                 'size' => 'M',
                 'est_weight_gram' => 2200,

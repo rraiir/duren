@@ -4,6 +4,7 @@
 
     $isDashboardActive = request()->is('admin') && !request()->is('admin/*');
     $isDurianActive = request()->is('admin/durian*');
+    $isKategoriActive = request()->is('admin/kategori*');
     $isPesananActive = request()->is('admin/pesanan*') && !$isVerifikasi;
     $isVerifikasiActive = $isVerifikasi;
     $isPembeliActive = request()->is('admin/pembeli*');
@@ -15,6 +16,7 @@
     $adminNav = [
         ['label' => 'Dashboard', 'url' => url('/admin'), 'active' => $isDashboardActive],
         ['label' => 'Kelola Durian', 'url' => url('/admin/durian'), 'active' => $isDurianActive],
+        ['label' => 'Kategori Durian', 'url' => route('admin.categories.index'), 'active' => $isKategoriActive],
         ['label' => 'Kelola Pesanan', 'url' => url('/admin/pesanan'), 'active' => $isPesananActive],
         ['label' => 'Verifikasi Bayar', 'url' => url('/admin/verifikasi-bayar'), 'active' => $isVerifikasiActive],
         ['label' => 'Data Pembeli', 'url' => url('/admin/pembeli'), 'active' => $isPembeliActive],
