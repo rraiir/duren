@@ -31,7 +31,7 @@ class EnsureAdmin
         }
 
         if (! $user->isAdmin()) {
-            return redirect()->route('buyer.catalog');
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         return $next($request);

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -20,7 +22,7 @@ class User extends Authenticatable
         'phone',
         'address',
         'password',
-        'role',
+        'role_id',
         'is_active',
     ];
 
@@ -88,11 +90,39 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi ke Role pengguna.
+     */
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Filter pengguna berdasarkan nama peran pada tabel roles.
+     */
+    public function scopeRoleName(Builder $query, string $roleName): Builder
+    {
+        return $query->whereHas('role', function (Builder $q) use ($roleName) {
+            $q->where('name', $roleName);
+        });
+    }
+
+    /**
+     * Cek apakah user memiliki peran tertentu.
+     */
+    public function hasRole(string $roleName): bool
+    {
+        $this->loadMissing('role');
+
+        return $this->role?->name === $roleName;
+    }
+
+    /**
      * Cek apakah user adalah admin.
      */
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->hasRole(Role::ADMIN);
     }
 
     /**
@@ -100,6 +130,6 @@ class User extends Authenticatable
      */
     public function isBuyer(): bool
     {
-        return $this->role === 'buyer';
+        return $this->hasRole(Role::BUYER);
     }
 }

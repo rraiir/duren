@@ -4,6 +4,7 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BuyerController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
@@ -75,6 +76,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('/durian', [ProductController::class, 'store'])->name('admin.durian.store');
     Route::put('/durian/{id}', [ProductController::class, 'update'])->name('admin.durian.update');
     Route::post('/durian/{id}/toggle', [ProductController::class, 'toggleStatus'])->name('admin.durian.toggle');
+
+    // 1b. Kelola Kategori Durian (M2) - Resource CRUD
+    Route::resource('/kategori', CategoryController::class)
+        ->parameters(['kategori' => 'category'])
+        ->names('admin.categories')
+        ->except(['create', 'show', 'edit']);
 
     // 2. Pesanan & Verifikasi Bayar
     Route::get('/pesanan', [OrderController::class, 'index'])->name('admin.orders');

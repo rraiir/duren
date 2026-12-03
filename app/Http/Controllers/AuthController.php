@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -89,12 +90,17 @@ class AuthController extends Controller
             ]);
         }
 
+        $buyerRole = Role::firstOrCreate(
+            ['name' => Role::BUYER],
+            ['label' => 'Pembeli']
+        );
+
         $user = User::create([
             'name' => trim($request->name),
             'phone' => $normalizedPhone,
             'address' => null,
             'password' => $request->password,
-            'role' => 'buyer',
+            'role_id' => $buyerRole->id,
             'is_active' => true,
         ]);
 
