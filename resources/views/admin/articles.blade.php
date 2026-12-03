@@ -32,22 +32,22 @@
     {{-- FILTER BAR KACA --}}
     <div class="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('admin.articles', array_filter(['search' => request('search')])) }}"
+            <a href="{{ route('admin.articles.index', array_filter(['search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] {{ empty($currentFilter) ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
-                Semua
+                Semua ({{ $articles->total() }})
             </a>
-            <a href="{{ route('admin.articles', array_filter(['filter' => 'terbit', 'search' => request('search')])) }}"
+            <a href="{{ route('admin.articles.index', array_filter(['filter' => 'terbit', 'search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] {{ $currentFilter === 'terbit' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Terbit
             </a>
-            <a href="{{ route('admin.articles', array_filter(['filter' => 'draft', 'search' => request('search')])) }}"
+            <a href="{{ route('admin.articles.index', array_filter(['filter' => 'draft', 'search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] {{ $currentFilter === 'draft' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Draft
             </a>
         </div>
 
         <search class="w-full sm:w-[300px]">
-            <form method="GET" action="{{ route('admin.articles') }}" class="relative w-full">
+            <form method="GET" action="{{ route('admin.articles.index') }}" class="relative w-full">
                 @if(request('filter'))
                     <input type="hidden" name="filter" value="{{ request('filter') }}">
                 @endif
@@ -120,6 +120,12 @@
                 </tbody>
             </table>
         </div>
+
+        @if($articles->hasPages())
+            <div class="mt-5 pt-4 border-t border-[#D7DDD0]/70">
+                {{ $articles->links() }}
+            </div>
+        @endif
     </div>
 </div>
 

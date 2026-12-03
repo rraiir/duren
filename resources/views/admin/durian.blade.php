@@ -34,26 +34,26 @@
     {{-- FILTER & PENCARIAN --}}
     <div class="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('admin.durian', array_filter(['search' => request('search')])) }}"
+            <a href="{{ route('admin.durian.index', array_filter(['search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ empty($currentFilter) ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
-                Semua ({{ $products->count() }})
+                Semua ({{ $products->total() }})
             </a>
-            <a href="{{ route('admin.durian', array_filter(['filter' => 'ready', 'search' => request('search')])) }}"
+            <a href="{{ route('admin.durian.index', array_filter(['filter' => 'ready', 'search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'ready' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Ready Stock
             </a>
-            <a href="{{ route('admin.durian', array_filter(['filter' => 'preorder', 'search' => request('search')])) }}"
+            <a href="{{ route('admin.durian.index', array_filter(['filter' => 'preorder', 'search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'preorder' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Pre-Order
             </a>
-            <a href="{{ route('admin.durian', array_filter(['filter' => 'inactive', 'search' => request('search')])) }}"
+            <a href="{{ route('admin.durian.index', array_filter(['filter' => 'inactive', 'search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'inactive' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Nonaktif
             </a>
         </div>
 
         <search class="w-full sm:w-[290px]">
-            <form method="GET" action="{{ route('admin.durian') }}" class="relative w-full">
+            <form method="GET" action="{{ route('admin.durian.index') }}" class="relative w-full">
                 @if(request('filter'))
                     <input type="hidden" name="filter" value="{{ request('filter') }}">
                 @endif
@@ -134,6 +134,14 @@
                                             {{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     </form>
+                                    <form method="POST" action="{{ route('admin.durian.destroy', $p->id) }}" class="inline" data-confirm="Apakah Anda yakin ingin menghapus durian {{ $p->name }} ({{ $p->size }})?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" aria-label="Hapus {{ $p->name }} {{ $p->size }}"
+                                                class="pill-btn-glass w-8 h-8 inline-flex items-center justify-center hover:text-[#B42318] cursor-pointer" title="Hapus Durian">
+                                            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">delete</span>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -147,6 +155,12 @@
                 </tbody>
             </table>
         </div>
+
+        @if($products->hasPages())
+            <div class="mt-5 pt-4 border-t border-[#D7DDD0]/70">
+                {{ $products->links() }}
+            </div>
+        @endif
     </div>
 </div>
 
