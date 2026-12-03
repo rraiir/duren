@@ -71,10 +71,11 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [DashboardController::class, 'adminDashboard'])->name('admin.dashboard');
     Route::get('/profil', [DashboardController::class, 'profile'])->name('admin.profile');
 
-    // 1. Kelola Durian (Produk) - CRUD
-    Route::get('/durian', [ProductController::class, 'index'])->name('admin.durian');
-    Route::post('/durian', [ProductController::class, 'store'])->name('admin.durian.store');
-    Route::put('/durian/{id}', [ProductController::class, 'update'])->name('admin.durian.update');
+    // 1. Kelola Durian (Produk) - Resource CRUD
+    Route::resource('/durian', ProductController::class)
+        ->parameters(['durian' => 'id'])
+        ->names('admin.durian')
+        ->except(['create', 'show', 'edit']);
     Route::post('/durian/{id}/toggle', [ProductController::class, 'toggleStatus'])->name('admin.durian.toggle');
 
     // 1b. Kelola Kategori Durian (M2) - Resource CRUD
@@ -101,11 +102,11 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('/pembeli/{id}/toggle', [BuyerController::class, 'toggleStatus'])->name('admin.buyers.toggle');
     Route::post('/pembeli/{id}/reset-password', [BuyerController::class, 'resetPassword'])->name('admin.buyers.reset-password');
 
-    // 4. Kelola Artikel - CRUD
-    Route::get('/artikel', [ArticleController::class, 'index'])->name('admin.articles');
-    Route::post('/artikel', [ArticleController::class, 'store'])->name('admin.articles.store');
-    Route::put('/artikel/{id}', [ArticleController::class, 'update'])->name('admin.articles.update');
-    Route::delete('/artikel/{id}', [ArticleController::class, 'destroy'])->name('admin.articles.destroy');
+    // 4. Kelola Artikel - Resource CRUD
+    Route::resource('/artikel', ArticleController::class)
+        ->parameters(['artikel' => 'id'])
+        ->names('admin.articles')
+        ->except(['create', 'show', 'edit']);
 
     // 5. Laporan & Pengaturan
     Route::get('/laporan', [DashboardController::class, 'reports'])->name('admin.reports');

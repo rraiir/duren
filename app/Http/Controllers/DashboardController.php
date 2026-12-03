@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Setting;
 use Carbon\Carbon;
@@ -127,52 +126,91 @@ class DashboardController extends Controller
     }
 
     /**
-     * Tampilkan laporan penjualan dan performa toko untuk admin.
+     * Tampilkan laporan penjualan dan performa toko untuk admin menggunakan Query Builder.
      */
     public function reports(Request $request)
     {
         $period = $request->get('period', 'all');
-        $baseQuery = Order::query();
+        $periodStart = match ($period) {
+            'month' => Carbon::now()->startOfMonth(),
+            '30days' => Carbon::now()->subDays(30)->startOfDay(),
+            default => null,
+        };
+        $periodEnd = $period === 'month' ? Carbon::now()->endOfMonth() : null;
 
-        if ($period === 'month') {
-            $baseQuery->whereYear('created_at', Carbon::now()->year)
-                ->whereMonth('created_at', Carbon::now()->month);
-        } elseif ($period === '30days') {
-            $baseQuery->where('created_at', '>=', Carbon::now()->subDays(30)->startOfDay());
-        }
+        $applyOrderPeriod = function ($query, string $column = 'created_at') use ($periodStart, $periodEnd) {
+            if ($periodStart && $periodEnd) {
+                $query->whereBetween($column, [$periodStart, $periodEnd]);
+            } elseif ($periodStart) {
+                $query->where($column, '>=', $periodStart);
+            }
 
-        $completedQuery = (clone $baseQuery)->where('status', Order::STATUS_COMPLETED);
-        $completedRevenue = (int) (clone $completedQuery)->sum('total_price');
-        $completedCount = (clone $completedQuery)->count();
-        $totalOrdersCount = (clone $baseQuery)->count();
-        $cancelledCount = (clone $baseQuery)->whereIn('status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED])->count();
+            return $query;
+        };
+
+        // Rekap penjualan periode aktif menggunakan Laravel Query Builder
+        $summaryQuery = DB::table('orders');
+        $applyOrderPeriod($summaryQuery, 'orders.created_at');
+
+        $summaryRow = $summaryQuery
+            ->selectRaw(
+                'COUNT(*) as total_orders, ' .
+                'COALESCE(SUM(CASE WHEN status = ? THEN total_price ELSE 0 END), 0) as completed_revenue, ' .
+                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as completed_count, ' .
+                'SUM(CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END) as cancelled_count',
+                [
+                    Order::STATUS_COMPLETED,
+                    Order::STATUS_COMPLETED,
+                    Order::STATUS_CANCELLED,
+                    Order::STATUS_PAYMENT_REJECTED,
+                ]
+            )
+            ->first();
+
+        $totalOrdersCount = (int) ($summaryRow->total_orders ?? 0);
+        $completedRevenue = (int) ($summaryRow->completed_revenue ?? 0);
+        $completedCount = (int) ($summaryRow->completed_count ?? 0);
+        $cancelledCount = (int) ($summaryRow->cancelled_count ?? 0);
         $activeCount = max(0, $totalOrdersCount - $completedCount - $cancelledCount);
 
-        $topProducts = OrderItem::with('product')
-            ->select(
-                'product_id',
-                DB::raw('SUM(quantity) as total_qty'),
-                DB::raw('SUM(quantity * price_at_purchase) as total_sales')
-            )
-            ->whereHas('order', function ($q) use ($period) {
-                $q->whereNotIn('status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED]);
-                if ($period === 'month') {
-                    $q->whereYear('created_at', Carbon::now()->year)
-                        ->whereMonth('created_at', Carbon::now()->month);
-                } elseif ($period === '30days') {
-                    $q->where('created_at', '>=', Carbon::now()->subDays(30)->startOfDay());
-                }
-            })
-            ->groupBy('product_id')
-            ->orderByDesc('total_qty')
-            ->take(5)
-            ->get();
+        // Total buah terjual (pesanan non-batal) menggunakan Query Builder
+        $totalSoldQuery = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->whereNotIn('orders.status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED]);
+        $applyOrderPeriod($totalSoldQuery, 'orders.created_at');
+        $totalSoldQty = (int) $totalSoldQuery->sum('order_items.quantity');
 
-        $reportOrders = (clone $baseQuery)
-            ->with(['user', 'orderItems.product'])
-            ->orderByDesc('created_at')
-            ->take(15)
-            ->get();
+        // Rekap produk terlaris menggunakan Query Builder (join + groupBy + SUM agregat)
+        $topProductsQuery = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->whereNotIn('orders.status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED]);
+        $applyOrderPeriod($topProductsQuery, 'orders.created_at');
+
+        $topProducts = $topProductsQuery
+            ->select(
+                'products.id as product_id',
+                'products.name as product_name',
+                'products.size as product_size',
+                'products.type as product_type',
+                DB::raw('SUM(order_items.quantity) as total_qty'),
+                DB::raw('SUM(order_items.quantity * order_items.price_at_purchase) as total_sales')
+            )
+            ->groupBy('products.id', 'products.name', 'products.size', 'products.type')
+            ->orderByDesc('total_qty')
+            ->orderByDesc('total_sales')
+            ->limit(5)
+            ->get()
+            ->map(function ($row) {
+                $row->photo_url = (new Product(['name' => $row->product_name]))->photo_url;
+
+                return $row;
+            });
+
+        // Riwayat transaksi berpaginasi
+        $reportOrdersQuery = Order::with(['user', 'orderItems.product'])->orderByDesc('created_at');
+        $applyOrderPeriod($reportOrdersQuery, 'created_at');
+        $reportOrders = $reportOrdersQuery->paginate(10)->withQueryString();
 
         return view('admin.reports', compact(
             'period',
@@ -181,6 +219,7 @@ class DashboardController extends Controller
             'totalOrdersCount',
             'activeCount',
             'cancelledCount',
+            'totalSoldQty',
             'topProducts',
             'reportOrders'
         ));
