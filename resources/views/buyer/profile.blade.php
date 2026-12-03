@@ -6,7 +6,7 @@
 @php
     $savedAddresses = $user->addresses ?? collect();
     $primaryAddr = $user->primaryAddress ?? $savedAddresses->first();
-    $avatarPath = $user->role === 'admin' ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg';
+    $avatarPath = $user->isAdmin() ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg';
 @endphp
 
 <div class="mb-6">
@@ -24,13 +24,13 @@
                 <h2 class="font-extrabold text-[22px] text-white truncate">{{ $user->name }}</h2>
                 <p class="text-[13px] text-[#DCEAD0] font-mono">{{ $user->phone }}</p>
                 <span class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold bg-[#A8E832] text-[#1B1E19] mt-2">
-                    {{ $user->role === 'admin' ? 'Administrator Toko' : 'Pembeli Terverifikasi' }}
+                    {{ $user->isAdmin() ? 'Administrator Toko' : 'Pembeli Terverifikasi' }}
                 </span>
             </div>
         </div>
 
         <div class="p-4 rounded-[18px] bg-black/25 border border-white/15 space-y-1.5 text-[13px] text-[#DCEAD0]">
-            @if($user->role === 'buyer')
+            @if($user->isBuyer())
                 <p><strong class="text-white">Total Transaksi:</strong> {{ $totalOrders }} Pesanan ({{ $completedOrders }} Selesai, {{ $activeOrders }} Aktif)</p>
             @endif
             <p><strong class="text-white">Status Akun:</strong> {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</p>
@@ -38,7 +38,7 @@
         </div>
 
         <div class="space-y-2.5">
-            @if($user->role === 'admin')
+            @if($user->isAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="pill-btn-lime w-full h-11 text-[13.5px] flex items-center justify-center gap-2">
                     <span>Masuk Portal Admin</span>
                     <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
@@ -90,7 +90,7 @@
             @endif
         </x-card>
 
-        @if($user->role === 'buyer')
+        @if($user->isBuyer())
             <div class="glass-card p-5 flex items-center justify-between gap-4">
                 <div>
                     <h3 class="font-bold text-[16px] text-[#1B1E19]">Riwayat Pesanan &amp; Pelacakan</h3>

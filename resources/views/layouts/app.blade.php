@@ -21,7 +21,7 @@
     </div>
 
     @php
-        $role = $sidebarRole ?? (auth()->check() ? auth()->user()->role : (request()->is('admin*') ? 'admin' : 'buyer'));
+        $role = $sidebarRole ?? (auth()->check() ? (auth()->user()->isAdmin() ? 'admin' : 'buyer') : (request()->is('admin*') ? 'admin' : 'buyer'));
     @endphp
 
     @if($role === 'admin')

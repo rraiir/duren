@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $isBuyerLogged = auth()->check() && auth()->user()->role === 'buyer';
+    $isBuyerLogged = auth()->check() && auth()->user()->isBuyer();
 @endphp
 
 {{-- HERO SECTION WITH REAL ORCHARD BACKDROP + GLASS STACKED DECK --}}

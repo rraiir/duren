@@ -10,7 +10,7 @@
         </a>
 
         {{-- Tengah: Navigasi Konsumen --}}
-        @if(auth()->check() && auth()->user()->role === 'buyer')
+        @if(auth()->check() && auth()->user()->isBuyer())
             <nav aria-label="Navigasi pembeli" class="hidden md:flex items-center gap-2">
                 <a href="{{ route('buyer.catalog') }}" @if(request()->is('katalog*')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13px] transition-all {{ request()->is('katalog*') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
                     Jelajah
@@ -29,7 +29,7 @@
 
         {{-- Kanan: Keranjang + Profil Foto Asli + Keluar --}}
         <div class="flex items-center gap-2 shrink-0">
-            @if(auth()->check() && auth()->user()->role === 'buyer')
+            @if(auth()->check() && auth()->user()->isBuyer())
                 <a href="{{ route('buyer.cart') }}" @if(request()->is('keranjang*') || request()->is('checkout*') || request()->is('pembayaran*')) aria-current="page" @endif class="px-3.5 py-[8px] rounded-full text-[12.5px] flex items-center gap-1.5 transition-all {{ (request()->is('keranjang*') || request()->is('checkout*') || request()->is('pembayaran*')) ? 'glass-nav-pill-active font-bold' : 'glass-nav-pill font-semibold' }}">
                     <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
                     <span class="hidden sm:inline">Keranjang</span>
@@ -50,7 +50,7 @@
             </form>
 
             {{-- Trigger Menu Popover Mobile (< md) --}}
-            @if(auth()->check() && auth()->user()->role === 'buyer')
+            @if(auth()->check() && auth()->user()->isBuyer())
                 <button type="button" popovertarget="buyer-mobile-menu" popovertargetaction="toggle" aria-controls="buyer-mobile-menu" aria-label="Menu navigasi pembeli" class="md:hidden glass-nav-pill w-9 h-9 rounded-full flex items-center justify-center cursor-pointer">
                     <span class="material-symbols-outlined text-[20px]">menu</span>
                 </button>
@@ -58,7 +58,7 @@
         </div>
     </header>
 
-    @if(auth()->check() && auth()->user()->role === 'buyer')
+    @if(auth()->check() && auth()->user()->isBuyer())
         <nav id="buyer-mobile-menu" popover="auto" aria-label="Menu navigasi mobile pembeli" class="glass-popover-nav text-white space-y-1.5">
             <a href="{{ route('buyer.catalog') }}" @if(request()->is('katalog*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('katalog*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Jelajah Katalog</a>
             <a href="{{ route('buyer.cart') }}" @if(request()->is('keranjang*')) aria-current="page" @endif class="flex items-center justify-between px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('keranjang*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">

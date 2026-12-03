@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateBuyerRequest;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class BuyerController extends Controller
 {
@@ -14,7 +14,7 @@ class BuyerController extends Controller
      */
     public function index(Request $request)
     {
-        $query = User::where('role', 'buyer')->withCount('orders');
+        $query = User::roleName(Role::BUYER)->withCount('orders');
 
         // Pencarian nama atau nomor WA
         if ($request->filled('search')) {
@@ -45,7 +45,7 @@ class BuyerController extends Controller
      */
     public function update(UpdateBuyerRequest $request, $id)
     {
-        $buyer = User::where('role', 'buyer')->findOrFail($id);
+        $buyer = User::roleName(Role::BUYER)->findOrFail($id);
         $validated = $request->validated();
 
         $address = isset($validated['address']) ? trim((string) $validated['address']) : '';
@@ -65,7 +65,7 @@ class BuyerController extends Controller
      */
     public function toggleStatus($id)
     {
-        $buyer = User::where('role', 'buyer')->findOrFail($id);
+        $buyer = User::roleName(Role::BUYER)->findOrFail($id);
         $buyer->is_active = ! $buyer->is_active;
         $buyer->save();
 
@@ -79,7 +79,7 @@ class BuyerController extends Controller
      */
     public function resetPassword(Request $request, $id)
     {
-        $buyer = User::where('role', 'buyer')->findOrFail($id);
+        $buyer = User::roleName(Role::BUYER)->findOrFail($id);
 
         $request->validate([
             'new_password' => ['required', 'string', 'min:8'],
