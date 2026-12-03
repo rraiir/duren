@@ -35,10 +35,10 @@ class OrderController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', '%' . $search . '%')
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', '%' . $search . '%');
-                  });
+                $q->whereLike('code', '%' . $search . '%')
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->whereLike('name', '%' . $search . '%');
+                    });
             });
         }
 

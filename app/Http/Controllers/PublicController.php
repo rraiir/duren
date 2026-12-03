@@ -45,7 +45,7 @@ class PublicController extends Controller
         $query = Article::where('is_published', true);
 
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
+            $query->whereLike('title', '%' . $request->search . '%');
         }
 
         $articles = $query->orderByDesc('published_at')->paginate(9);

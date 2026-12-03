@@ -18,7 +18,7 @@ class ProductController extends Controller
 
         // Pencarian nama varian
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->whereLike('name', '%' . $request->search . '%');
         }
 
         // Filter tipe / status

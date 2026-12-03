@@ -21,9 +21,9 @@ class BuyerController extends Controller
             $search = $request->search;
             $cleanSearch = preg_replace('/[^0-9]/', '', $search);
             $query->where(function ($q) use ($search, $cleanSearch) {
-                $q->where('name', 'like', '%' . $search . '%');
+                $q->whereLike('name', '%' . $search . '%');
                 if (! empty($cleanSearch)) {
-                    $q->orWhere('phone', 'like', '%' . $cleanSearch . '%');
+                    $q->orWhereLike('phone', '%' . $cleanSearch . '%');
                 }
             });
         }
