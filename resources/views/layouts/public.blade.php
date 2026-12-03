@@ -36,7 +36,7 @@
                 <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13.5px] {{ request()->is('/') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
                     Jelajah
                 </a>
-                <a href="{{ auth()->check() && auth()->user()->role === 'buyer' ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="glass-nav-pill font-medium px-[18px] py-[8px] rounded-full text-[13.5px]">
+                <a href="{{ auth()->check() && auth()->user()->isBuyer() ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="glass-nav-pill font-medium px-[18px] py-[8px] rounded-full text-[13.5px]">
                     Koleksi Durian
                 </a>
                 <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13.5px] {{ request()->is('artikel*') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
@@ -46,12 +46,12 @@
 
             <div class="flex items-center gap-2 shrink-0">
                 @auth
-                    <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('buyer.catalog') }}" class="glass-nav-admin px-4 py-[8px] rounded-full text-[12.5px] font-semibold flex items-center gap-1.5">
-                        <span aria-hidden="true" class="material-symbols-outlined text-[16px]">{{ auth()->user()->role === 'admin' ? 'space_dashboard' : 'storefront' }}</span>
-                        <span>{{ auth()->user()->role === 'admin' ? 'Portal Admin' : 'Katalog Toko' }}</span>
+                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('buyer.catalog') }}" class="glass-nav-admin px-4 py-[8px] rounded-full text-[12.5px] font-semibold flex items-center gap-1.5">
+                        <span aria-hidden="true" class="material-symbols-outlined text-[16px]">{{ auth()->user()->isAdmin() ? 'space_dashboard' : 'storefront' }}</span>
+                        <span>{{ auth()->user()->isAdmin() ? 'Portal Admin' : 'Katalog Toko' }}</span>
                     </a>
-                    <a href="{{ auth()->user()->role === 'admin' ? route('admin.profile') : route('buyer.profile') }}" aria-label="Profil {{ auth()->user()->name }}" class="w-9 h-9 rounded-full overflow-hidden border border-white/80 shrink-0 hidden sm:block">
-                        <img src="{{ asset(auth()->user()->role === 'admin' ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg') }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover object-top">
+                    <a href="{{ auth()->user()->isAdmin() ? route('admin.profile') : route('buyer.profile') }}" aria-label="Profil {{ auth()->user()->name }}" class="w-9 h-9 rounded-full overflow-hidden border border-white/80 shrink-0 hidden sm:block">
+                        <img src="{{ asset(auth()->user()->isAdmin() ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg') }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover object-top">
                     </a>
                 @else
                     <a href="{{ url('/login') }}" class="glass-nav-pill hidden sm:inline-flex items-center px-4 py-[8px] rounded-full text-[13px] font-medium">
@@ -71,7 +71,7 @@
 
         <nav id="public-mobile-menu" popover="auto" aria-label="Menu mobile" class="glass-popover-nav text-white space-y-2">
             <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('/') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Jelajah</a>
-            <a href="{{ auth()->check() && auth()->user()->role === 'buyer' ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-white/90 hover:bg-white/10">Koleksi Durian</a>
+            <a href="{{ auth()->check() && auth()->user()->isBuyer() ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-white/90 hover:bg-white/10">Koleksi Durian</a>
             <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('artikel*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Edukasi</a>
             @guest
                 <div class="pt-2 border-t border-white/15 flex gap-2">

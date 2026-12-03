@@ -31,7 +31,7 @@ class EnsureBuyer
         }
 
         if (! $user->isBuyer()) {
-            return redirect()->route('admin.dashboard');
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         return $next($request);
