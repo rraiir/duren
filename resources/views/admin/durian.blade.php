@@ -72,6 +72,7 @@
                 <thead>
                     <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
                         <th scope="col" class="py-3 px-3">Produk &amp; Ukuran</th>
+                        <th scope="col" class="py-3 px-3">Kategori</th>
                         <th scope="col" class="py-3 px-3">Tipe</th>
                         <th scope="col" class="py-3 px-3">Harga</th>
                         <th scope="col" class="py-3 px-3">Stok</th>
@@ -84,6 +85,7 @@
                         @php
                             $productPayload = [
                                 'id' => $p->id,
+                                'category_id' => $p->category_id,
                                 'name' => $p->name,
                                 'size' => $p->size,
                                 'weight' => $p->est_weight_gram,
@@ -104,6 +106,11 @@
                                         <p class="text-[12px] text-[#556052]">Est. {{ number_format($p->est_weight_gram, 0, ',', '.') }} gr</p>
                                     </div>
                                 </div>
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <span class="px-3 py-1 rounded-full bg-white/80 border border-[#D7DDD0] text-[11.5px] font-semibold text-[#3E473B] whitespace-nowrap">
+                                    {{ $p->category?->name ?? 'Tanpa Kategori' }}
+                                </span>
                             </td>
                             <td class="py-3.5 px-3"><x-badge-status :type="$p->type" /></td>
                             <td class="py-3.5 px-3 font-extrabold text-[#1B1E19]">{{ numberToRupiah($p->price) }}</td>
@@ -132,7 +139,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-10 text-center text-[#556052]">
+                            <td colspan="7" class="py-10 text-center text-[#556052]">
                                 Tidak ada data durian yang sesuai filter.
                             </td>
                         </tr>
@@ -170,9 +177,20 @@
             <form id="durianForm" method="POST" action="{{ route('admin.durian.store') }}" class="space-y-4">
                 @csrf
                 <input type="hidden" name="_method" id="durianFormMethod" value="POST">
+                <input type="hidden" name="_editing_id" id="durianEditingId" value="">
                 <input type="hidden" name="size" id="inputSizeHidden" value="M">
                 <input type="hidden" name="type" id="inputTypeHidden" value="ready">
                 <input type="hidden" name="is_active" id="inputActiveHidden" value="1">
+
+                <div>
+                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputCategory">Kategori Durian</label>
+                    <select class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputCategory" name="category_id" required>
+                        <option value="" disabled>Pilih kategori durian...</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
 
                 <div>
                     <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputName">Nama Varian</label>
@@ -260,13 +278,23 @@
             document.getElementById('drawerSubtitle').textContent = 'Perbarui informasi varian durian.';
             form.action = '{{ url("/admin/durian") }}/' + item.id;
             methodInput.value = 'PUT';
+            document.getElementById('durianEditingId').value = item.id;
         } else {
             document.getElementById('drawerTitle').textContent = 'Tambah Durian Baru';
             document.getElementById('drawerSubtitle').textContent = 'Isi data varian durian untuk katalog.';
             form.action = '{{ route("admin.durian.store") }}';
             methodInput.value = 'POST';
+            document.getElementById('durianEditingId').value = '';
         }
 
+        const categorySelect = document.getElementById('inputCategory');
+        if (categorySelect) {
+            if (item.category_id) {
+                categorySelect.value = String(item.category_id);
+            } else if (categorySelect.options.length > 1) {
+                categorySelect.selectedIndex = 1;
+            }
+        }
         document.getElementById('inputName').value = item.name || '';
         document.getElementById('inputWeight').value = item.weight || '1800';
         document.getElementById('inputPrice').value = item.price || '250.000';
@@ -344,6 +372,8 @@
     @if ($errors->any())
         @php
             $oldDurianPayload = [
+                'id' => old('_editing_id'),
+                'category_id' => old('category_id', ''),
                 'name' => old('name', ''),
                 'size' => old('size', 'M'),
                 'weight' => old('est_weight_gram', '1800'),

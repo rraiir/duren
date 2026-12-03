@@ -36,6 +36,7 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:100'],
             'size' => ['required', Rule::in(Product::SIZES)],
             'est_weight_gram' => ['required', 'integer', 'min:' . Product::MIN_WEIGHT_GRAM],
@@ -55,6 +56,9 @@ class StoreProductRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'category_id.required' => 'Kategori durian wajib dipilih.',
+            'category_id.integer' => 'Kategori durian tidak valid.',
+            'category_id.exists' => 'Kategori durian yang dipilih tidak ditemukan.',
             'name.required' => 'Nama varian durian wajib diisi.',
             'name.max' => 'Nama varian maksimal 100 karakter.',
             'size.required' => 'Ukuran durian wajib dipilih.',
