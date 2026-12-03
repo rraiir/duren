@@ -19,7 +19,7 @@
             <span class="pill-btn-glass px-4 py-2 text-[12.5px] font-semibold text-[#1B1E19]">
                 {{ now()->locale('id')->isoFormat('MMMM YYYY') }}
             </span>
-            <a href="{{ route('admin.durian') }}" class="pill-btn-dark h-10 px-5 text-[12.5px] inline-flex items-center gap-1.5">
+            <a href="{{ route('admin.durian.index') }}" class="pill-btn-dark h-10 px-5 text-[12.5px] inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[17px]">add</span>
                 <span>Kelola Durian</span>
             </a>
@@ -100,7 +100,7 @@
             <div>
                 <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Pintasan Manajemen</h2>
                 <div class="space-y-3">
-                    <a href="{{ route('admin.durian') }}" class="glass-card-inset p-3 flex items-center gap-3.5 hover:bg-white transition-colors group">
+                    <a href="{{ route('admin.durian.index') }}" class="glass-card-inset p-3 flex items-center gap-3.5 hover:bg-white transition-colors group">
                         <img src="{{ asset('images/durian/montong-parigi.jpg') }}" alt="Durian" class="w-11 h-11 rounded-[12px] object-cover border border-[#D7DDD0] shrink-0">
                         <div class="min-w-0 flex-1">
                             <p class="font-bold text-[13.5px] text-[#1B1E19] group-hover:text-[#2C502E]">Katalog &amp; Stok Durian</p>
@@ -120,7 +120,7 @@
                         <span class="material-symbols-outlined text-[18px] text-[#556052]">chevron_right</span>
                     </a>
 
-                    <a href="{{ route('admin.articles') }}" class="glass-card-inset p-3 flex items-center gap-3.5 hover:bg-white transition-colors group">
+                    <a href="{{ route('admin.articles.index') }}" class="glass-card-inset p-3 flex items-center gap-3.5 hover:bg-white transition-colors group">
                         <img src="{{ asset('images/articles/artikel-memilih-matang.jpg') }}" alt="Artikel" class="w-11 h-11 rounded-[12px] object-cover border border-[#D7DDD0] shrink-0">
                         <div class="min-w-0 flex-1">
                             <p class="font-bold text-[13.5px] text-[#1B1E19] group-hover:text-[#2C502E]">Artikel &amp; Edukasi</p>

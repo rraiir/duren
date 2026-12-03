@@ -30,7 +30,7 @@ class ArticleController extends Controller
             $query->where('is_published', false);
         }
 
-        $articles = $query->orderByDesc('created_at')->get();
+        $articles = $query->orderByDesc('created_at')->paginate(8)->withQueryString();
 
         return view('admin.articles', compact('articles'));
     }
@@ -57,7 +57,7 @@ class ArticleController extends Controller
             'published_at' => $isPublished ? Carbon::now() : null,
         ]);
 
-        return redirect()->route('admin.articles')->with('success', 'Artikel berhasil disimpan.');
+        return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil disimpan.');
     }
 
     /**
@@ -87,7 +87,7 @@ class ArticleController extends Controller
         $article->is_published = $isPublished;
         $article->save();
 
-        return redirect()->route('admin.articles')->with('success', 'Artikel berhasil diperbarui.');
+        return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil diperbarui.');
     }
 
     /**
@@ -103,6 +103,6 @@ class ArticleController extends Controller
 
         $article->delete();
 
-        return redirect()->route('admin.articles')->with('success', 'Artikel berhasil dihapus.');
+        return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil dihapus.');
     }
 }
