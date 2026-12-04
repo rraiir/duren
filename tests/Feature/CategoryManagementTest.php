@@ -132,6 +132,17 @@ class CategoryManagementTest extends TestCase
         $this->assertDatabaseMissing('categories', ['id' => $created->id]);
     }
 
+    public function test_category_validation_error_is_rendered_once(): void
+    {
+        $admin = $this->createAdmin();
+        $response = $this->actingAs($admin)
+            ->from(route('admin.categories.index'))
+            ->followingRedirects()
+            ->post(route('admin.categories.store'), ['name' => '']);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'Nama kategori durian wajib diisi.'));
+    }
+
     public function test_admin_cannot_delete_category_that_still_has_products(): void
     {
         $admin = $this->createAdmin();

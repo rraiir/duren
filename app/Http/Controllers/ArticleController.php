@@ -68,12 +68,12 @@ class ArticleController extends Controller
         $article = Article::findOrFail($id);
         $validated = $request->validated();
         $isPublished = $request->boolean('is_published');
+        $oldCoverPath = $article->cover_path;
+        $newCoverPath = null;
 
         if ($request->hasFile('cover')) {
-            if ($article->cover_path) {
-                Storage::disk('public')->delete($article->cover_path);
-            }
-            $article->cover_path = $request->file('cover')->store('covers', 'public');
+            $newCoverPath = $request->file('cover')->store('covers', 'public');
+            $article->cover_path = $newCoverPath;
         }
 
         // Set published_at jika baru pertama kali diterbitkan
@@ -85,7 +85,20 @@ class ArticleController extends Controller
         $article->summary = trim($validated['summary']);
         $article->body = trim($validated['body']);
         $article->is_published = $isPublished;
-        $article->save();
+
+        try {
+            $article->save();
+        } catch (\Throwable $exception) {
+            if ($newCoverPath) {
+                Storage::disk('public')->delete($newCoverPath);
+            }
+
+            throw $exception;
+        }
+
+        if ($newCoverPath && $oldCoverPath) {
+            Storage::disk('public')->delete($oldCoverPath);
+        }
 
         return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil diperbarui.');
     }
@@ -96,12 +109,12 @@ class ArticleController extends Controller
     public function destroy($id)
     {
         $article = Article::findOrFail($id);
-
-        if ($article->cover_path) {
-            Storage::disk('public')->delete($article->cover_path);
-        }
-
+        $coverPath = $article->cover_path;
         $article->delete();
+
+        if ($coverPath) {
+            Storage::disk('public')->delete($coverPath);
+        }
 
         return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil dihapus.');
     }
