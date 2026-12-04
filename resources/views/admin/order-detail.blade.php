@@ -24,8 +24,8 @@
         'cancelled' => -1,
     ];
     $currentRank = $rankMap[$order->status] ?? 0;
-    $hasProofFile = $order->proof_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($order->proof_path);
-    $isProofPdf = $hasProofFile && str_ends_with(strtolower($order->proof_path), '.pdf');
+    $proofUrl = $order->proof_url;
+    $isProofPdf = $proofUrl && str_ends_with(strtolower((string) $order->proof_path), '.pdf');
 @endphp
 
 <div class="space-y-6">
@@ -123,12 +123,12 @@
 
                 <div class="flex flex-col sm:flex-row gap-5 items-start">
                     <div class="w-full sm:w-[240px] h-[220px] shrink-0 glass-card-inset p-3 flex flex-col items-center justify-center overflow-hidden">
-                        @if($hasProofFile && !$isProofPdf)
-                            <a href="{{ asset('storage/' . $order->proof_path) }}" target="_blank" class="w-full h-full flex items-center justify-center">
-                                <img src="{{ asset('storage/' . $order->proof_path) }}" alt="Bukti transfer {{ $order->code }}" class="max-h-full max-w-full object-contain rounded-[12px]">
+                        @if($proofUrl && !$isProofPdf)
+                            <a href="{{ $proofUrl }}" target="_blank" class="w-full h-full flex items-center justify-center">
+                                <img src="{{ $proofUrl }}" alt="Bukti transfer {{ $order->code }}" class="max-h-full max-w-full object-contain rounded-[12px]">
                             </a>
                         @elseif($isProofPdf)
-                            <a href="{{ asset('storage/' . $order->proof_path) }}" target="_blank" class="flex flex-col items-center gap-2 text-[#2C502E] font-bold text-[13px]">
+                            <a href="{{ $proofUrl }}" target="_blank" class="flex flex-col items-center gap-2 text-[#2C502E] font-bold text-[13px]">
                                 <span class="material-symbols-outlined text-[40px]">picture_as_pdf</span>
                                 <span>Buka File PDF</span>
                             </a>

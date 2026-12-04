@@ -68,19 +68,19 @@
     {{-- TABEL DURIAN KACA (DENGAN THUMBNAIL FOTO ASLI) --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar varian durian" class="w-full overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[840px]">
+            <table class="w-full text-left border-collapse min-w-[720px]">
                 <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-3">Produk &amp; Ukuran</th>
-                        <th scope="col" class="py-3 px-3">Kategori</th>
-                        <th scope="col" class="py-3 px-3">Tipe</th>
-                        <th scope="col" class="py-3 px-3">Harga</th>
-                        <th scope="col" class="py-3 px-3">Stok</th>
-                        <th scope="col" class="py-3 px-3">Status</th>
-                        <th scope="col" class="py-3 px-3 text-right">Aksi</th>
+                    <tr class="border-b border-[#D7DDD0] text-[11px] font-bold text-[#556052] uppercase tracking-wider">
+                        <th scope="col" class="py-3 px-2.5">Produk &amp; Ukuran</th>
+                        <th scope="col" class="py-3 px-2.5">Kategori</th>
+                        <th scope="col" class="py-3 px-2.5">Tipe</th>
+                        <th scope="col" class="py-3 px-2.5">Harga</th>
+                        <th scope="col" class="py-3 px-2.5">Stok</th>
+                        <th scope="col" class="py-3 px-2.5">Status</th>
+                        <th scope="col" class="py-3 px-2.5 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
+                <tbody class="divide-y divide-[#D7DDD0]/70 text-[13px]">
                     @forelse ($products as $p)
                         @php
                             $productPayload = [
@@ -98,39 +98,39 @@
                             ];
                         @endphp
                         <tr class="hover:bg-white/55 transition-colors {{ ! $p->is_active ? 'opacity-70' : '' }}">
-                            <td class="py-3.5 px-3">
-                                <div class="flex items-center gap-3.5">
-                                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" class="w-13 h-13 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
-                                    <div>
-                                        <p class="font-bold text-[#1B1E19]">{{ $p->name }} (Uk. {{ $p->size }})</p>
-                                        <p class="text-[12px] text-[#556052]">Est. {{ number_format($p->est_weight_gram, 0, ',', '.') }} gr</p>
+                            <td class="py-3 px-2.5">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" class="w-11 h-11 rounded-[12px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-[#1B1E19] leading-snug">{{ $p->name }} (Uk. {{ $p->size }})</p>
+                                        <p class="text-[11.5px] text-[#556052]">Est. {{ number_format($p->est_weight_gram, 0, ',', '.') }} gr</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-3.5 px-3">
-                                <span class="px-3 py-1 rounded-full bg-white/80 border border-[#D7DDD0] text-[11.5px] font-semibold text-[#3E473B] whitespace-nowrap">
+                            <td class="py-3 px-2.5">
+                                <span class="inline-block px-2.5 py-1 rounded-full bg-white/80 border border-[#D7DDD0] text-[11px] font-semibold text-[#3E473B] leading-tight">
                                     {{ $p->category?->name ?? 'Tanpa Kategori' }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-3"><x-badge-status :type="$p->type" /></td>
-                            <td class="py-3.5 px-3 font-extrabold text-[#1B1E19]">{{ numberToRupiah($p->price) }}</td>
-                            <td class="py-3.5 px-3">
-                                <span class="px-3 py-1 rounded-full text-[11.5px] font-bold {{ $p->stock <= 5 ? 'bg-[#FEE4E2] text-[#B42318]' : 'bg-[#DCEAD0] text-[#2C502E]' }}">
+                            <td class="py-3 px-2.5"><x-badge-status :type="$p->type" /></td>
+                            <td class="py-3 px-2.5 font-extrabold text-[#1B1E19] whitespace-nowrap">{{ numberToRupiah($p->price) }}</td>
+                            <td class="py-3 px-2.5 whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $p->stock <= 5 ? 'bg-[#FEE4E2] text-[#B42318]' : 'bg-[#DCEAD0] text-[#2C502E]' }}">
                                     {{ $p->stock }} buah
                                 </span>
                             </td>
-                            <td class="py-3.5 px-3"><x-badge-status :type="$p->is_active ? 'active' : 'inactive'" /></td>
-                            <td class="py-3.5 px-3 text-right">
-                                <div class="inline-flex items-center gap-2">
+                            <td class="py-3 px-2.5"><x-badge-status :type="$p->is_active ? 'active' : 'inactive'" /></td>
+                            <td class="py-3 px-2.5 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
                                     <button type="button" data-durian='@json($productPayload)'
                                             aria-label="Ubah {{ $p->name }} {{ $p->size }}"
-                                            class="pill-btn-dark h-8 px-4 text-[12px] cursor-pointer">
+                                            class="pill-btn-dark h-8 px-3 text-[11.5px] cursor-pointer">
                                         Edit
                                     </button>
                                     <form method="POST" action="{{ route('admin.durian.toggle', $p->id) }}" class="inline">
                                         @csrf
                                         <button type="submit" aria-label="{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $p->name }}"
-                                                class="pill-btn-glass h-8 px-3.5 text-[12px] cursor-pointer">
+                                                class="pill-btn-glass h-8 px-3 text-[11.5px] cursor-pointer">
                                             {{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     </form>
