@@ -16,17 +16,6 @@
         </button>
     </div>
 
-    @if ($errors->any())
-        <div role="alert" class="p-4 rounded-[20px] bg-[#FEE4E2]/90 border border-white text-[#912018] text-[13px]">
-            <p class="font-bold mb-1">Periksa kembali data kategori:</p>
-            <ul class="list-disc list-inside space-y-0.5 text-[12px]">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     {{-- BAR PENCARIAN --}}
     <div class="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-[13px] font-semibold text-[#3E473B]">
@@ -140,7 +129,7 @@
 
         <div class="p-6 overflow-y-auto flex-1">
             @if ($errors->any())
-                <div class="p-3.5 rounded-[14px] bg-[#FEE4E2] text-[#912018] text-[12.5px] mb-4">
+                <div role="alert" class="p-3.5 rounded-[14px] bg-[#FEE4E2] text-[#912018] text-[12.5px] mb-4">
                     <ul class="list-disc list-inside space-y-0.5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>

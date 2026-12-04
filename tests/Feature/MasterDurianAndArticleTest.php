@@ -13,6 +13,10 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Database\QueryException;
 use Tests\TestCase;
 
 class MasterDurianAndArticleTest extends TestCase
@@ -295,5 +299,69 @@ class MasterDurianAndArticleTest extends TestCase
         $deleteRes->assertRedirect(route('admin.articles.index'));
         $deleteRes->assertSessionHas('success');
         $this->assertDatabaseMissing('articles', ['id' => $created->id]);
+    }
+
+    public function test_failed_article_update_keeps_existing_cover_file(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdmin();
+        $coverPath = 'covers/existing.jpg';
+        Storage::disk('public')->put($coverPath, 'existing cover');
+        $article = Article::create([
+            'title' => 'Artikel Sampul',
+            'summary' => 'Ringkasan artikel.',
+            'body' => 'Isi artikel.',
+            'cover_path' => $coverPath,
+            'is_published' => true,
+        ]);
+
+        DB::statement("CREATE TRIGGER fail_article_update BEFORE UPDATE ON articles BEGIN SELECT RAISE(ABORT, 'forced failure'); END");
+        $this->withoutExceptionHandling();
+        $updateFailed = false;
+
+        try {
+            $this->actingAs($admin)->put(route('admin.articles.update', $article), [
+                'title' => 'Artikel Sampul Baru',
+                'summary' => 'Ringkasan baru.',
+                'body' => 'Isi baru.',
+                'is_published' => '1',
+                'cover' => UploadedFile::fake()->image('replacement.jpg'),
+            ]);
+        } catch (QueryException) {
+            $updateFailed = true;
+        }
+
+        $this->assertTrue($updateFailed);
+        $this->assertSame($coverPath, $article->fresh()->cover_path);
+        Storage::disk('public')->assertExists($coverPath);
+    }
+
+    public function test_failed_article_delete_keeps_existing_cover_file(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdmin();
+        $coverPath = 'covers/existing.jpg';
+        Storage::disk('public')->put($coverPath, 'existing cover');
+        $article = Article::create([
+            'title' => 'Artikel Sampul',
+            'summary' => 'Ringkasan artikel.',
+            'body' => 'Isi artikel.',
+            'cover_path' => $coverPath,
+            'is_published' => true,
+        ]);
+
+        DB::statement("CREATE TRIGGER fail_article_delete BEFORE DELETE ON articles BEGIN SELECT RAISE(ABORT, 'forced failure'); END");
+        $this->withoutExceptionHandling();
+        $deleteFailed = false;
+
+        try {
+            $this->actingAs($admin)->delete(route('admin.articles.destroy', $article));
+        } catch (QueryException) {
+            $deleteFailed = true;
+        }
+
+        $this->assertTrue($deleteFailed);
+        $this->assertDatabaseHas('articles', ['id' => $article->id, 'cover_path' => $coverPath]);
+        Storage::disk('public')->assertExists($coverPath);
     }
 }
