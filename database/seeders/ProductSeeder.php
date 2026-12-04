@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class ProductSeeder extends Seeder
 {
     /**
-     * Seed data awal varian durian (selaras dengan duren_full.sql & foto aset).
+     * Seed data awal varian durian lengkap dengan kategori dan foto aset.
      */
     public function run(): void
     {

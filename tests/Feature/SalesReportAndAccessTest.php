@@ -314,4 +314,29 @@ class SalesReportAndAccessTest extends TestCase
         $page2->assertStatus(200);
         $page2->assertSee('DRN-PAG-01');
     }
+
+    public function test_order_proof_url_renders_asset_path_in_admin_order_detail(): void
+    {
+        $admin = $this->createAdmin();
+        $buyer = $this->createBuyer();
+        $ts = Carbon::now();
+
+        Order::create([
+            'code' => 'DRN-PROOF-01',
+            'user_id' => $buyer->id,
+            'status' => Order::STATUS_WAITING_VERIFICATION,
+            'type' => Product::TYPE_READY,
+            'total_price' => 250000,
+            'negotiation_status' => Order::NEGO_NONE,
+            'shipping_address' => 'Surabaya',
+            'checkout_at' => $ts,
+            'terms_accepted_at' => $ts,
+            'proof_path' => 'images/qris-duren.jpg',
+            'proof_upload_count' => 1,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.show', 'DRN-PROOF-01'));
+        $response->assertStatus(200);
+        $response->assertSee('images/qris-duren.jpg', false);
+    }
 }

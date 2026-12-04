@@ -12,7 +12,7 @@ Proyek ini dikerjakan oleh 3 anggota kelompok dengan pembagian tanggung jawab pa
 | :--- | :--- | :--- | :--- | :--- |
 | Anggota 1 | **Muhammad Naufal Ammar** | Pengelola Repo & RBAC | `M2`, `T1`, `T2` | Pengelolaan repository & Pull Request, RBAC berbasis tabel `roles` & halaman `403`, seeder lengkap, Master **M2 Kategori Durian** (`CategoryController`) beserta relasi ke `products`, serta transaksi **T1 Keranjang & Checkout** (`DB::transaction`) dan **T2 Tawar Harga**. |
 | Anggota 2 | **Mohamad Rai Valdi Adistian** | Arsitek UI & Infrastruktur | `T3`, `T4` | Setup Laravel, PostgreSQL & Docker Compose, layout Blade (`app`, `public`, `auth`, `@stack`, komponen `<x-card>`), halaman publik Guest (`landing`, `artikel`), dashboard Admin & Pembeli, serta transaksi **T3 Pembayaran & Verifikasi QRIS** dan **T4 Ongkir & Pengiriman**. |
-| Anggota 3 | **Fikri** | Master CRUD, Laporan & QA | `M1`, `M3`, `T5` | Standarisasi Resource CRUD, pencegahan hapus data terikat transaksi & pagination **M1 Durian** & **M3 Artikel Edukasi**, **T5 Laporan Penjualan** dengan **Laravel Query Builder** (`join`, `groupBy`, `SUM`), pengujian otomatis (`php artisan test`), perancangan ERD, serta dokumentasi `README.md`. |
+| Anggota 3 | **Fikri** (`BakhitsFikri`) | Master CRUD, Laporan & QA | `M1`, `M3`, `T5` | Standarisasi Resource CRUD, pencegahan hapus data terikat transaksi & pagination **M1 Durian** & **M3 Artikel Edukasi**, **T5 Laporan Penjualan** dengan **Laravel Query Builder** (`join`, `groupBy`, `SUM`), pengujian otomatis (`php artisan test`), perancangan ERD, serta dokumentasi `README.md`. |
 
 ---
 

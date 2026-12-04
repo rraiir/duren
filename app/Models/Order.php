@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Order extends Model
 {
@@ -124,5 +125,26 @@ class Order extends Model
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);
+    }
+
+    /**
+     * Dapatkan URL bukti pembayaran (aset bawaan maupun unggahan storage).
+     */
+    public function getProofUrlAttribute(): ?string
+    {
+        if (! $this->proof_path) {
+            return null;
+        }
+
+        $trimmed = ltrim($this->proof_path, '/');
+        if (str_starts_with($trimmed, 'images/') && is_file(public_path($trimmed))) {
+            return asset($trimmed);
+        }
+
+        if (Storage::disk('public')->exists($this->proof_path)) {
+            return asset('storage/' . $this->proof_path);
+        }
+
+        return null;
     }
 }

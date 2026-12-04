@@ -53,7 +53,7 @@
     {{-- TABEL KATEGORI DURIAN KACA --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar kategori durian" class="w-full overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[780px]">
+            <table class="w-full text-left border-collapse min-w-[660px]">
                 <thead>
                     <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
                         <th scope="col" class="py-3 px-3">Nama Kategori</th>
@@ -81,7 +81,7 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-3 text-[#556052]">
-                                <span class="block max-w-[320px] truncate">{{ $c->description ?: '—' }}</span>
+                                <span class="block max-w-[240px] truncate">{{ $c->description ?: '—' }}</span>
                             </td>
                             <td class="py-3.5 px-3 text-center">
                                 <span class="px-3 py-1 rounded-full text-[11.5px] font-bold {{ $c->products_count > 0 ? 'bg-[#DCEAD0] text-[#2C502E]' : 'bg-white/75 border border-[#D7DDD0] text-[#556052]' }}">
