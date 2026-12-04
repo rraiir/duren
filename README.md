@@ -4,15 +4,15 @@
 
 ---
 
-## Pembagian Peran Anggota Kelompok
+## Lampiran B — Pembagian Peran Anggota Kelompok
 
 Proyek ini dikerjakan oleh 3 anggota kelompok dengan pembagian tanggung jawab pada seluruh lapisan (migration, model, controller, validasi, tampilan Blade, dan pengujian):
 
-| Anggota | Nama | Peran | Master / Transaksi | Bagian yang Dikerjakan |
+| Nama | NIM | Peran | Master / Transaksi | Bagian yang dikerjakan |
 | :--- | :--- | :--- | :--- | :--- |
-| Anggota 1 | **Muhammad Naufal Ammar** | Pengelola Repo & RBAC | `M2`, `T1`, `T2` | Pengelolaan repository & Pull Request, RBAC berbasis tabel `roles` & halaman `403`, seeder lengkap, Master **M2 Kategori Durian** (`CategoryController`) beserta relasi ke `products`, serta transaksi **T1 Keranjang & Checkout** (`DB::transaction`) dan **T2 Tawar Harga**. |
-| Anggota 2 | **Mohamad Rai Valdi Adistian** | Arsitek UI & Infrastruktur | `T3`, `T4` | Setup Laravel, PostgreSQL & Docker Compose, layout Blade (`app`, `public`, `auth`, `@stack`, komponen `<x-card>`), halaman publik Guest (`landing`, `artikel`), dashboard Admin & Pembeli, serta transaksi **T3 Pembayaran & Verifikasi QRIS** dan **T4 Ongkir & Pengiriman**. |
-| Anggota 3 | **Fikri** (`BakhitsFikri`) | Master CRUD, Laporan & QA | `M1`, `M3`, `T5` | Standarisasi Resource CRUD, pencegahan hapus data terikat transaksi & pagination **M1 Durian** & **M3 Artikel Edukasi**, **T5 Laporan Penjualan** dengan **Laravel Query Builder** (`join`, `groupBy`, `SUM`), pengujian otomatis (`php artisan test`), perancangan ERD, serta dokumentasi `README.md`. |
+| **Muhammad Naufal Ammar** | `434251008` | Pengelola Repo & RBAC | `M2`, `T1`, `T2` | Pengelolaan repository & Pull Request, RBAC berbasis tabel `roles` & halaman `403`, seeder lengkap, Master **M2 Kategori Durian** (`CategoryController`) beserta relasi ke `products`, serta transaksi **T1 Keranjang & Checkout** (`DB::transaction`) dan **T2 Tawar Harga**. |
+| **Mohamad Rai Valdi Adistian** | `434251005` | Arsitek UI & Infrastruktur | `T3`, `T4` | Setup Laravel, PostgreSQL & Docker Compose, layout Blade (`app`, `public`, `auth`, `@stack`, komponen `<x-card>`), halaman publik Guest (`landing`, `artikel`), dashboard Admin & Pembeli, serta transaksi **T3 Pembayaran & Verifikasi QRIS** dan **T4 Ongkir & Pengiriman**. |
+| **Bakhits Fikri** | `434251011` | Master CRUD, Laporan & QA | `M1`, `M3`, `T5` | Standarisasi Resource CRUD, pencegahan hapus data terikat transaksi & pagination **M1 Durian** & **M3 Artikel Edukasi**, **T5 Ulasan Produk** dan **Laporan Rekap** dengan **Laravel Query Builder** (`join`, `groupBy`, `SUM`), pengujian otomatis (`php artisan test`), perancangan ERD, serta dokumentasi `README.md`. |
 
 ---
 
@@ -45,9 +45,12 @@ Proyek ini dikerjakan oleh 3 anggota kelompok dengan pembagian tanggung jawab pa
 4. **T4 — Ongkir & Pengiriman (`orders` / `OrderController`)**
    - Admin mengonfirmasi pelunasan ongkos kirim terpisah (`confirmShippingFee` → `processing`), mengisi kurir dan nomor resi (`updateShipping` → `shipped`), atau membatalkan pesanan beserta pengembalian stok (`cancelOrder`).
    - Pembeli dapat menyalin nomor resi dan mengonfirmasi paket telah diterima (`completeOrder` → `completed`).
-5. **T5 — Ulasan Produk & Laporan Penjualan (`reviews`, `orders`, `order_items`, `products` / `OrderController`, `DashboardController`)**
+5. **T5 — Ulasan Produk (`reviews` / `OrderController`)**
    - Pembeli memberikan rating 1–5 bintang dan ulasan pada pesanan berstatus `completed` (`storeReview`), yang ditampilkan pada katalog dan halaman depan.
-   - Admin memantau rekap omzet, jumlah buah terjual, varian durian terlaris menggunakan **Laravel Query Builder** (`DB::table('order_items')->join('orders', ...)->join('products', ...)->select(..., DB::raw('SUM(...)'))->groupBy(...)`), serta riwayat transaksi berpaginasi pada halaman Laporan (`/admin/laporan`).
+
+### Laporan Rekap Penjualan
+
+Admin memantau rekap omzet, jumlah buah terjual, varian durian terlaris menggunakan **Laravel Query Builder** (`DB::table('order_items')->join('orders', ...)->join('products', ...)->select(..., DB::raw('SUM(...)'))->groupBy(...)`), serta riwayat transaksi berpaginasi pada halaman Laporan (`/admin/laporan`).
 
 ---
 
@@ -71,7 +74,7 @@ erDiagram
         varchar phone UK
         text address
         varchar password
-        bigint role_id FK
+        bigint role_id FK "nullable"
         boolean is_active
         varchar remember_token
         timestamp created_at
@@ -101,7 +104,7 @@ erDiagram
 
     products {
         bigint id PK
-        bigint category_id FK
+        bigint category_id FK "nullable"
         varchar name
         varchar size
         integer est_weight_gram
@@ -196,37 +199,38 @@ erDiagram
         timestamp updated_at
     }
 
-    roles ||--o{ users : "memiliki"
+    roles o|--o{ users : "memiliki"
     users ||--o{ buyer_addresses : "menyimpan"
-    categories ||--o{ products : "mengelompokkan"
+    categories o|--o{ products : "mengelompokkan"
     users ||--o{ cart_items : "memilih"
     products ||--o{ cart_items : "masuk_ke"
     users ||--o{ orders : "membuat"
-    orders ||--|{ order_items : "memuat"
+    orders ||--o{ order_items : "memuat"
     products ||--o{ order_items : "dipesan_pada"
-    orders ||--o| reviews : "diulas_dalam"
+    orders ||--o{ reviews : "diulas_dalam"
     users ||--o{ reviews : "menulis"
     products ||--o{ reviews : "menerima"
 ```
 
 ---
 
-## Matriks Hak Akses (RBAC)
+## Lampiran A — Matriks Hak Akses (RBAC)
 
 Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** = Tidak memiliki akses (ditolak middleware dengan redirect login untuk Guest atau HTTP `403` untuk peran yang tidak berwenang).
 
-| Fitur / Modul | Guest (Belum Login) | Pembeli (`buyer`) | Admin (`admin`) |
+| Fitur / Modul | Guest (Belum login) | Pembeli (`buyer`) | Admin (`admin`) |
 | :--- | :--- | :--- | :--- |
-| **M1 Durian (Produk)** | R (showcase beranda) | R (katalog & detail aktif) | C R U D (kelola + toggle aktif) |
+| **Akun Pembeli** | C (daftar) | R (miliknya) | R U (kelola akun) |
+| **Pengaturan Toko** | - | R (aturan & QRIS) | R U |
+| **M1 Durian (Produk)** | R (beranda) | R (katalog & detail aktif) | C R U D |
 | **M2 Kategori Durian** | - | - | C R U D |
-| **M3 Artikel Edukasi** | R (artikel terbit) | R (artikel terbit) | C R U D (termasuk draft) |
-| **Data Pembeli & Pengaturan Toko** | - | R U (profil miliknya) | R U (kelola akun pembeli & settings) |
-| **T1 Keranjang & Checkout** | - | C R U D (keranjang & order miliknya) | R (lihat semua pesanan) |
-| **T2 Tawar Harga (Negosiasi)** | - | C R (ajukan & pantau miliknya) | R U (setujui / tolak tawaran) |
-| **T3 Pembayaran & Verifikasi QRIS** | - | C R (unggah bukti miliknya) | R U (verifikasi terima / tolak bukti) |
-| **T4 Ongkir & Pengiriman** | - | R U (lihat resi & konfirmasi selesai miliknya) | R U (konfirmasi ongkir, input kurir/resi, batal) |
-| **T5a Ulasan Produk** | R (testimoni beranda) | C R (beri & lihat ulasan miliknya) | R |
-| **T5b Laporan Penjualan (Query Builder)** | - | - | R |
+| **M3 Artikel Edukasi** | R (artikel terbit) | R (artikel terbit) | C R U D |
+| **T1 Keranjang & Checkout** | - | C R U D (keranjang miliknya); C R (checkout & pesanan miliknya) | R (pesanan) |
+| **T2 Tawar Harga** | - | C R (miliknya) | R U |
+| **T3 Pembayaran & Verifikasi QRIS** | - | C R (miliknya) | R U |
+| **T4 Ongkir & Pengiriman** | - | R U (pesanan miliknya) | R U |
+| **T5 Ulasan Produk** | R (ulasan publik) | C R (ulasan miliknya) | R |
+| **Laporan Rekap Penjualan** | - | - | R |
 
 ---
 
@@ -248,12 +252,12 @@ Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** 
 
 ### Opsi A: Menggunakan Docker Compose
 
-1. **Salin berkas lingkungan, atur akun admin seeder di `.env`, lalu bangun aset frontend:**
+1. **Salin berkas lingkungan, lalu bangun aset frontend:**
    ```bash
    cp .env.example .env
-   # Isi ADMIN_PHONE & ADMIN_PASSWORD di file .env (contoh: ADMIN_PHONE=62881081111833)
    npm install && npm run build
    ```
+   `.env.example` sudah memuat akun admin demo. Ganti nilainya sebelum aplikasi digunakan di luar demo.
 
 2. **Bangun dan jalankan seluruh container (`app`, `web`, `db`):**
    ```bash
@@ -286,11 +290,12 @@ Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** 
 ### Opsi B: Lingkungan Lokal Tanpa Docker
 
 1. **Siapkan database PostgreSQL lokal:**
-   - Buat database `duren` dan sesuaikan `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, serta `ADMIN_PHONE` & `ADMIN_PASSWORD` di file `.env`.
+   - Buat database `duren`.
 
 2. **Konfigurasi lingkungan, instal dependensi, dan jalankan migrasi & seeder:**
    ```bash
    cp .env.example .env
+   # Sesuaikan DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD di .env
    composer install
    npm install && npm run build
    php artisan key:generate
@@ -313,6 +318,8 @@ Setelah menjalankan `php artisan migrate --seed` (atau `migrate:fresh --seed`), 
 
 | Peran | Nama | Nomor WhatsApp (Login) | Password | Sumber Seeder |
 | :--- | :--- | :--- | :--- | :--- |
-| **Admin** | `rrai` | Sesuai `ADMIN_PHONE` pada `.env` (contoh: `62881081111833`) | Sesuai `ADMIN_PASSWORD` pada `.env` | `AdminSeeder` |
+| **Admin** | `rrai` | `62881081111833` | `durenadmin123` | `AdminSeeder` (`ADMIN_PHONE` / `ADMIN_PASSWORD`) |
 | **Pembeli 1** | `Siti Rahmawati` | `6281234567890` | `pembeli123` | `BuyerSeeder` |
 | **Pembeli 2** | `Budi Santoso` | `6285678901234` | `pembeli123` | `BuyerSeeder` |
+
+Akun admin di atas adalah kredensial demo dari `.env.example`. Ganti `ADMIN_PHONE` dan `ADMIN_PASSWORD` sebelum memakai aplikasi di lingkungan produksi.
