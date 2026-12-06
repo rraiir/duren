@@ -160,7 +160,7 @@ class OrderController extends Controller
     {
         $order = Order::where('code', $code)->firstOrFail();
 
-        if (! in_array($order->status, [Order::STATUS_WAITING_SHIPPING_FEE, Order::STATUS_PROCESSING, Order::STATUS_SHIPPED], true)) {
+        if (! in_array($order->status, [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED], true)) {
             return back()->with('error', 'Pesanan belum siap untuk pengisian kurir & resi.');
         }
 
@@ -172,9 +172,6 @@ class OrderController extends Controller
             'tracking_number.required' => 'Nomor resi pengiriman wajib diisi.',
         ]);
 
-        if (! $order->shipping_fee_paid_at) {
-            $order->shipping_fee_paid_at = Carbon::now();
-        }
         $order->courier_name = trim($validated['courier_name']);
         $order->tracking_number = trim($validated['tracking_number']);
         $order->status = Order::STATUS_SHIPPED;
@@ -196,7 +193,7 @@ class OrderController extends Controller
         $cancelled = DB::transaction(function () use ($request, $code) {
             $order = Order::with('orderItems.product')->where('code', $code)->lockForUpdate()->firstOrFail();
 
-            if (in_array($order->status, [Order::STATUS_COMPLETED, Order::STATUS_CANCELLED], true)) {
+            if (in_array($order->status, [Order::STATUS_SHIPPED, Order::STATUS_COMPLETED, Order::STATUS_CANCELLED], true)) {
                 return false;
             }
 
@@ -209,7 +206,7 @@ class OrderController extends Controller
         });
 
         if (! $cancelled) {
-            return back()->with('error', 'Pesanan sudah selesai atau sebelumnya sudah dibatalkan.');
+            return back()->with('error', 'Pesanan sudah dikirim, selesai, atau sebelumnya sudah dibatalkan.');
         }
 
         return redirect()->route('admin.orders.show', $code)
@@ -782,7 +779,7 @@ class OrderController extends Controller
      */
     private function generateOrderCode(): string
     {
-        $latestId = (int) Order::lockForUpdate()->max('id') + 1;
+        $latestId = (int) Order::orderByDesc('id')->lockForUpdate()->value('id') + 1;
         $orderCode = 'DRN-' . str_pad((string) $latestId, 4, '0', STR_PAD_LEFT);
 
         while (Order::where('code', $orderCode)->exists()) {

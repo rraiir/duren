@@ -230,7 +230,7 @@
                     <p class="text-[12px] text-[#556052]">Konfirmasi ongkir terbuka setelah bukti pembayaran QRIS diterima.</p>
                 @endif
 
-                @if(in_array($order->status, ['waiting_shipping_fee', 'processing', 'shipped'], true))
+                @if(in_array($order->status, [\App\Models\Order::STATUS_PROCESSING, \App\Models\Order::STATUS_SHIPPED], true))
                     <form method="POST" action="{{ route('admin.orders.shipping', $order->code) }}" class="space-y-3 pt-2 border-t border-[#D7DDD0]">
                         @csrf
                         @method('PUT')
@@ -251,7 +251,7 @@
                     </div>
                 @endif
 
-                @if(!in_array($order->status, [\App\Models\Order::STATUS_COMPLETED, \App\Models\Order::STATUS_CANCELLED], true))
+                @if(!in_array($order->status, [\App\Models\Order::STATUS_SHIPPED, \App\Models\Order::STATUS_COMPLETED, \App\Models\Order::STATUS_CANCELLED], true))
                     <form method="POST" action="{{ route('admin.orders.cancel', $order->code) }}" data-confirm="Batalkan pesanan {{ $order->code }} dan kembalikan stok ready?" class="pt-3 border-t border-[#D7DDD0]">
                         @csrf
                         <button type="submit" class="w-full h-10 rounded-full bg-[#FEE4E2] hover:bg-[#FECDCA] text-[#912018] text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
