@@ -1,18 +1,18 @@
 # DuREN
 
-**DuREN** adalah aplikasi web penjualan durian utuh berbasis **Laravel 13** dan **PostgreSQL** dengan manajemen stok *ready stock* dan *pre-order*, negosiasi/tawar harga dengan persetujuan admin, pembayaran QRIS dengan verifikasi manual, multi-alamat pembeli, konfirmasi ongkos kirim & nomor resi pengiriman, ulasan produk terverifikasi, artikel edukasi, serta panel administrasi dan laporan penjualan terpadu.
+**DuREN** adalah aplikasi toko durian utuh yang kami buat dengan **Laravel 13** dan **PostgreSQL**. Pembeli bisa melihat durian, memesan, menawar harga, membayar lewat QRIS, dan memberi ulasan setelah pesanan selesai. Admin mengelola produk, kategori, artikel, pesanan, pengiriman, dan laporan penjualan. Aplikasi juga menyediakan pilihan *ready stock* atau *pre-order*, beberapa alamat untuk pembeli, serta pengecekan pembayaran secara manual.
 
 ---
 
 ## Lampiran B — Pembagian Peran Anggota Kelompok
 
-Proyek ini dikerjakan oleh 3 anggota kelompok dengan pembagian tanggung jawab pada seluruh lapisan (migration, model, controller, validasi, tampilan Blade, dan pengujian):
+Kami mengerjakan proyek ini bertiga. Setiap anggota bertanggung jawab pada bagian yang tercantum di tabel. Pekerjaan mencakup database, proses aplikasi, validasi, tampilan, dan pengujian.
 
 | Nama | NIM | Peran | Master / Transaksi | Bagian yang dikerjakan |
 | :--- | :--- | :--- | :--- | :--- |
-| **Muhammad Naufal Ammar** | `434251008` | Pengelola Repo & RBAC | `M2`, `T1`, `T2` | Pengelolaan repository & Pull Request, RBAC berbasis tabel `roles` & halaman `403`, seeder lengkap, Master **M2 Kategori Durian** (`CategoryController`) beserta relasi ke `products`, serta transaksi **T1 Keranjang & Checkout** (`DB::transaction`) dan **T2 Tawar Harga**. |
-| **Mohamad Rai Valdi Adistian** | `434251005` | Arsitek UI & Infrastruktur | `T3`, `T4` | Setup Laravel, PostgreSQL & Docker Compose, layout Blade (`app`, `public`, `auth`, `@stack`, komponen `<x-card>`), halaman publik Guest (`landing`, `artikel`), dashboard Admin & Pembeli, serta transaksi **T3 Pembayaran & Verifikasi QRIS** dan **T4 Ongkir & Pengiriman**. |
-| **Bakhits Fikri** | `434251011` | Master CRUD, Laporan & QA | `M1`, `M3`, `T5` | Standarisasi Resource CRUD, pencegahan hapus data terikat transaksi & pagination **M1 Durian** & **M3 Artikel Edukasi**, **T5 Ulasan Produk** dan **Laporan Rekap** dengan **Laravel Query Builder** (`join`, `groupBy`, `SUM`), pengujian otomatis (`php artisan test`), perancangan ERD, serta dokumentasi `README.md`. |
+| **Muhammad Naufal Ammar** | `434251008` | Pengelola Repo & RBAC | `M2`, `T1`, `T2` | Mengelola repository dan Pull Request, menyiapkan RBAC dengan tabel `roles` dan halaman `403`, serta melengkapi seeder. Naufal juga mengerjakan **M2 Kategori Durian** (`CategoryController`) dan relasinya ke `products`, **T1 Keranjang & Checkout** (`DB::transaction`), serta **T2 Tawar Harga**. |
+| **Mohamad Rai Valdi Adistian** | `434251005` | Arsitek UI & Infrastruktur | `T3`, `T4` | Menyiapkan Laravel, PostgreSQL, dan Docker Compose; membuat layout Blade (`app`, `public`, `auth`, `@stack`, dan `<x-card>`); serta mengerjakan halaman publik, dashboard Admin dan Pembeli, **T3 Pembayaran & Verifikasi QRIS**, dan **T4 Ongkir & Pengiriman**. |
+| **Bakhits Fikri** | `434251011` | Master CRUD, Laporan & QA | `M1`, `M3`, `T5` | Mengerjakan **M1 Durian** dan **M3 Artikel Edukasi**, termasuk CRUD, pencarian, pagination, dan pencegahan penghapusan data yang masih dipakai. Fikri juga mengerjakan **T5 Ulasan Produk**, laporan dengan **Laravel Query Builder** (`join`, `groupBy`, `SUM`), pengujian (`php artisan test`), ERD, dan README ini. |
 
 ---
 
@@ -21,42 +21,43 @@ Proyek ini dikerjakan oleh 3 anggota kelompok dengan pembagian tanggung jawab pa
 ### 3 Data Master
 
 1. **M1 — Durian (`products` / `ProductController`)**
-   - Resource CRUD lengkap (`index`, `store`, `update`, `destroy`) ditambah aksi `toggleStatus`.
-   - Berelasi `belongsTo` ke `Category` (`categories`) dan `hasMany` ke `OrderItem`, `CartItem`, dan `Review`.
-   - Mendukung filter (`ready`, `preorder`, `inactive`), pencarian `whereLike()`, pagination (`8` per halaman), validasi `StoreProductRequest` / `UpdateProductRequest`, serta **pencegahan penghapusan** jika produk sudah terikat pada `order_items` atau `cart_items`.
+   - Admin bisa menambah, melihat, mengubah, dan menghapus data durian lewat resource controller (`index`, `store`, `update`, `destroy`). Ada juga aksi `toggleStatus` untuk mengaktifkan atau menonaktifkan produk.
+   - Produk terhubung ke kategori lewat relasi `belongsTo`. Produk juga berhubungan dengan `OrderItem`, `CartItem`, dan `Review` lewat relasi `hasMany`.
+   - Daftar produk bisa difilter berdasarkan status (`ready`, `preorder`, `inactive`), dicari dengan `whereLike()`, dan dibuka per 8 produk. Data divalidasi oleh `StoreProductRequest` dan `UpdateProductRequest`. Produk yang sudah dipakai di `order_items` atau `cart_items` tidak bisa dihapus.
 2. **M2 — Kategori Durian (`categories` / `CategoryController`)**
-   - Resource CRUD lengkap (`index`, `store`, `update`, `destroy`).
-   - Berelasi `hasMany` ke `Product` (`products`).
-   - Mendukung pembuatan `slug` otomatis yang unik, pencarian `whereLike()` pada nama/slug, pagination (`10` per halaman), validasi `StoreCategoryRequest` / `UpdateCategoryRequest`, serta **pencegahan penghapusan** jika masih digunakan produk.
+   - Admin bisa menambah, melihat, mengubah, dan menghapus kategori melalui resource controller (`index`, `store`, `update`, `destroy`).
+   - Satu kategori bisa memiliki beberapa produk melalui relasi `hasMany` ke `Product` (`products`).
+   - Sistem membuat `slug` unik secara otomatis. Kategori bisa dicari berdasarkan nama atau slug, dan daftar menampilkan 10 kategori per halaman. Data divalidasi oleh `StoreCategoryRequest` dan `UpdateCategoryRequest`. Kategori yang masih dipakai produk tidak bisa dihapus.
 3. **M3 — Artikel Edukasi (`articles` / `ArticleController`)**
-   - Resource CRUD lengkap (`index`, `store`, `update`, `destroy`).
-   - Mendukung unggah gambar sampul ke storage `public/covers`, status `terbit` / `draft`, pencarian `whereLike()`, pagination (`8` per halaman), serta validasi `StoreArticleRequest` / `UpdateArticleRequest`.
+   - Admin bisa menambah, melihat, mengubah, dan menghapus artikel melalui resource controller (`index`, `store`, `update`, `destroy`).
+   - Artikel dapat memakai gambar sampul yang disimpan di `public/covers`, lalu ditandai sebagai `terbit` atau `draft`. Admin bisa mencari artikel dengan `whereLike()` dan melihat 8 artikel per halaman. Data divalidasi oleh `StoreArticleRequest` dan `UpdateArticleRequest`.
 
 ### 5 Transaksi Berbeda
 
 1. **T1 — Keranjang & Checkout (`cart_items`, `orders`, `order_items`, `buyer_addresses` / `OrderController`)**
-   - Transaksi berbentuk *header* (`orders`) dan *detail* (`order_items`) yang dijalankan secara atomik di dalam `DB::transaction()` dengan `lockForUpdate()`.
-   - Mendukung pemilihan multi-alamat pembeli (`buyer_addresses`) dan mengurangi stok produk `ready` secara otomatis saat checkout berhasil.
+   - Saat checkout, data pesanan disimpan dalam dua bagian: informasi utama di `orders` dan daftar barang di `order_items`. `DB::transaction()` menyimpan kedua bagian sebagai satu proses, supaya tidak tertinggal setengah jalan jika terjadi kegagalan. `lockForUpdate()` membantu mencegah stok yang sama dipakai bersamaan.
+   - Pembeli bisa memilih alamat dari `buyer_addresses`. Jika checkout berhasil, stok produk `ready` berkurang otomatis.
 2. **T2 — Tawar Harga / Negosiasi (`orders` / `OrderController`)**
-   - Alur status dua peran: **Pembeli** mengajukan penawaran harga (maksimal diskon 15% sesuai `Product::min_negotiation_price`), lalu **Admin** menyetujui (`approveNegotiation` → status `waiting_payment` dengan batas bayar 15 menit) atau menolak (`rejectNegotiation` → status `cancelled` dan stok `ready` dikembalikan).
+   - Pembeli bisa mengajukan harga dengan potongan maksimal 15%, sesuai batas di `Product::min_negotiation_price`. Admin lalu menyetujui tawaran lewat `approveNegotiation` atau menolaknya lewat `rejectNegotiation`.
+   - Tawaran yang disetujui membuat pesanan masuk status `waiting_payment` dengan batas pembayaran 15 menit. Jika ditolak, pesanan menjadi `cancelled` dan stok produk `ready` dikembalikan.
 3. **T3 — Pembayaran & Verifikasi QRIS (`orders`, `settings` / `OrderController`)**
-   - Pembeli melakukan pembayaran via gambar QRIS dari tabel `settings` dan mengunggah bukti transfer (maksimal 2 kali unggah).
-   - Admin memverifikasi bukti transfer (`verify`): menerima (status menjadi `waiting_shipping_fee`) atau menolak dengan alasan penolakan (`payment_rejected`).
+   - Pembeli melihat QRIS dari tabel `settings`, lalu mengunggah bukti pembayaran. Bukti bisa diunggah maksimal dua kali.
+   - Admin memeriksa bukti melalui `verify`. Jika diterima, status pesanan berubah menjadi `waiting_shipping_fee`. Jika ditolak, status menjadi `payment_rejected` dan alasan penolakan dicatat.
 4. **T4 — Ongkir & Pengiriman (`orders` / `OrderController`)**
-   - Admin mengonfirmasi pelunasan ongkos kirim terpisah (`confirmShippingFee` → `processing`), mengisi kurir dan nomor resi (`updateShipping` → `shipped`), atau membatalkan pesanan beserta pengembalian stok (`cancelOrder`).
-   - Pembeli dapat menyalin nomor resi dan mengonfirmasi paket telah diterima (`completeOrder` → `completed`).
+   - Admin mengonfirmasi pembayaran ongkir lewat `confirmShippingFee`, lalu status pesanan menjadi `processing`. Admin mengisi nama kurir dan nomor resi lewat `updateShipping`, sehingga status berubah menjadi `shipped`.
+   - Admin juga bisa membatalkan pesanan lewat `cancelOrder`; stok akan dikembalikan. Setelah paket diterima, pembeli mengonfirmasi pesanan lewat `completeOrder` dan status berubah menjadi `completed`.
 5. **T5 — Ulasan Produk (`reviews` / `OrderController`)**
-   - Pembeli memberikan rating 1–5 bintang dan ulasan pada pesanan berstatus `completed` (`storeReview`), yang ditampilkan pada katalog dan halaman depan.
+   - Setelah pesanan berstatus `completed`, pembeli bisa memberi rating 1–5 bintang dan menulis ulasan lewat `storeReview`. Ulasan tampil di katalog dan halaman depan.
 
 ### Laporan Rekap Penjualan
 
-Admin memantau rekap omzet, jumlah buah terjual, varian durian terlaris menggunakan **Laravel Query Builder** (`DB::table('order_items')->join('orders', ...)->join('products', ...)->select(..., DB::raw('SUM(...)'))->groupBy(...)`), serta riwayat transaksi berpaginasi pada halaman Laporan (`/admin/laporan`).
+Admin bisa melihat omzet, jumlah durian terjual, varian terlaris, dan riwayat pesanan di halaman `/admin/laporan`. Laporan dibuat dengan **Laravel Query Builder**, cara Laravel menyusun pencarian dan perhitungan data. Di sini, `join` menggabungkan data dari beberapa tabel, `groupBy` mengelompokkan hasil, dan `SUM` menjumlahkan nilainya.
 
 ---
 
 ## Entity Relationship Diagram (ERD)
 
-Struktur basis data PostgreSQL mengikuti seluruh berkas migrasi di `database/migrations/`:
+ERD berikut menggambarkan tabel dan hubungan yang dibuat lewat migration di `database/migrations/`.
 
 ```mermaid
 erDiagram
@@ -216,7 +217,7 @@ erDiagram
 
 ## Lampiran A — Matriks Hak Akses (RBAC)
 
-Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** = Tidak memiliki akses (ditolak middleware dengan redirect login untuk Guest atau HTTP `403` untuk peran yang tidak berwenang).
+Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U** = mengubah data (*Update*), dan **D** = menghapus data (*Delete*). Tanda **-** berarti peran tersebut tidak punya akses. `Middleware` memeriksa akses di server; Guest akan diarahkan ke halaman login, sedangkan peran yang tidak berhak mendapat HTTP `403`.
 
 | Fitur / Modul | Guest (Belum login) | Pembeli (`buyer`) | Admin (`admin`) |
 | :--- | :--- | :--- | :--- |
@@ -237,14 +238,14 @@ Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** 
 ## Kebutuhan Sistem
 
 ### Opsi A: Menggunakan Docker (Direkomendasikan)
-- Docker Desktop (Windows/macOS) atau Docker Engine + plugin Docker Compose (Linux)
-- Port `8080` (web) dan `5432` (database PostgreSQL container) tersedia
+- Docker Desktop (Windows/macOS), atau Docker Engine dan plugin Docker Compose (Linux).
+- Port `8080` untuk web dan port `5432` untuk PostgreSQL harus tersedia.
 
 ### Opsi B: Lingkungan Lokal Tanpa Docker
-- PHP 8.3 ke atas (disarankan PHP 8.4+) dengan ekstensi `pdo_pgsql` dan `pgsql` aktif
-- Composer
-- Node.js & npm
-- PostgreSQL 16+ (port `5432`)
+- PHP 8.3 atau lebih baru (disarankan PHP 8.4+) dengan ekstensi `pdo_pgsql` dan `pgsql` aktif.
+- Composer.
+- Node.js dan npm.
+- PostgreSQL 16 atau lebih baru, biasanya berjalan di port `5432`.
 
 ---
 
@@ -252,19 +253,20 @@ Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** 
 
 ### Opsi A: Menggunakan Docker Compose
 
-1. **Salin berkas lingkungan, lalu bangun aset frontend:**
+1. **Siapkan konfigurasi dan aset web:**
    ```bash
    cp .env.example .env
    npm install && npm run build
    ```
-   `.env.example` sudah memuat akun admin demo. Ganti nilainya sebelum aplikasi digunakan di luar demo.
+   Perintah pertama menyalin contoh konfigurasi ke `.env`. Perintah kedua memasang paket tampilan dan menyiapkan aset agar bisa dipakai aplikasi. `.env.example` sudah berisi akun admin demo; ganti kredensialnya jika aplikasi akan dipakai di luar demo.
 
 2. **Bangun dan jalankan seluruh container (`app`, `web`, `db`):**
    ```bash
    docker compose up -d --build
    ```
+   Docker Compose menyiapkan container Laravel (`app`), web server (`web`), dan PostgreSQL (`db`).
 
-3. **Pasang dependensi PHP, migrasi & seed PostgreSQL, serta siapkan penyimpanan:**
+3. **Siapkan Laravel, database, dan penyimpanan file:**
    ```bash
    docker compose exec app composer install
    docker compose exec app php artisan key:generate
@@ -272,27 +274,28 @@ Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** 
    docker compose exec app php artisan migrate --seed
    docker compose exec app chmod -R 777 storage bootstrap/cache
    ```
+   `composer install` memasang paket PHP. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan folder file publik ke folder penyimpanan Laravel, dan `migrate --seed` membuat tabel sekaligus mengisi data demo. Perintah terakhir memberi akses tulis ke folder penyimpanan dan cache.
 
-4. **Jalankan pengujian otomatis & periksa status container:**
+4. **Jalankan tes dan pastikan container aktif:**
    ```bash
    docker compose exec app php artisan test
    docker compose ps
    ```
-   Aplikasi dapat diakses melalui browser di `http://localhost:8080`.
+   Jika container berjalan, buka aplikasi di `http://localhost:8080`.
 
-5. **Menghentikan & menguji persistensi volume database:**
+5. **Menghentikan dan menjalankan kembali aplikasi:**
    ```bash
    docker compose down
    docker compose up -d
    ```
-   *(Gunakan `docker compose down -v` hanya jika ingin mereset seluruh volume database PostgreSQL)*
+   Data database tetap tersimpan di volume Docker. Gunakan `docker compose down -v` hanya jika Anda memang ingin menghapus volume dan mengulang database dari awal.
 
 ### Opsi B: Lingkungan Lokal Tanpa Docker
 
-1. **Siapkan database PostgreSQL lokal:**
+1. **Buat database PostgreSQL:**
    - Buat database `duren`.
 
-2. **Konfigurasi lingkungan, instal dependensi, dan jalankan migrasi & seeder:**
+2. **Siapkan konfigurasi, paket, dan data awal:**
    ```bash
    cp .env.example .env
    # Sesuaikan DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD di .env
@@ -302,19 +305,20 @@ Keterangan: **C** = Create, **R** = Read, **U** = Update, **D** = Delete, **-** 
    php artisan storage:link
    php artisan migrate --seed
    ```
+   Setelah menyalin `.env.example`, isi koneksi database sesuai PostgreSQL di komputer Anda. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan file publik ke penyimpanan Laravel, dan `migrate --seed` membuat tabel beserta data demo.
 
-3. **Jalankan pengujian otomatis dan server aplikasi:**
+3. **Tes dan jalankan aplikasi:**
    ```bash
    php artisan test
    php artisan serve --port=8001
    ```
-   Aplikasi dapat diakses melalui browser di `http://localhost:8001`.
+   Buka `http://localhost:8001` untuk melihat aplikasi.
 
 ---
 
 ## Daftar Akun Seeder Demo
 
-Setelah menjalankan `php artisan migrate --seed` (atau `migrate:fresh --seed`), akun berikut tersedia untuk pengujian:
+Setelah Anda menjalankan `php artisan migrate --seed` (atau `migrate:fresh --seed`), akun demo berikut bisa dipakai untuk masuk:
 
 | Peran | Nama | Nomor WhatsApp (Login) | Password | Sumber Seeder |
 | :--- | :--- | :--- | :--- | :--- |
@@ -322,4 +326,4 @@ Setelah menjalankan `php artisan migrate --seed` (atau `migrate:fresh --seed`), 
 | **Pembeli 1** | `Siti Rahmawati` | `6281234567890` | `pembeli123` | `BuyerSeeder` |
 | **Pembeli 2** | `Budi Santoso` | `6285678901234` | `pembeli123` | `BuyerSeeder` |
 
-Akun admin di atas adalah kredensial demo dari `.env.example`. Ganti `ADMIN_PHONE` dan `ADMIN_PASSWORD` sebelum memakai aplikasi di lingkungan produksi.
+Kredensial admin berasal dari `.env.example`. Sebelum memakai aplikasi untuk keperluan selain demo, ganti `ADMIN_PHONE` dan `ADMIN_PASSWORD` di `.env`.
