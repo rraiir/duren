@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Category;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
@@ -12,15 +13,24 @@ class CatalogController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::where('is_active', true);
+        $categories = Category::whereHas('products', fn ($query) => $query->availableForSale())
+            ->withCount(['products' => fn ($query) => $query->availableForSale()])
+            ->orderBy('name')
+            ->get();
+        $selectedCategory = $categories->firstWhere('slug', $request->query('category'));
+        $query = Product::availableForSale();
 
-        if ($request->filled('type') && in_array($request->type, Product::TYPES, true)) {
-            $query->where('type', $request->type);
+        if ($selectedCategory) {
+            $query->where('category_id', $selectedCategory->id);
         }
 
-        $products = $query->with('reviews')->orderBy('name')->orderBy('size')->get();
+        $products = $query->with(['reviews', 'category'])
+            ->orderBy('name')
+            ->orderBy('est_weight_gram')
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('buyer.catalog', compact('products'));
+        return view('buyer.catalog', compact('products', 'categories', 'selectedCategory'));
     }
 
     /**
@@ -28,14 +38,14 @@ class CatalogController extends Controller
      */
     public function show($id)
     {
-        $product = Product::where('is_active', true)->with(['reviews.user'])->findOrFail($id);
+        $product = Product::availableForSale()->with(['reviews.user'])->findOrFail($id);
 
         // Rekomendasi 3 produk aktif lainnya
-        $otherProducts = Product::where('is_active', true)
+        $otherProducts = Product::availableForSale()
             ->where('id', '!=', $id)
             ->with('reviews')
-            ->take(3)
             ->get();
+        $otherProducts = $otherProducts->unique('category_id')->take(3)->values();
 
         return view('buyer.product-detail', compact('product', 'otherProducts'));
     }

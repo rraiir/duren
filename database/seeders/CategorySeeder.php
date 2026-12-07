@@ -7,37 +7,26 @@ use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
 {
-    /**
-     * Seed data master kategori durian.
-     */
     public function run(): void
     {
-        $categories = [
-            [
-                'name' => 'Durian Montong',
-                'slug' => 'durian-montong',
-                'description' => 'Durian berdaging tebal, biji kecil, rasa manis legit dengan aroma lembut yang ramah untuk keluarga.',
-            ],
-            [
-                'name' => 'Durian Premium Malaysia',
-                'slug' => 'durian-premium-malaysia',
-                'description' => 'Varietas unggulan seperti Musang King dan Black Thorn dengan citarasa bittersweet pekat dan tekstur creamy.',
-            ],
-            [
-                'name' => 'Durian Lokal Nusantara',
-                'slug' => 'durian-lokal-nusantara',
-                'description' => 'Durian varietas lokal terbaik Indonesia seperti Bawor Banyumas dan Petruk Jepara dengan aroma wangi khas.',
-            ],
-        ];
-
-        foreach ($categories as $item) {
-            Category::updateOrCreate(
-                ['slug' => $item['slug']],
-                [
-                    'name' => $item['name'],
-                    'description' => $item['description'],
-                ]
-            );
+        foreach (self::varieties() as [$name, $slug, $rate, $description]) {
+            Category::firstOrCreate(['slug' => $slug], [
+                'name' => $name,
+                'price_per_kg' => $rate,
+                'description' => $description,
+            ]);
         }
+    }
+
+    public static function varieties(): array
+    {
+        return [
+            ['Musang King', 'musang-king', 150000, 'Daging tebal, lembut, dengan rasa manis dan sedikit pahit.'],
+            ['Montong', 'montong', 100000, 'Daging tebal dan rasa manis yang ringan.'],
+            ['Duri Hitam', 'duri-hitam', 200000, 'Daging lembut dengan rasa manis dan pahit yang kuat.'],
+            ['Bawor', 'bawor', 100000, 'Daging tebal, teksturnya lembut, rasanya manis legit.'],
+            ['Lokal Prigi', 'lokal-prigi', 30000, 'Durian lokal dari Prigi dengan rasa dan ukuran yang beragam.'],
+            ['Lokal Sigaluh', 'lokal-sigaluh', 50000, 'Durian lokal Sigaluh dengan aroma kuat dan rasa manis.'],
+        ];
     }
 }

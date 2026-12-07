@@ -22,8 +22,14 @@ class Category extends Model
     protected $fillable = [
         'name',
         'slug',
+        'price_per_kg',
         'description',
     ];
+
+    protected function casts(): array
+    {
+        return ['price_per_kg' => 'integer'];
+    }
 
     /**
      * Relasi ke produk durian yang berada dalam kategori ini.

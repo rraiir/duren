@@ -2,10 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Article;
-use App\Models\Order;
-use App\Models\Product;
-use App\Models\Review;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
@@ -30,7 +26,7 @@ class RbacAndSeederTest extends TestCase
         }
     }
 
-    public function test_database_seeder_populates_roles_users_products_articles_settings_and_orders(): void
+    public function test_database_seeder_creates_accounts_settings_and_demo_storefront(): void
     {
         $this->ensureAdminEnv();
 
@@ -39,17 +35,50 @@ class RbacAndSeederTest extends TestCase
         $this->assertDatabaseHas('roles', ['name' => Role::ADMIN]);
         $this->assertDatabaseHas('roles', ['name' => Role::BUYER]);
 
+        $this->assertSame(1, User::roleName(Role::ADMIN)->count());
+
         $admin = User::roleName(Role::ADMIN)->first();
         $this->assertNotNull($admin);
         $this->assertTrue($admin->isAdmin());
         $this->assertFalse($admin->isBuyer());
 
         $this->assertSame(2, User::roleName(Role::BUYER)->count());
-        $this->assertGreaterThanOrEqual(8, Product::count());
-        $this->assertGreaterThanOrEqual(4, Article::count());
+        foreach ([
+            ['Fikri', '088122223333', '12345678'],
+            ['Naufal', '088222223333', '123456789'],
+        ] as [$name, $phone, $password]) {
+            $this->post('/login', ['phone' => $phone, 'password' => $password])
+                ->assertRedirect(route('buyer.catalog'));
+            $this->assertSame($name, auth()->user()->name);
+            $this->post('/logout');
+        }
+
         $this->assertNotNull(Setting::current());
-        $this->assertGreaterThanOrEqual(3, Order::count());
-        $this->assertGreaterThanOrEqual(1, Review::count());
+        $this->assertDatabaseCount('categories', 6);
+        $this->assertDatabaseCount('products', 12);
+        $this->assertDatabaseCount('articles', 3);
+        $this->assertDatabaseHas('products', [
+            'name' => 'Musang King',
+            'est_weight_gram' => 1400,
+            'price_per_kg' => 150000,
+            'price' => 210000,
+            'stock' => 1,
+        ]);
+        foreach ([
+            'Musang King? namanya hewan tapi Durian!! yu kenalan sama durian Musang King.',
+            'Bedanya Durian lokal dengan durian lain',
+            '200 rb cuma buat sekilo durian, apakah worth it?',
+        ] as $title) {
+            $this->assertDatabaseHas('articles', ['title' => $title, 'is_published' => true]);
+        }
+        foreach (['orders', 'reviews', 'buyer_addresses'] as $table) {
+            $this->assertDatabaseEmpty($table);
+        }
+
+        $this->seed(DatabaseSeeder::class);
+        $this->assertDatabaseCount('categories', 6);
+        $this->assertDatabaseCount('products', 12);
+        $this->assertDatabaseCount('articles', 3);
     }
 
     public function test_guest_is_redirected_to_login_for_protected_routes(): void

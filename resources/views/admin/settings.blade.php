@@ -6,7 +6,6 @@
 <div class="space-y-6 max-w-[820px]">
     <div>
         <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Pengaturan Toko</h1>
-        <p class="text-[13.5px] text-[#556052] mt-1">Konfigurasi QRIS resmi toko, kontak WhatsApp Admin, dan ketentuan garansi.</p>
     </div>
 
     <div class="glass-card p-6 sm:p-8">
@@ -16,7 +15,7 @@
 
             <div>
                 <label class="block text-[13.5px] font-bold text-[#1B1E19] mb-1" for="qris-image">Gambar QRIS Pembayaran</label>
-                <p class="text-[12px] text-[#556052] mb-3">Ditampilkan kepada pembeli saat halaman tagihan QRIS dibuka.</p>
+                <p class="text-[12px] text-[#556052] mb-3">Pembeli akan melihat gambar ini saat bayar pesanan.</p>
                 <div class="flex flex-wrap items-center gap-5">
                     <div class="w-32 h-32 glass-card-inset flex flex-col items-center justify-center p-2 text-center overflow-hidden bg-white">
                         <img src="{{ $setting->qris_url }}" alt="Preview QRIS DuREN" class="w-full h-full object-contain rounded-[10px]">

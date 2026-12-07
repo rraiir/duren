@@ -20,6 +20,7 @@ class UpdateCategoryRequest extends StoreCategoryRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:120', Rule::unique('categories', 'slug')->ignore($categoryId)],
+            'price_per_kg' => ['required', 'integer', 'min:1000', 'max:10000000'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }

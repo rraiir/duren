@@ -4,16 +4,16 @@
     $isVerifyPage = request()->is('admin/verifikasi-bayar*') || $activeFilter === 'verify';
 @endphp
 
-@section('title', ($isVerifyPage ? 'Verifikasi Bayar' : 'Kelola Transaksi') . ' — DuREN Admin')
+@section('title', ($isVerifyPage ? 'Verifikasi Bayar' : 'Pesanan') . ' — DuREN Admin')
 
 @section('content')
 <div class="space-y-6">
     <div>
         <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">
-            {{ $isVerifyPage ? 'Verifikasi Pembayaran QRIS' : 'Kelola Pesanan & Transaksi' }}
+            {{ $isVerifyPage ? 'Verifikasi Pembayaran QRIS' : 'Pesanan' }}
         </h1>
         <p class="text-[13.5px] text-[#556052] mt-1">
-            {{ $isVerifyPage ? 'Cocokkan bukti transfer pembeli dengan mutasi QRIS secara manual.' : 'Pantau tawaran harga, pembayaran, konfirmasi ongkir WA, dan pengiriman kurir.' }}
+            {{ $isVerifyPage ? 'Cocokkan bukti bayar dengan mutasi QRIS.' : 'Cek tawaran, pembayaran, dan pengiriman.' }}
         </p>
     </div>
 
@@ -83,29 +83,33 @@
     {{-- TABEL PESANAN KACA --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar pesanan masuk" class="overflow-x-auto w-full">
-            <table class="w-full text-left border-collapse min-w-[920px]">
-                <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-3">Kode</th>
-                        <th scope="col" class="py-3 px-3">Pembeli</th>
-                        <th scope="col" class="py-3 px-3">Item</th>
-                        <th scope="col" class="py-3 px-3">Total</th>
-                        <th scope="col" class="py-3 px-3">Tipe</th>
-                        <th scope="col" class="py-3 px-3">Status</th>
-                        <th scope="col" class="py-3 px-3">Batas / Catatan</th>
-                        <th scope="col" class="py-3 px-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
+            <table @class(['w-full text-left border-collapse', 'min-w-[920px]' => $orders->isNotEmpty()])>
+                @if($orders->isNotEmpty())
+                    <thead>
+                        <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-3">Kode</th>
+                            <th scope="col" class="py-3 px-3">Pembeli</th>
+                            <th scope="col" class="py-3 px-3">Item</th>
+                            <th scope="col" class="py-3 px-3">Total</th>
+                            <th scope="col" class="py-3 px-3">Tipe</th>
+                            <th scope="col" class="py-3 px-3">Status</th>
+                            <th scope="col" class="py-3 px-3">Batas / Catatan</th>
+                            <th scope="col" class="py-3 px-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse ($orders as $order)
                         @php
-                            $itemSummaries = $order->orderItems->map(fn ($item) => ($item->product->name ?? 'Durian') . ' ' . ($item->product->size ?? '') . ' ×' . $item->quantity)->join(', ');
+                            $itemSummaries = $order->orderItems->map(fn ($item) => ($item->product->name ?? 'Durian') . ' ' . ($item->product?->formatted_weight ?? '') . ' ×' . $item->quantity)->join(', ');
                         @endphp
                         <tr class="hover:bg-white/55 transition-colors">
                             <td class="py-3.5 px-3 font-extrabold text-[#1B1E19]">{{ $order->code }}</td>
                             <td class="py-3.5 px-3">
                                 <div class="flex items-center gap-2.5">
-                                    <img src="{{ asset('images/avatar-buyer.jpg') }}" alt="{{ $order->user->name ?? 'Pembeli' }}" class="w-8 h-8 rounded-full object-cover border border-white shrink-0">
+                                    <span aria-hidden="true" class="w-8 h-8 inline-flex items-center justify-center rounded-full bg-[#DCEAD0] text-[#2C502E] shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">person</span>
+                                    </span>
                                     <span class="font-semibold text-[#1B1E19]">{{ $order->user->name ?? 'Pembeli' }}</span>
                                 </div>
                             </td>
@@ -153,9 +157,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-10 text-center text-[#556052]">
-                                Tidak ada pesanan yang sesuai dengan filter saat ini.
-                            </td>
+                            <td colspan="8" class="py-10 text-center text-[#556052]">{{ request()->filled('search') || $activeFilter !== 'all' ? 'Tidak ada pesanan yang cocok.' : 'Belum ada pesanan.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>

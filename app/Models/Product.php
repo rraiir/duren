@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -11,12 +12,10 @@ class Product extends Model
     /**
      * Konstanta ukuran dan tipe produk durian.
      */
-    public const SIZES = ['S', 'M', 'L'];
     public const TYPE_READY = 'ready';
     public const TYPE_PREORDER = 'preorder';
     public const TYPES = [self::TYPE_READY, self::TYPE_PREORDER];
     public const MIN_WEIGHT_GRAM = 100;
-    public const MIN_PRICE = 1000;
 
     /**
      * The table associated with the model.
@@ -36,6 +35,8 @@ class Product extends Model
         'size',
         'est_weight_gram',
         'price',
+        'price_per_kg',
+        'is_weight_confirmed',
         'stock',
         'type',
         'eta_text',
@@ -53,6 +54,8 @@ class Product extends Model
         return [
             'est_weight_gram' => 'integer',
             'price' => 'integer',
+            'price_per_kg' => 'integer',
+            'is_weight_confirmed' => 'boolean',
             'stock' => 'integer',
             'is_active' => 'boolean',
         ];
@@ -64,6 +67,11 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function scopeAvailableForSale(Builder $query): Builder
+    {
+        return $query->where('is_active', true)->where('is_weight_confirmed', true);
     }
 
     /**
@@ -143,6 +151,12 @@ class Product extends Model
     {
         $name = strtolower((string) $this->name);
 
+        if (str_contains($name, 'prigi')) {
+            return asset('images/durian/petruk-jepara.jpg');
+        }
+        if (str_contains($name, 'sigaluh')) {
+            return asset('images/durian/bawor-banyumas.jpg');
+        }
         if (str_contains($name, 'montong')) {
             return asset('images/durian/montong-parigi.jpg');
         }
@@ -167,7 +181,17 @@ class Product extends Model
      */
     public function getFormattedWeightAttribute(): string
     {
-        $kg = $this->est_weight_gram / 1000;
-        return ($kg == floor($kg) ? number_format($kg, 0) : number_format($kg, 1, ',', '.')) . ' kg';
+        $kg = rtrim(rtrim(number_format($this->est_weight_gram / 1000, 3, ',', '.'), '0'), ',');
+
+        return $kg . ' kg';
+    }
+
+    public static function sizeForWeightGram(int $weight): string
+    {
+        return match (true) {
+            $weight < 1500 => 'S',
+            $weight < 2500 => 'M',
+            default => 'L',
+        };
     }
 }

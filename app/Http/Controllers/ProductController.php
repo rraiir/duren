@@ -15,7 +15,7 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::with('category');
+        $query = Product::with('category')->withCount('orderItems');
 
         // Pencarian nama varian
         if ($request->filled('search')) {
@@ -31,7 +31,7 @@ class ProductController extends Controller
             $query->where('is_active', false);
         }
 
-        $products = $query->orderBy('name')->orderBy('size')->paginate(8)->withQueryString();
+        $products = $query->orderBy('name')->orderBy('est_weight_gram')->paginate(8)->withQueryString();
         $categories = Category::orderBy('name')->get();
 
         return view('admin.durian', compact('products', 'categories'));
@@ -43,11 +43,16 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request)
     {
         $data = $request->validated();
+        $category = Category::findOrFail($data['category_id']);
+        $data['name'] = $category->name;
+        $data['price_per_kg'] = $category->price_per_kg;
         $data['is_active'] = $request->boolean('is_active', true);
-
-        if ($data['type'] === Product::TYPE_READY) {
-            $data['eta_text'] = null;
-        }
+        $data['size'] = Product::sizeForWeightGram((int) $data['est_weight_gram']);
+        $data['price'] = (int) round($data['price_per_kg'] * $data['est_weight_gram'] / 1000);
+        $data['stock'] = 1;
+        $data['is_weight_confirmed'] = true;
+        $data['type'] = Product::TYPE_READY;
+        $data['eta_text'] = null;
 
         Product::create($data);
 
@@ -60,12 +65,22 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, $id)
     {
         $product = Product::findOrFail($id);
-        $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active', $product->is_active);
 
-        if ($data['type'] === Product::TYPE_READY) {
-            $data['eta_text'] = null;
+        if ($product->orderItems()->exists()) {
+            return redirect()->route('admin.durian.index')->with('error', 'Durian yang sudah masuk pesanan tidak dapat diubah. Tambahkan data baru untuk buah berikutnya.');
         }
+
+        $data = $request->validated();
+        $category = Category::findOrFail($data['category_id']);
+        $data['name'] = $category->name;
+        $data['price_per_kg'] = $category->price_per_kg;
+        $data['is_active'] = $request->boolean('is_active', $product->is_active);
+        $data['size'] = Product::sizeForWeightGram((int) $data['est_weight_gram']);
+        $data['price'] = (int) round($data['price_per_kg'] * $data['est_weight_gram'] / 1000);
+        $data['stock'] = 1;
+        $data['is_weight_confirmed'] = true;
+        $data['type'] = Product::TYPE_READY;
+        $data['eta_text'] = null;
 
         $product->update($data);
 
@@ -78,12 +93,17 @@ class ProductController extends Controller
     public function toggleStatus($id)
     {
         $product = Product::findOrFail($id);
+
+        if (! $product->is_active && ! $product->is_weight_confirmed) {
+            return redirect()->route('admin.durian.index')->with('error', 'Berat durian lama belum dikonfirmasi. Timbang dan simpan ulang sebelum mengaktifkannya.');
+        }
+
         $product->is_active = ! $product->is_active;
         $product->save();
 
         $statusText = $product->is_active ? 'diaktifkan kembali' : 'dinonaktifkan';
 
-        return redirect()->route('admin.durian.index')->with('success', "Durian {$product->name} ({$product->size}) berhasil {$statusText}.");
+        return redirect()->route('admin.durian.index')->with('success', "Durian {$product->name} ({$product->formatted_weight}) berhasil {$statusText}.");
     }
 
     /**
@@ -96,10 +116,10 @@ class ProductController extends Controller
         if ($product->orderItems()->exists() || $product->cartItems()->exists()) {
             return redirect()
                 ->route('admin.durian.index')
-                ->with('error', "Durian \"{$product->name} ({$product->size})\" tidak dapat dihapus karena sudah terikat transaksi pesanan atau keranjang pembeli. Silakan nonaktifkan produk saja.");
+                ->with('error', "Durian \"{$product->name} ({$product->formatted_weight})\" tidak dapat dihapus karena sudah terikat transaksi pesanan atau keranjang pembeli. Silakan nonaktifkan produk saja.");
         }
 
-        $productLabel = "{$product->name} ({$product->size})";
+        $productLabel = "{$product->name} ({$product->formatted_weight})";
         $product->delete();
 
         return redirect()

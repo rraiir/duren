@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -75,6 +76,35 @@ class OrderWorkflowRegressionTest extends TestCase
 
         $order = Order::where('user_id', $buyer->id)->latest('id')->firstOrFail();
         $this->assertMatchesRegularExpression('/^DRN-\d{4,}$/', $order->code);
+    }
+
+    public function test_cart_marks_sold_out_fruit_unavailable_and_disables_checkout(): void
+    {
+        [, $buyer, $product] = $this->orderFixture(Order::STATUS_WAITING_PAYMENT);
+        $product->update(['stock' => 0]);
+        CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'quantity' => 1]);
+
+        $this->actingAs($buyer)
+            ->get(route('buyer.cart'))
+            ->assertOk()
+            ->assertSee('Buah ini sudah habis atau tidak tersedia.')
+            ->assertSee('Hapus buah yang tidak tersedia')
+            ->assertSee('Hapus Montong Uji dari keranjang');
+    }
+
+    public function test_checkout_from_cart_redirects_when_fruit_is_sold_out_or_unconfirmed(): void
+    {
+        [, $buyer, $product] = $this->orderFixture(Order::STATUS_WAITING_PAYMENT);
+        CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'quantity' => 1]);
+
+        foreach ([['stock' => 0], ['stock' => 1, 'is_weight_confirmed' => false]] as $unavailable) {
+            $product->update($unavailable);
+
+            $this->actingAs($buyer)
+                ->get(route('buyer.checkout', ['from_cart' => 1]))
+                ->assertRedirect(route('buyer.cart'))
+                ->assertSessionHas('error', fn ($message) => str_contains($message, 'Montong Uji') && str_contains($message, 'sudah tidak tersedia'));
+        }
     }
 
     private function orderFixture(string $status): array

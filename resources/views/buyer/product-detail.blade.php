@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $product->name . ' ' . $product->size . ' — DuREN')
+@section('title', $product->name . ' ' . $product->formatted_weight . ' — DuREN')
 
 @php
     $otherProducts = $otherProducts ?? collect();
@@ -21,53 +21,42 @@
         <div class="flex items-center justify-between gap-2 z-10">
             <x-badge-status :type="$product->type" />
             <span class="px-3 py-1 rounded-full bg-white/85 border border-[#D7DDD0] text-[12px] font-bold text-[#1B1E19]">
-                Uk. {{ $product->size }} • {{ $product->formatted_weight }}
+                Berat timbang {{ $product->formatted_weight }}
             </span>
         </div>
 
         <div class="relative my-5 flex-1 flex items-center justify-center">
             <div class="w-full aspect-square max-w-[360px] rounded-[26px] overflow-hidden bg-[#F8FAF5] border border-white shadow-sm">
-                <img src="{{ $product->photo_url }}" alt="{{ $product->name }} {{ $product->size }}" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
+                <img src="{{ $product->photo_url }}" alt="{{ $product->name }} {{ $product->formatted_weight }}" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
             </div>
 
             {{-- Bubble 1 Kanan Atas --}}
             <div class="glass-bubble hidden sm:flex flex-col items-center justify-center text-center w-[98px] h-[118px] rounded-[48px] px-2 absolute top-1 right-1 z-20">
                 <span class="material-symbols-outlined text-[18px] text-white mb-1">scale</span>
-                <span class="text-[11px] font-semibold text-white leading-tight">Estimasi<br>Berat</span>
+                <span class="text-[11px] font-semibold text-white leading-tight">Berat<br>timbang</span>
                 <span class="text-[11px] font-bold text-[#A8E832] mt-1">{{ $product->formatted_weight }}</span>
             </div>
 
             {{-- Bubble 2 Kiri Tengah --}}
             <div class="glass-bubble hidden sm:flex flex-col items-center justify-center text-center w-[98px] h-[118px] rounded-[48px] px-2 absolute bottom-8 left-0 z-20">
                 <span class="material-symbols-outlined text-[18px] text-white mb-1">inventory_2</span>
-                <span class="text-[11px] font-semibold text-white leading-tight">{{ $product->isPreorder() ? 'Kuota Slot' : 'Stok Siap' }}</span>
+                <span class="text-[11px] font-semibold text-white leading-tight">{{ $product->isPreorder() ? 'Kuota pre-order' : 'Stok' }}</span>
                 <span class="text-[11px] font-bold text-[#A8E832] mt-1">{{ $product->stock }} Buah</span>
             </div>
 
-            {{-- Bubble 3 Kanan Bawah --}}
-            <div class="glass-bubble hidden sm:flex flex-col items-center justify-center text-center w-[98px] h-[118px] rounded-[48px] px-2 absolute bottom-2 right-1 z-20">
-                <span class="material-symbols-outlined text-[18px] text-white mb-1">verified_user</span>
-                <span class="text-[11px] font-semibold text-white leading-tight">Garansi<br>Segar</span>
-                <span class="text-[11px] font-bold text-[#A8E832] mt-1">Tukar Baru</span>
-            </div>
         </div>
 
         {{-- Spec Strip Ringkas di Mobile (< sm) --}}
-        <div class="grid grid-cols-3 gap-2 sm:hidden text-center text-[11px]">
+        <div class="grid grid-cols-2 gap-2 sm:hidden text-center text-[11px]">
             <div class="glass-card-inset p-2 font-semibold">{{ $product->formatted_weight }}</div>
             <div class="glass-card-inset p-2 font-semibold">{{ $product->stock }} Buah</div>
-            <div class="glass-card-inset p-2 font-semibold text-[#2C502E]">Garansi Segar</div>
         </div>
     </div>
 
     {{-- KANAN (7 COLS): DETAIL & MODUL PEMBELIAN + TAWAR HARGA INDRIVE --}}
     <div class="lg:col-span-7 glass-card p-6 sm:p-8 flex flex-col justify-between">
         <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-card-inset text-[12px] font-bold text-[#2C502E]">
-                    <span class="material-symbols-outlined text-[15px]">eco</span>
-                    <span>Matang Pohon Alami</span>
-                </span>
+            <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
                 <div class="flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px] {{ $product->review_count > 0 ? 'text-[#D4A017]' : 'text-[#9BA398]' }}" style="font-variation-settings:'FILL' 1">star</span>
                     <span class="text-[13.5px] font-extrabold text-[#1B1E19]">{{ number_format($product->average_rating, 1) }}</span>
@@ -76,17 +65,17 @@
             </div>
 
             <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight leading-tight">
-                {{ $product->name }} — Ukuran {{ $product->size }}
+                {{ $product->name }} — {{ $product->formatted_weight }}
             </h1>
 
             <div class="flex items-baseline gap-2.5 mt-3">
                 <span class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19]">{{ numberToRupiah($product->price) }}</span>
-                <span class="text-[13px] font-medium text-[#556052]">/ buah utuh</span>
+                <span class="text-[13px] font-medium text-[#556052]">harga buah ini</span>
             </div>
 
             <div class="flex flex-wrap gap-2 mt-4">
-                <span class="px-3.5 py-1.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">Ukuran {{ $product->size }}</span>
-                <span class="px-3.5 py-1.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">Est. {{ $product->formatted_weight }}</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">{{ numberToRupiah($product->price_per_kg) }} / kg</span>
+                <span class="px-3.5 py-1.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">Berat timbang {{ $product->formatted_weight }}</span>
                 <span class="px-3.5 py-1.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">Bisa Tawar Harga</span>
             </div>
 
@@ -112,18 +101,8 @@
 
                 {{-- Pilih Jumlah Buah --}}
                 <div class="flex items-center justify-between glass-card-inset px-4 py-3">
-                    <span class="text-[13.5px] font-bold text-[#1B1E19]">Jumlah Buah</span>
-                    <div class="flex items-center gap-3">
-                        <button type="button" data-qty-delta="-1" aria-label="Kurangi jumlah"
-                                class="w-9 h-9 rounded-full bg-[#F1F3EC] hover:bg-[#DCEAD0] text-[#1B1E19] flex items-center justify-center cursor-pointer transition-colors">
-                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">remove</span>
-                        </button>
-                        <span id="qty-val" class="w-8 text-center font-extrabold text-[16px] text-[#1B1E19]">1</span>
-                        <button type="button" data-qty-delta="1" aria-label="Tambah jumlah"
-                                class="w-9 h-9 rounded-full bg-[#1B1E19] hover:bg-[#2C502E] text-white flex items-center justify-center cursor-pointer transition-colors">
-                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
-                        </button>
-                    </div>
+                    <span class="text-[13.5px] font-bold text-[#1B1E19]">Buah yang dipilih</span>
+                    <span class="text-[13.5px] font-extrabold text-[#1B1E19]">1 buah • {{ $product->formatted_weight }}</span>
                 </div>
 
                 {{-- Modul Tawar Harga ala inDrive --}}
@@ -199,15 +178,15 @@
         <div class="space-y-3 text-[13.5px] text-[#3E473B]">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] shrink-0"><span class="material-symbols-outlined text-[18px]">scale</span></div>
-                <span>Berat produk ({{ $product->formatted_weight }}) adalah estimasi buah utuh.</span>
+                <span>Buah ini sudah ditimbang: {{ $product->formatted_weight }}.</span>
             </div>
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] shrink-0"><span class="material-symbols-outlined text-[18px]">sell</span></div>
-                <span>Harga berlaku tetap per buah utuh, bukan ecer timbang ulang.</span>
+                <span>Harga buah = tarif per kg × berat timbang.</span>
             </div>
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] shrink-0"><span class="material-symbols-outlined text-[18px]">verified_user</span></div>
-                <span>Simak <a href="{{ route('buyer.rules') }}" class="font-bold text-[#2C502E] underline">Aturan &amp; Garansi</a> untuk klaim unboxing.</span>
+                <span>Lihat <a href="{{ route('buyer.rules') }}" class="font-bold text-[#2C502E] underline">Aturan &amp; Garansi</a> untuk syarat klaim.</span>
             </div>
         </div>
     </div>
@@ -247,7 +226,7 @@
                     <img src="{{ $op->photo_url }}" alt="{{ $op->name }}" class="w-20 h-20 rounded-[16px] object-cover bg-[#F8FAF5] border border-white shrink-0">
                     <div class="min-w-0 flex-1">
                         <x-badge-status :type="$op->type" />
-                        <p class="font-bold text-[15px] text-[#1B1E19] group-hover:text-[#2C502E] truncate mt-1">{{ $op->name }} {{ $op->size }}</p>
+                        <p class="font-bold text-[15px] text-[#1B1E19] group-hover:text-[#2C502E] truncate mt-1">{{ $op->name }} {{ $op->formatted_weight }}</p>
                         <p class="font-extrabold text-[15px] text-[#2C502E]">{{ numberToRupiah($op->price) }}</p>
                     </div>
                 </a>

@@ -1,14 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Kategori Durian — DuREN Admin')
+@section('title', 'Kategori durian — DuREN Admin')
 
 @section('content')
 <div class="space-y-6">
     {{-- HEADER --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kelola Kategori Durian</h1>
-            <p class="text-[13.5px] text-[#556052] mt-1">Atur pengelompokan varietas durian agar katalog produk tertata rapi.</p>
+            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kategori durian</h1>
         </div>
         <button id="btnOpenCategoryDrawer" type="button" data-category-create class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
             <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
@@ -42,16 +41,19 @@
     {{-- TABEL KATEGORI DURIAN KACA --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar kategori durian" class="w-full overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[660px]">
-                <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-3">Nama Kategori</th>
-                        <th scope="col" class="py-3 px-3">Slug</th>
-                        <th scope="col" class="py-3 px-3">Deskripsi</th>
-                        <th scope="col" class="py-3 px-3 text-center">Produk</th>
-                        <th scope="col" class="py-3 px-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
+            <table @class(['w-full text-left border-collapse', 'min-w-[740px]' => $categories->isNotEmpty()])>
+                @if($categories->isNotEmpty())
+                    <thead>
+                        <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-3">Nama Kategori</th>
+                            <th scope="col" class="py-3 px-3">Tarif / kg</th>
+                            <th scope="col" class="py-3 px-3">Slug</th>
+                            <th scope="col" class="py-3 px-3">Deskripsi</th>
+                            <th scope="col" class="py-3 px-3 text-center">Produk</th>
+                            <th scope="col" class="py-3 px-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse ($categories as $c)
                         @php
@@ -59,11 +61,13 @@
                                 'id' => $c->id,
                                 'name' => $c->name,
                                 'slug' => $c->slug,
+                                'pricePerKg' => number_format($c->price_per_kg, 0, ',', '.'),
                                 'description' => $c->description ?? '',
                             ];
                         @endphp
                         <tr class="hover:bg-white/55 transition-colors">
                             <td class="py-3.5 px-3 font-bold text-[#1B1E19]">{{ $c->name }}</td>
+                            <td class="py-3.5 px-3 whitespace-nowrap">{{ numberToRupiah($c->price_per_kg) }}</td>
                             <td class="py-3.5 px-3">
                                 <span class="px-3 py-1 rounded-full bg-white/80 border border-[#D7DDD0] font-mono text-[12px] text-[#3E473B]">
                                     {{ $c->slug }}
@@ -97,9 +101,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10 text-center text-[#556052]">
-                                Tidak ada kategori durian yang sesuai pencarian.
-                            </td>
+                            <td colspan="6" class="py-10 text-center text-[#556052]">{{ request()->filled('search') ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -120,7 +122,7 @@
         <div class="p-6 border-b border-[#D7DDD0] flex items-center justify-between shrink-0">
             <div>
                 <h1 class="text-[19px] font-extrabold text-[#1B1E19]" id="categoryDrawerTitle">Tambah Kategori</h1>
-                <p class="text-[12.5px] text-[#556052] mt-0.5" id="categoryDrawerSubtitle">Buat kelompok varietas durian baru.</p>
+                <p class="text-[12.5px] text-[#556052] mt-0.5" id="categoryDrawerSubtitle">Isi nama kategori.</p>
             </div>
             <button aria-label="Tutup panel kategori" data-category-close type="button" class="pill-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer">
                 <span aria-hidden="true" class="material-symbols-outlined text-[19px]">close</span>
@@ -145,13 +147,18 @@
 
                 <div>
                     <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputCategoryName">Nama Kategori</label>
-                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputCategoryName" name="name" placeholder="Contoh: Durian Premium Malaysia" type="text" required autofocus>
+                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputCategoryName" name="name" placeholder="Contoh: Durian lokal" type="text" required autofocus>
+                </div>
+
+                <div>
+                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputCategoryRate">Tarif per kilogram (Rp)</label>
+                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputCategoryRate" name="price_per_kg" type="text" value="100.000" required>
                 </div>
 
                 <div>
                     <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputCategorySlug">Slug URL</label>
                     <input class="glass-input w-full h-11 px-4 text-[13.5px] font-mono" id="inputCategorySlug" name="slug" placeholder="otomatis-dari-nama-kategori" type="text">
-                    <p class="text-[11px] text-[#556052] mt-1">Kosongkan atau biarkan terisi otomatis dari nama kategori.</p>
+                    <p class="text-[11px] text-[#556052] mt-1">Kalau kosong, slug dibuat dari nama kategori.</p>
                 </div>
 
                 <div>
@@ -177,6 +184,7 @@
     const inputCategoryName = document.getElementById('inputCategoryName');
     const inputCategorySlug = document.getElementById('inputCategorySlug');
     const inputCategoryDescription = document.getElementById('inputCategoryDescription');
+    const inputCategoryRate = document.getElementById('inputCategoryRate');
     let slugManuallyEdited = false;
 
     function toSlug(text) {
@@ -201,7 +209,7 @@
             slugManuallyEdited = true;
         } else {
             document.getElementById('categoryDrawerTitle').textContent = 'Tambah Kategori Baru';
-            document.getElementById('categoryDrawerSubtitle').textContent = 'Buat kelompok varietas durian baru.';
+            document.getElementById('categoryDrawerSubtitle').textContent = 'Isi nama kategori.';
             categoryForm.action = '{{ route("admin.categories.store") }}';
             categoryMethod.value = 'POST';
             categoryEditingId.value = '';
@@ -211,6 +219,7 @@
         inputCategoryName.value = item.name || '';
         inputCategorySlug.value = item.slug || '';
         inputCategoryDescription.value = item.description || '';
+        inputCategoryRate.value = item.pricePerKg || '100.000';
 
         categoryDialog.showModal();
     }
@@ -242,6 +251,7 @@
                 'name' => old('name', ''),
                 'slug' => old('slug', ''),
                 'description' => old('description', ''),
+                'pricePerKg' => old('price_per_kg', '100000'),
             ];
         @endphp
         document.addEventListener('DOMContentLoaded', () => openCategoryDrawer(@json($oldCategoryPayload)));

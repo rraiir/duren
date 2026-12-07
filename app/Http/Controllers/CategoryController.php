@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CategoryController extends Controller
 {
@@ -46,7 +47,21 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category)
     {
-        $category->update($request->validated());
+        DB::transaction(function () use ($request, $category) {
+            $category->update($request->validated());
+
+            $category->products()
+                ->where('stock', '>', 0)
+                ->where('is_weight_confirmed', true)
+                ->whereDoesntHave('orderItems')
+                ->get()
+                ->each(function ($product) use ($category) {
+                    $product->name = $category->name;
+                    $product->price_per_kg = $category->price_per_kg;
+                    $product->price = (int) round($category->price_per_kg * $product->est_weight_gram / 1000);
+                    $product->save();
+                });
+        });
 
         return redirect()
             ->route('admin.categories.index')

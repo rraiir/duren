@@ -59,8 +59,8 @@
                                 <span class="material-symbols-outlined text-[20px]">handshake</span>
                             </div>
                             <div>
-                                <h2 class="font-bold text-[17px] text-[#1B1E19]">Pengajuan Tawaran Harga Pembeli</h2>
-                                <p class="text-[12.5px] text-[#556052]">Tinjau penawaran sebelum mengizinkan pembayaran QRIS.</p>
+                                <h2 class="font-bold text-[17px] text-[#1B1E19]">Tawaran pembeli</h2>
+                                <p class="text-[12.5px] text-[#556052]">Setujui agar pembeli bisa bayar lewat QRIS.</p>
                             </div>
                         </div>
                     </div>
@@ -101,7 +101,7 @@
 
             {{-- Progress Tracker --}}
             <section class="glass-card p-6">
-                <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Alur Status Transaksi</h2>
+                <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Status pesanan</h2>
                 <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 text-center">
                     @foreach($steps as $step)
                         <div class="flex flex-col items-center gap-1.5">
@@ -182,8 +182,8 @@
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <img src="{{ $item->product ? $item->product->photo_url : asset('images/showcase-durian.jpg') }}" alt="{{ $item->product->name ?? 'Durian' }}" class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
                                 <div class="min-w-0">
-                                    <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} (Uk. {{ $item->product->size ?? '-' }}) × {{ $item->quantity }}</p>
-                                    <p class="text-[12px] text-[#556052]">{{ numberToRupiah($item->price_at_purchase) }} / buah</p>
+                                    <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} ({{ $item->product?->formatted_weight ?? 'berat tidak tersedia' }}) × {{ $item->quantity }}</p>
+                                    <p class="text-[12px] text-[#556052]">{{ numberToRupiah($item->price_at_purchase) }} / buah ({{ $item->product?->formatted_weight ?? 'berat tidak tersedia' }})</p>
                                 </div>
                             </div>
                             <span class="font-extrabold text-[15px] text-[#1B1E19] shrink-0">{{ numberToRupiah($item->price_at_purchase * $item->quantity) }}</span>
@@ -198,7 +198,9 @@
             <section class="glass-card p-6 space-y-4">
                 <h2 class="font-bold text-[17px] text-[#1B1E19]">Informasi Pembeli</h2>
                 <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/avatar-buyer.jpg') }}" alt="{{ $order->user->name ?? 'Pembeli' }}" class="w-11 h-11 rounded-full object-cover border border-white shrink-0">
+                    <span aria-hidden="true" class="w-11 h-11 inline-flex items-center justify-center rounded-full bg-[#DCEAD0] text-[#2C502E] shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">person</span>
+                    </span>
                     <div class="min-w-0">
                         <p class="font-bold text-[15px] text-[#1B1E19] truncate">{{ $order->user->name ?? 'Pembeli' }}</p>
                         <p class="text-[12.5px] font-mono text-[#556052]">{{ $order->user->phone ?? '-' }}</p>
@@ -227,7 +229,7 @@
                         <span>Ongkir Lunas ({{ $order->shipping_fee_paid_at->format('d M Y, H:i') }} WIB)</span>
                     </div>
                 @else
-                    <p class="text-[12px] text-[#556052]">Konfirmasi ongkir terbuka setelah bukti pembayaran QRIS diterima.</p>
+                    <p class="text-[12px] text-[#556052]">Ongkir bisa dikonfirmasi setelah pembayaran durian diterima.</p>
                 @endif
 
                 @if(in_array($order->status, [\App\Models\Order::STATUS_PROCESSING, \App\Models\Order::STATUS_SHIPPED], true))

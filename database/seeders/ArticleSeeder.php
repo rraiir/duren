@@ -3,58 +3,40 @@
 namespace Database\Seeders;
 
 use App\Models\Article;
-use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class ArticleSeeder extends Seeder
 {
-    /**
-     * Seed artikel edukasi durian berbahasa Indonesia.
-     */
     public function run(): void
     {
-        $now = Carbon::now();
-
         $articles = [
             [
-                'title' => 'Cara Memilih Durian Matang Alami',
-                'summary' => 'Kenali tanda durian yang siap dinikmati sebelum membeli: aroma, juring, dan bunyi ketukan.',
-                'cover_path' => 'images/articles/artikel-memilih-matang.jpg',
-                'body' => "Memilih durian utuh membutuhkan ketelitian karena buahnya tertutup kulit tebal berduri.\n\nPertama, periksa aroma dari bagian pantat buah. Durian yang matang pas akan mengeluarkan aroma harum manis tanpa bau asam atau alkohol yang menyengat.\n\nKedua, dengarkan bunyi ketukan pisau. Bila terdengar bunyi berongga (bluk-bluk), menandakan daging buah sudah empuk dan terpisah dari dinding kulit dalam.\n\nKetiga, amati tangkai buah. Tangkai yang masih basah dan seratnya segar menandakan durian baru saja dipanen atau jatuh dari pohon.",
-                'is_published' => true,
-                'published_at' => $now->copy()->subDays(5),
-            ],
-            [
-                'title' => 'Perbedaan Karakter Rasa Musang King dan Duri Hitam',
-                'summary' => 'Membandingkan dua varian durian paling diburu oleh penikmat durian sejati.',
+                'title' => 'Musang King? namanya hewan tapi Durian!! yu kenalan sama durian Musang King.',
+                'summary' => 'Kenalan dengan durian yang namanya mirip hewan ini, dari asal-usul sampai rasanya.',
                 'cover_path' => 'images/articles/artikel-musang-duri-hitam.jpg',
-                'body' => "Musang King dan Black Thorn sering menjadi perdebatan bagi penikmat durian.\n\nMusang King dikenal dengan warna daging kuning kunyit yang mencolok, tekstur lembut pekat, dan rasa manis legit dengan sentuhan aftertaste pahit yang nikmat.\n\nSementara Black Thorn memiliki warna oranye kemerahan dengan tekstur lebih halus meleleh di lidah, rasa manis creamy yang kaya, dan aroma harum semerbak.",
-                'is_published' => true,
-                'published_at' => $now->copy()->subDays(3),
+                'body' => "Namanya memang bikin orang membayangkan hewan. Musang King sebenarnya nama varietas durian yang populer dari Malaysia. Di sana, varietas ini juga dikenal dengan kode D197.\n\nDaging buahnya biasanya berwarna kuning pekat, tebal, dan lembut. Rasanya manis dengan sedikit pahit di ujung. Aroma dan rasa bisa berbeda antarbuah, tergantung tingkat matang dan kondisi panen.\n\nKarena kualitas dan permintaannya tinggi, harga Musang King biasanya lebih mahal daripada durian lokal. Di toko ini, tiap buah ditimbang lebih dulu. Jadi harga yang terlihat mengikuti berat buah tersebut.",
             ],
             [
-                'title' => 'Tips Menyimpan Durian Utuh Agar Kualitas Terjaga',
-                'summary' => 'Cara tepat menyimpan buah durian utuh sebelum dibuka agar tidak cepat asam.',
+                'title' => 'Bedanya Durian lokal dengan durian lain',
+                'summary' => 'Durian lokal punya banyak karakter. Kenali bedanya sebelum memilih.',
+                'cover_path' => 'images/articles/artikel-memilih-matang.jpg',
+                'body' => "Durian lokal bukan satu jenis yang rasanya seragam. Nama daerah seperti Prigi atau Sigaluh menandai asal buah, tetapi rasa dan teksturnya tetap bisa berbeda dari satu pohon ke pohon lain.\n\nBeberapa durian lokal terasa lebih ringan dan sedikit berair. Ada juga yang dagingnya tebal, manis, atau punya aroma kuat. Varietas seperti Musang King dan Duri Hitam biasanya lebih konsisten cirinya, tetapi tetap dipengaruhi kematangan buah.\n\nKalau belum tahu mau pilih yang mana, mulai dari rasa yang disukai: manis ringan, legit, atau manis dengan sedikit pahit. Tanyakan juga kapan buah dibelah dan bagaimana cara penyimpanannya.",
+            ],
+            [
+                'title' => '200 rb cuma buat sekilo durian, apakah worth it?',
+                'summary' => 'Harga tinggi belum tentu cocok untuk semua orang. Ini yang bisa dipertimbangkan.',
                 'cover_path' => 'images/articles/artikel-simpan-durian.jpg',
-                'body' => "Durian utuh sebaiknya disimpan pada suhu ruangan yang sejuk dan memiliki sirkulasi udara baik.\n\nHindari meletakkan durian langsung di lantai dingin atau terkena paparan sinar matahari langsung karena dapat memicu fermentasi berlebihan.\n\nJika belum ingin disantap dalam 1-2 hari, letakkan di wadah beralas kardus kering agar pori-pori kulit buah tetap bernapas.",
-                'is_published' => true,
-                'published_at' => $now->copy()->subDay(),
-            ],
-            [
-                'title' => 'Panduan Klaim Garansi dengan Video Unboxing',
-                'summary' => 'Langkah mudah mengajukan garansi jika durian yang Anda terima tidak layak konsumsi.',
-                'cover_path' => 'images/articles/artikel-garansi-unboxing.jpg',
-                'body' => "Di DuREN, setiap pembelian dilindungi oleh garansi kualitas.\n\nPastikan Anda membuat video unboxing tanpa jeda saat durian pertama kali dibuka. Jika ditemukan daging buah busuk, berulat, atau hambar total, kirimkan video tersebut ke nomor WhatsApp Admin dalam kurun waktu 24 jam setelah paket diterima.",
-                'is_published' => false,
-                'published_at' => null,
+                'body' => "Rp200 ribu untuk sekilo memang bukan harga yang kecil. Nilainya terasa sepadan buat orang yang memang mencari rasa khas, daging tebal, dan tekstur lembut dari varietas tertentu seperti Duri Hitam.\n\nTapi harga mahal tidak otomatis berarti semua orang akan lebih suka. Ada yang lebih cocok dengan durian lokal yang rasanya ringan dan harganya lebih terjangkau. Soal durian, selera pribadi tetap jadi penentu.\n\nPeriksa berat buah dan harga akhirnya sebelum membeli. Di DuREN, harga per buah dihitung dari tarif per kilogram dikalikan berat hasil timbangan. Jadi total harga sudah jelas sebelum masuk checkout.",
             ],
         ];
 
-        foreach ($articles as $item) {
-            Article::updateOrCreate(
-                ['title' => $item['title']],
-                $item
-            );
+        foreach ($articles as $index => $data) {
+            Article::firstOrCreate(['title' => $data['title']], [
+                ...$data,
+                'is_published' => true,
+                'published_at' => Carbon::now()->subDays(2 - $index),
+            ]);
         }
     }
 }

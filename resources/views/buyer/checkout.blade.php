@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout & Pengiriman — DuREN')
+@section('title', 'Checkout — DuREN')
 
 @section('content')
 <div class="mb-6">
@@ -8,8 +8,8 @@
         <span class="material-symbols-outlined text-[17px]">arrow_back</span>
         <span>Kembali ke Katalog</span>
     </a>
-    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Checkout &amp; Pengiriman</h1>
-    <p class="text-[14px] text-[#556052] mt-1">Konfirmasi tujuan pengantaran dan rincian pesanan durian Anda.</p>
+    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Checkout</h1>
+    <p class="text-[14px] text-[#556052] mt-1">Pilih alamat kirim dan cek total pesanan.</p>
 </div>
 
 @if (isset($errors) && $errors->any())
@@ -68,7 +68,7 @@
                             <label id="label-choice-saved" class="p-4 rounded-[18px] border flex items-start gap-3 cursor-pointer transition-all {{ old('address_choice') === 'saved' ? 'border-[#2C502E] bg-white/95 ring-1 ring-[#2C502E]' : 'border-[#D7DDD0] bg-white/60 hover:bg-white/85' }}">
                                 <input type="radio" name="address_choice" value="saved" class="mt-1 accent-[#2C502E]" {{ old('address_choice') === 'saved' ? 'checked' : '' }}>
                                 <div class="flex-1">
-                                    <span class="font-bold text-[14px] text-[#1B1E19] block">Gunakan Alamat Tersimpan Lain</span>
+                                    <span class="font-bold text-[14px] text-[#1B1E19] block">Pakai alamat lain</span>
                                     <div id="saved-address-selector" class="{{ old('address_choice') === 'saved' ? 'block' : 'hidden' }} mt-2">
                                         <select name="saved_address_id" aria-label="Pilih alamat tersimpan" class="glass-input w-full h-10 px-3 text-[13px]">
                                             @foreach ($addresses as $addr)
@@ -85,8 +85,8 @@
                         <label id="label-choice-new" class="p-4 rounded-[18px] border flex items-start gap-3 cursor-pointer transition-all {{ old('address_choice') === 'new' ? 'border-[#2C502E] bg-white/95 ring-1 ring-[#2C502E]' : 'border-[#D7DDD0] bg-white/60 hover:bg-white/85' }}">
                             <input type="radio" name="address_choice" value="new" class="mt-1 accent-[#2C502E]" {{ old('address_choice') === 'new' ? 'checked' : '' }}>
                             <div class="flex-1">
-                                <span class="font-bold text-[14px] text-[#1B1E19]">Kirim ke Alamat Baru / Hadiah</span>
-                                <p class="text-[12px] text-[#556052]">Alamat baru akan tersimpan otomatis di daftar akun Anda.</p>
+                                <span class="font-bold text-[14px] text-[#1B1E19]">Pakai alamat baru</span>
+                                <p class="text-[12px] text-[#556052]">Alamat ini akan tersimpan di akun.</p>
 
                                 <div id="new-address-form" class="{{ old('address_choice') === 'new' ? 'block' : 'hidden' }} mt-4 pt-3 border-t border-[#D7DDD0] space-y-3">
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -156,8 +156,8 @@
                             <div class="flex items-center gap-3.5">
                                 <img src="{{ $cItem->product->photo_url }}" alt="{{ $cItem->product->name }}" class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
                                 <div>
-                                    <p class="font-bold text-[14.5px] text-[#1B1E19]">{{ $cItem->product->name }} ({{ $cItem->product->size }}) × {{ $cItem->quantity }}</p>
-                                    <p class="text-[12px] text-[#556052]">Est. {{ $cItem->product->formatted_weight }} / buah</p>
+                                    <p class="font-bold text-[14.5px] text-[#1B1E19]">{{ $cItem->product->name }} ({{ $cItem->product->formatted_weight }}) × {{ $cItem->quantity }}</p>
+                                    <p class="text-[12px] text-[#556052]">Berat timbang {{ $cItem->product->formatted_weight }} • {{ numberToRupiah($cItem->product->price_per_kg) }} / kg</p>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
@@ -194,7 +194,7 @@
                 <label class="flex items-start gap-3 cursor-pointer">
                     <input type="checkbox" name="terms" value="1" checked class="mt-1 w-4 h-4 accent-[#2C502E]">
                     <span class="text-[13px] text-[#3E473B] leading-relaxed">
-                        Saya setuju dengan <a href="{{ url('/aturan-garansi') }}" target="_blank" class="font-bold text-[#2C502E] underline">Aturan &amp; Garansi DuREN</a>, termasuk ketentuan penimbangan estimasi &amp; video unboxing.
+                        Saya setuju dengan <a href="{{ url('/aturan-garansi') }}" target="_blank" class="font-bold text-[#2C502E] underline">Aturan &amp; Garansi DuREN</a>, termasuk ketentuan video unboxing.
                     </span>
                 </label>
             </div>

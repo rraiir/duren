@@ -24,11 +24,15 @@ class StoreCategoryRequest extends FormRequest
         $name = trim((string) $this->input('name', ''));
         $rawSlug = trim((string) $this->input('slug', ''));
         $description = trim((string) $this->input('description', ''));
+        $pricePerKg = $this->filled('price_per_kg')
+            ? rupiahToNumber((string) $this->input('price_per_kg'))
+            : null;
 
         $this->merge([
             'name' => $name,
             'slug' => Str::slug($rawSlug !== '' ? $rawSlug : $name),
             'description' => $description !== '' ? $description : null,
+            'price_per_kg' => $pricePerKg,
         ]);
     }
 
@@ -42,6 +46,7 @@ class StoreCategoryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'slug' => ['required', 'string', 'max:120', Rule::unique('categories', 'slug')],
+            'price_per_kg' => ['required', 'integer', 'min:1000', 'max:10000000'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -59,6 +64,10 @@ class StoreCategoryRequest extends FormRequest
             'slug.required' => 'Slug kategori wajib diisi.',
             'slug.max' => 'Slug kategori maksimal 120 karakter.',
             'slug.unique' => 'Slug kategori ini sudah digunakan oleh kategori lain.',
+            'price_per_kg.required' => 'Tarif per kilogram wajib diisi.',
+            'price_per_kg.integer' => 'Tarif per kilogram harus berupa angka yang valid.',
+            'price_per_kg.min' => 'Tarif per kilogram minimal Rp1.000.',
+            'price_per_kg.max' => 'Tarif per kilogram maksimal Rp10.000.000.',
             'description.max' => 'Deskripsi kategori maksimal 1000 karakter.',
         ];
     }

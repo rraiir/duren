@@ -4,22 +4,21 @@
 
 @extends($isBuyerLogged ? 'layouts.app' : 'layouts.public')
 
-@section('title', 'Edukasi & Panduan Durian — DuREN')
+@section('title', 'Artikel — DuREN')
 
 @section('content')
 <div class="{{ $isBuyerLogged ? '' : 'max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-10' }}">
     {{-- Header & Pencarian Kaca --}}
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div>
-            <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Edukasi &amp; Panduan Durian</h1>
-            <p class="text-[14px] text-[#556052] mt-1">Artikel kurasi dari tim {{ $namaSistem ?? 'DuREN' }} tentang memilih durian matang, penyimpanan, dan klaim garansi.</p>
+            <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Artikel</h1>
         </div>
 
         <search class="w-full md:w-[320px]">
             <form method="GET" action="{{ route('articles.index') }}" class="relative w-full">
-                <label for="articleSearchInput" class="sr-only">Cari topik panduan durian</label>
+                <label for="articleSearchInput" class="sr-only">Cari artikel</label>
                 <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556052] text-[19px]">search</span>
-                <input id="articleSearchInput" name="search" type="search" value="{{ request('search') }}" placeholder="Cari topik panduan..."
+                <input id="articleSearchInput" name="search" type="search" value="{{ request('search') }}" placeholder="Cari artikel"
                        enterkeyhint="search" class="glass-input w-full h-11 pl-10 pr-4 !rounded-full text-[13.5px]">
             </form>
         </search>
@@ -39,7 +38,7 @@
                 </div>
                 <div class="lg:col-span-7 space-y-3.5">
                     <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-[#1B1E19] text-[#A8E832] text-[11.5px] font-bold">
-                        Panduan Unggulan • {{ optional($featuredArticle->published_at ?? $featuredArticle->created_at)->format('d M Y') }}
+                        {{ optional($featuredArticle->published_at ?? $featuredArticle->created_at)->format('d M Y') }}
                     </span>
                     <h2 class="text-[22px] sm:text-[26px] font-extrabold text-white leading-snug">
                         {{ $featuredArticle->title }}
@@ -49,7 +48,7 @@
                     </p>
                     <div class="pt-1">
                         <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#1B1E19] text-[13px] font-bold group-hover:bg-[#A8E832] transition-colors">
-                            <span>Baca Artikel Lengkap</span>
+                            <span>Baca artikel</span>
                             <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
                         </span>
                     </div>
@@ -67,12 +66,9 @@
                         <div class="aspect-[16/10] rounded-[18px] overflow-hidden bg-[#E6ECE0] mb-4">
                             <img src="{{ $a->cover_url }}" alt="{{ $a->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         </div>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold mb-2">
-                            Panduan {{ $namaSistem ?? 'DuREN' }}
-                        </span>
-                        <h3 class="font-bold text-[16.5px] text-[#1B1E19] leading-snug group-hover:text-[#2C502E] transition-colors line-clamp-2">
+                        <h2 class="font-bold text-[16.5px] text-[#1B1E19] leading-snug group-hover:text-[#2C502E] transition-colors line-clamp-2">
                             {{ $a->title }}
-                        </h3>
+                        </h2>
                         <p class="text-[12.5px] text-[#556052] mt-1.5 line-clamp-2">{{ $a->summary }}</p>
                     </div>
 
@@ -88,8 +84,10 @@
     @elseif(!$featuredArticle)
         <div class="glass-card p-12 text-center">
             <span class="material-symbols-outlined text-[40px] text-[#556052] mb-2">article</span>
-            <p class="font-bold text-[16px] text-[#1B1E19]">Artikel tidak ditemukan</p>
-            <p class="text-[13px] text-[#556052] mt-1">Coba kata kunci lain atau lihat semua panduan yang tersedia.</p>
+            <p class="font-bold text-[16px] text-[#1B1E19]">{{ request()->filled('search') ? 'Artikel tidak ditemukan' : 'Belum ada artikel' }}</p>
+            @if(request()->filled('search'))
+                <p class="text-[13px] text-[#556052] mt-1">Coba pakai kata kunci lain.</p>
+            @endif
         </div>
     @endif
 

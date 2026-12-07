@@ -23,7 +23,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 mb-3">
-                <span class="px-3.5 py-1 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">Panduan Resmi {{ $namaSistem ?? 'DuREN' }}</span>
                 <span class="text-[12.5px] font-medium text-[#556052]">
                     Diterbitkan {{ optional($article->published_at ?? $article->created_at)->format('d M Y') }}
                 </span>
@@ -47,10 +46,9 @@
         {{-- KANAN: Sidebar Artikel Terkait & CTA Katalog --}}
         <aside class="lg:col-span-4 space-y-5">
             <div class="glass-forest p-6">
-                <h2 class="font-extrabold text-[18px] text-white">Cari Durian Terbaik Hari Ini?</h2>
-                <p class="text-[13px] text-[#DCEAD0] mt-1.5 leading-relaxed">Lihat koleksi Montong Parigi, Musang King, Bawor, hingga Duri Hitam siap antar.</p>
-                <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/login') }}" class="pill-btn-lime w-full h-11 mt-4 text-[13px] inline-flex items-center justify-center gap-2">
-                    <span>Jelajahi Katalog</span>
+                <h2 class="font-extrabold text-[18px] text-white">Katalog durian</h2>
+                <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="pill-btn-lime w-full h-11 mt-4 text-[13px] inline-flex items-center justify-center gap-2">
+                    <span>Lihat durian</span>
                     <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
                 </a>
             </div>

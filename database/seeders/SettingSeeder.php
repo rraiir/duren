@@ -14,13 +14,13 @@ class SettingSeeder extends Seeder
     {
         $rawWhatsapp = env('DUREN_WA_ADMIN') ?: env('ADMIN_PHONE') ?: '62881081111833';
 
-        Setting::updateOrCreate(
+        Setting::firstOrCreate(
             ['id' => 1],
             [
                 'qris_image_path' => null,
                 'admin_whatsapp' => normalizePhoneNumber((string) $rawWhatsapp),
-                'warranty_text' => 'Klaim wajib disertai video unboxing tanpa dipotong dan diajukan maksimal 24 jam setelah durian diterima. Durian busuk atau tidak layak makan diganti atau direfund setelah Admin memeriksa video. Selisih kecil dari estimasi berat dan selera rasa (misalnya kurang manis) tidak dijamin.',
-                'shipping_rules_text' => 'Ongkir dikonfirmasi Admin lewat WhatsApp setelah pembayaran durian diterima, lalu dibayar terpisah sebelum pengiriman.',
+                'warranty_text' => 'Ajukan klaim maksimal 24 jam setelah durian tiba. Sertakan video saat membuka durian, dari awal sampai akhir tanpa potongan. Jika durian busuk atau tidak layak makan, admin akan memeriksa video sebelum mengganti buah atau mengembalikan uang. Selisih kecil berat dan selera rasa tidak masuk garansi.',
+                'shipping_rules_text' => 'Setelah pembayaran durian diterima, admin mengabari jumlah ongkir lewat WhatsApp. Bayar ongkir sebelum pesanan dikirim.',
                 'shipping_fee_deadline_days' => 2,
             ]
         );

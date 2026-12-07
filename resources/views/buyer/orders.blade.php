@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Riwayat & Pesanan Saya — DuREN')
+@section('title', 'Pesanan saya — DuREN')
 
 @section('content')
 @php
@@ -10,8 +10,7 @@
 @endphp
 
 <div class="mb-6">
-    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Riwayat Pesanan</h1>
-    <p class="text-[14px] text-[#556052] mt-1">Pantau status pengiriman durian, unggah bukti QRIS, dan tulis ulasan kesegaran.</p>
+    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Pesanan saya</h1>
 </div>
 
 {{-- FILTER PILLS STATUS --}}
@@ -37,7 +36,7 @@
                 @php
                     $itemCount = $o->orderItems->sum('quantity') ?: 1;
                     $firstProduct = $o->orderItems->first()?->product;
-                    $itemNames = $o->orderItems->map(fn ($it) => ($it->product->name ?? 'Durian') . ' ' . ($it->product->size ?? ''))->join(', ') ?: 'Durian Pilihan';
+                    $itemNames = $o->orderItems->map(fn ($it) => ($it->product->name ?? 'Durian') . ' ' . ($it->product?->formatted_weight ?? ''))->join(', ') ?: 'Durian';
                 @endphp
                 <article class="buyer-order-card glass-card glass-card-hover p-5 space-y-4" data-status="{{ $o->status }}">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[12px]">
@@ -93,10 +92,9 @@
         @else
             <div class="glass-card p-12 text-center">
                 <span class="material-symbols-outlined text-[46px] text-[#2C502E] mb-3">receipt_long</span>
-                <h2 class="text-[20px] font-bold text-[#1B1E19]">Belum Ada Riwayat Pesanan</h2>
-                <p class="text-[13.5px] text-[#556052] mt-1.5 mb-6">Anda belum membuat pesanan durian. Pilih durian terbaik di katalog untuk memulai.</p>
+                <h2 class="text-[20px] font-bold text-[#1B1E19] mb-4">Belum ada pesanan</h2>
                 <a href="{{ route('buyer.catalog') }}" class="pill-btn-dark h-11 px-6 text-[13.5px] inline-flex items-center gap-2">
-                    <span>Jelajahi Katalog Durian</span>
+                    <span>Lihat katalog</span>
                     <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
                 </a>
             </div>
@@ -108,7 +106,7 @@
         @if($activeOrder)
             <div class="glass-forest p-5 space-y-2.5">
                 <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#A8E832] text-[#1B1E19] text-[11px] font-extrabold">
-                    Pesanan Berjalan
+                    Pesanan aktif
                 </span>
                 <h2 class="font-extrabold text-[19px] text-white leading-snug">{{ $activeOrder->code }}</h2>
                 <div class="pt-0.5">
@@ -120,26 +118,25 @@
             </div>
 
             <div class="space-y-3 px-1">
-                <h3 class="font-bold text-[14.5px] text-[#1B1E19]">Ringkasan Perjalanan</h3>
+                <h3 class="font-bold text-[14.5px] text-[#1B1E19]">Status pengiriman</h3>
                 <div class="space-y-2.5 text-[12.5px]">
                     <div class="flex items-start gap-2.5">
                         <span class="w-2.5 h-2.5 mt-1 rounded-full bg-[#2C502E] shrink-0"></span>
                         <div>
-                            <p class="font-bold text-[#1B1E19]">Pesanan Tercatat</p>
+                            <p class="font-bold text-[#1B1E19]">Pesanan dibuat</p>
                             <p class="text-[#556052]">{{ $activeOrder->created_at?->format('d M Y, H:i') }} WIB</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-2.5">
                         <span class="w-2.5 h-2.5 mt-1 rounded-full {{ in_array($activeOrder->status, ['processing', 'shipped', 'completed']) ? 'bg-[#2C502E]' : 'bg-[#D7DDD0]' }} shrink-0"></span>
                         <div>
-                            <p class="font-bold text-[#1B1E19]">Sortir &amp; Pengemasan</p>
-                            <p class="text-[#556052]">Pemeriksaan kualitas kulit &amp; aroma</p>
+                            <p class="font-bold text-[#1B1E19]">Pesanan diproses</p>
                         </div>
                     </div>
                     <div class="flex items-start gap-2.5">
                         <span class="w-2.5 h-2.5 mt-1 rounded-full {{ in_array($activeOrder->status, ['shipped', 'completed']) ? 'bg-[#2C502E]' : 'bg-[#D7DDD0]' }} shrink-0"></span>
                         <div>
-                            <p class="font-bold text-[#1B1E19]">Menuju Alamat Anda</p>
+                            <p class="font-bold text-[#1B1E19]">Dikirim</p>
                             <p class="text-[#556052] line-clamp-2">{{ $activeOrder->shipping_address ?: 'Alamat pengiriman Anda' }}</p>
                         </div>
                     </div>
@@ -147,21 +144,18 @@
             </div>
 
             <a href="{{ route('buyer.orders.show', $activeOrder->code) }}" class="pill-btn-dark w-full h-11 text-[13px] flex items-center justify-center gap-1.5">
-                <span>Buka Detail {{ $activeOrder->code }}</span>
+                <span>Lihat pesanan</span>
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </a>
         @else
             <div class="glass-forest p-5 space-y-2.5">
-                <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#A8E832] text-[#1B1E19] text-[11px] font-extrabold">
-                    Panen Hari Ini
-                </span>
-                <h2 class="font-extrabold text-[19px] text-white leading-snug">Klaim Garansi Kesegaran DuREN</h2>
+                <h2 class="font-extrabold text-[19px] text-white leading-snug">Garansi durian</h2>
                 <p class="text-[12.5px] text-[#DCEAD0] leading-relaxed">
-                    Rekam video unboxing utuh saat durian tiba. Jika kualitas tidak sesuai, kami ganti buah baru.
+                    Rekam video saat membuka durian jika perlu mengajukan klaim.
                 </p>
             </div>
             <a href="{{ route('buyer.catalog') }}" class="pill-btn-dark w-full h-11 text-[13px] flex items-center justify-center gap-2">
-                <span>Belanja Durian Pilihan</span>
+                <span>Lihat katalog</span>
                 <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
             </a>
         @endif

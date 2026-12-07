@@ -1,6 +1,6 @@
 @props([
     'products' => collect(),
-    'badgeText' => 'Produk Pilihan',
+    'badgeText' => 'Katalog durian',
     'isBuyer' => false,
     'showQuickBuy' => false,
     'maxWidth' => 'max-w-[380px]',
@@ -19,7 +19,7 @@
         <div aria-hidden="true" class="pointer-events-none absolute top-2.5 inset-x-3.5 h-10 rounded-t-[26px] bg-[#8EAF7E] border border-white/50"></div>
 
         <div class="relative bg-[#2C502E] rounded-[30px] border border-[#A8E832]/40 shadow-[0_20px_42px_rgba(20,36,20,0.2)] overflow-hidden">
-            <div class="deck-track" tabindex="0" role="group" aria-label="Daftar produk {{ $badgeText }}">
+            <div class="deck-track" tabindex="0" role="group" aria-label="Daftar durian">
                 @foreach($slides as $idx => $p)
                     @php
                         $detailUrl = $isBuyer ? route('buyer.product.show', $p->id) : url('/login');
@@ -31,14 +31,14 @@
                                 <span aria-hidden="true" class="w-2 h-2 rounded-full bg-[#A8E832]"></span>
                                 <span>{{ $badgeText }}</span>
                             </span>
-                            <a href="{{ $detailUrl }}" aria-label="Buka detail {{ $p->name }} {{ $p->size }}" class="w-9 h-9 rounded-full bg-white text-[#1B1E19] flex items-center justify-center shadow-xs hover:scale-105 transition-transform">
+                            <a href="{{ $detailUrl }}" aria-label="Buka detail {{ $p->name }} {{ $p->formatted_weight }}" class="w-9 h-9 rounded-full bg-white text-[#1B1E19] flex items-center justify-center shadow-xs hover:scale-105 transition-transform">
                                 <span aria-hidden="true" class="material-symbols-outlined text-[18px]">north_east</span>
                             </a>
                         </div>
 
                         <div class="bg-[#F8FAF5] rounded-[22px] p-4">
                             <a href="{{ $detailUrl }}" class="block aspect-square rounded-[16px] overflow-hidden bg-[#F7F9F4]">
-                                <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->size }}"
+                                <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->formatted_weight }}"
                                      @if($idx === 0) fetchpriority="high" loading="eager" @else fetchpriority="low" loading="lazy" @endif
                                      decoding="async"
                                      class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300">
@@ -47,7 +47,7 @@
                             <div class="mt-4">
                                 <div class="flex items-center justify-between gap-2 mb-1">
                                     <span class="text-[11.5px] font-bold text-[#2C502E] bg-[#DCEAD0] px-2.5 py-0.5 rounded-full">
-                                        Uk. {{ $p->size }} • {{ $p->formatted_weight }}
+                                        {{ $p->formatted_weight }}
                                     </span>
                                     <span class="text-[12px] font-semibold text-[#556052]">
                                         {{ $p->isPreorder() ? 'Kuota: ' . $p->stock : 'Stok: ' . $p->stock }}
@@ -60,14 +60,15 @@
                                     </a>
                                     <span class="font-extrabold text-[16.5px] text-[#2C502E] shrink-0">{{ numberToRupiah($p->price) }}</span>
                                 </div>
+                                <p class="text-[11.5px] text-[#556052]">{{ numberToRupiah($p->price_per_kg) }} / kg</p>
 
                                 @if($showQuickBuy)
-                                    <p class="text-[12px] text-[#556052] mt-1 line-clamp-2 min-h-[34px]">
-                                        {{ $p->description ?: 'Durian utuh matang pohon pilihan dengan daging tebal creamy.' }}
-                                    </p>
+                                    @if($p->description)
+                                        <p class="text-[12px] text-[#556052] mt-1 line-clamp-2">{{ $p->description }}</p>
+                                    @endif
                                     @if($p->stock > 0)
                                         <a href="{{ $checkoutUrl }}" class="pill-btn-dark w-full h-11 mt-3.5 text-[13px] inline-flex items-center justify-center gap-1.5">
-                                            <span>Pesan Cepat</span>
+                                            <span>Pesan</span>
                                             <span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_forward</span>
                                         </a>
                                     @endif
@@ -90,10 +91,10 @@
                 <span aria-hidden="true" class="material-symbols-outlined text-[17px]">chevron_left</span>
             </button>
 
-            <nav class="flex items-center" aria-label="Pilih produk sorotan">
+            <nav class="flex items-center" aria-label="Pilih durian">
                 @foreach($slides as $idx => $p)
                     <button type="button" data-deck-dot="{{ $idx }}"
-                            aria-label="Tampilkan {{ $p->name }} {{ $p->size }}"
+                            aria-label="Tampilkan {{ $p->name }} {{ $p->formatted_weight }}"
                             @if($idx === 0) aria-current="true" @endif
                             class="deck-dot min-w-6 min-h-6 flex items-center justify-center cursor-pointer group">
                         <span class="deck-dot-pill block h-2 rounded-full transition-all duration-200 {{ $idx === 0 ? 'w-6 bg-[#2C502E]' : 'w-2 bg-[#C5D2BE] group-hover:bg-[#8EAF7E]' }}"></span>

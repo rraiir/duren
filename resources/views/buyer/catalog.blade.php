@@ -1,11 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Jelajah Katalog Durian — DuREN')
+@section('title', 'Katalog durian — DuREN')
 
 @section('content')
 @php
-    $currentType = request('type');
-    $deckProducts = $products->where('stock', '>', 0)->values();
+    $deckProducts = $products->where('stock', '>', 0)->unique('category_id')->values();
     if ($deckProducts->isEmpty()) {
         $deckProducts = $products->values();
     }
@@ -15,28 +14,27 @@
 {{-- HEADER STOREFRONT --}}
 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
     <div>
-        <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Durian Pilihan untuk Anda</h1>
-        <p class="text-[14px] text-[#556052] mt-1">Pilih varietas durian utuh matang pohon. Klik kartu untuk melihat detail &amp; ajukan tawar harga.</p>
+        <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Durian yang tersedia</h1>
+        <p class="text-[13.5px] text-[#556052] mt-1">Semua buah sudah ditimbang. Harga akhir tercantum di setiap buah.</p>
     </div>
 
     <a href="{{ route('buyer.rules') }}" class="pill-btn-glass h-10 px-4 text-[12.5px] text-[#2C502E] inline-flex items-center gap-1.5 self-start lg:self-auto shrink-0">
         <span class="material-symbols-outlined text-[17px]">verified_user</span>
-        <span>Aturan &amp; Garansi Pembelian</span>
+        <span>Aturan &amp; garansi</span>
     </a>
 </div>
 
 {{-- SEARCH & FILTER PILL STRIP --}}
 <search class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 mb-7">
     <nav aria-label="Filter jenis durian" class="flex flex-wrap items-center gap-2" id="filter-chips">
-        <a href="{{ route('buyer.catalog') }}" @if(empty($currentType)) aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ empty($currentType) ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
-            Semua ({{ $products->count() }})
+        <a href="{{ route('buyer.catalog') }}" @if(!$selectedCategory) aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ !$selectedCategory ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
+            Semua ({{ $categories->sum('products_count') }})
         </a>
-        <a href="{{ route('buyer.catalog', ['type' => 'ready']) }}" @if($currentType === 'ready') aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ $currentType === 'ready' ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
-            Ready Stock
-        </a>
-        <a href="{{ route('buyer.catalog', ['type' => 'preorder']) }}" @if($currentType === 'preorder') aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ $currentType === 'preorder' ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
-            Pre-Order
-        </a>
+        @foreach($categories as $category)
+            <a href="{{ route('buyer.catalog', ['category' => $category->slug]) }}" @if($selectedCategory?->id === $category->id) aria-current="page" @endif class="catalog-filter-btn px-4 py-2 rounded-full text-[13px] transition-all {{ $selectedCategory?->id === $category->id ? 'bg-[#1B1E19] text-white font-bold shadow-xs' : 'pill-btn-glass font-semibold' }}">
+                {{ $category->name }} ({{ $category->products_count }})
+            </a>
+        @endforeach
     </nav>
 
     <div class="relative w-full md:w-[300px]">
@@ -54,7 +52,7 @@
         <aside class="lg:col-span-4 lg:sticky lg:top-28">
             <x-product-deck
                 :products="$deckProducts"
-                badgeText="Rekomendasi Hari Ini"
+                badgeText="Lihat varian"
                 :isBuyer="true"
                 :showQuickBuy="true"
                 maxWidth="max-w-none"
@@ -65,16 +63,16 @@
     {{-- KANAN (8 COLS): DAFTAR KATALOG KACA HORIZONTAL --}}
     <div class="{{ $spotlight ? 'lg:col-span-8' : 'lg:col-span-12' }} space-y-4" id="catalog-grid">
         <div class="flex items-center justify-between px-1">
-            <h2 class="font-bold text-[15px] text-[#1B1E19]">Daftar Lengkap Katalog ({{ $products->count() }} Varian)</h2>
-            <span class="text-[11.5px] font-semibold text-[#2C502E] bg-[#DCEAD0] px-3 py-1 rounded-full">Harga Per Buah Utuh</span>
+            <h2 class="font-bold text-[15px] text-[#1B1E19]">Daftar durian</h2>
+            <span class="text-[11.5px] font-semibold text-[#2C502E] bg-[#DCEAD0] px-3 py-1 rounded-full">Harga sesuai berat timbang</span>
         </div>
 
         @forelse ($products as $p)
             <article class="catalog-card glass-card glass-card-hover p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 {{ $p->stock == 0 ? 'opacity-70' : '' }}"
-                     data-id="{{ $p->id }}" data-name="{{ $p->name }} {{ $p->size }}" data-type="{{ $p->type }}">
+                     data-id="{{ $p->id }}" data-name="{{ $p->name }} {{ $p->formatted_weight }}" data-type="{{ $p->type }}">
                 {{-- Thumbnail Foto Asli --}}
                 <a href="{{ route('buyer.product.show', $p->id) }}" class="w-full sm:w-[122px] h-[160px] sm:h-[122px] rounded-[20px] glass-card-inset overflow-hidden shrink-0 block">
-                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->size }}" loading="lazy" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->formatted_weight }}" loading="lazy" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
                 </a>
 
                 {{-- Detail Kiri-Tengah --}}
@@ -82,7 +80,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <x-badge-status :type="$p->type" />
                         <span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-[#D7DDD0] text-[11px] font-bold text-[#1B1E19]">
-                            Uk. {{ $p->size }} ({{ $p->formatted_weight }})
+                            {{ $p->formatted_weight }} • {{ numberToRupiah($p->price_per_kg) }} / kg
                         </span>
                         @if ($p->stock == 0)
                             <span class="px-2.5 py-0.5 rounded-full bg-[#FEE4E2] text-[#B42318] text-[11px] font-bold">Habis</span>
@@ -95,13 +93,13 @@
 
                     <h3 class="font-extrabold text-[18px] text-[#1B1E19] truncate">
                         <a href="{{ route('buyer.product.show', $p->id) }}" class="hover:text-[#2C502E] transition-colors">
-                            {{ $p->name }} {{ $p->size }}
+                            {{ $p->name }}
                         </a>
                     </h3>
 
-                    <p class="text-[13px] text-[#556052] line-clamp-1">
-                        {{ $p->description ?: 'Durian utuh matang pohon pilihan dengan aroma semerbak.' }}
-                    </p>
+                    @if($p->description)
+                        <p class="text-[13px] text-[#556052] line-clamp-1">{{ $p->description }}</p>
+                    @endif
 
                     <div class="flex flex-wrap items-center gap-3 pt-0.5 text-[12px]">
                         <span class="inline-flex items-center gap-1 font-bold text-[#1B1E19]">
@@ -109,17 +107,13 @@
                             {{ number_format($p->average_rating, 1) }}
                             <span class="font-normal text-[#556052]">({{ $p->review_count }})</span>
                         </span>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold">
-                            <span class="material-symbols-outlined text-[13px]">handshake</span>
-                            Bisa Tawar Harga
-                        </span>
                     </div>
                 </div>
 
                 {{-- Kanan: Harga + Aksi Pil --}}
                 <div class="flex sm:flex-col items-center sm:items-end justify-between gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D7DDD0]/70 shrink-0">
                     <div class="text-left sm:text-right">
-                        <span class="text-[11px] font-semibold text-[#556052] block">Harga Utuh</span>
+                        <span class="text-[11px] font-semibold text-[#556052] block">Harga buah ini</span>
                         <span class="text-[19px] font-extrabold text-[#1B1E19]">{{ numberToRupiah($p->price) }}</span>
                     </div>
 
@@ -129,7 +123,7 @@
                                 @csrf
                                 <input type="hidden" name="product_id" value="{{ $p->id }}">
                                 <input type="hidden" name="quantity" value="1">
-                                <button type="submit" aria-label="Tambah {{ $p->name }} {{ $p->size }} ke keranjang" title="Tambah ke Keranjang"
+                                <button type="submit" aria-label="Tambah {{ $p->name }} {{ $p->formatted_weight }} ke keranjang" title="Tambah ke Keranjang"
                                         class="pill-btn-glass w-10 h-10 flex items-center justify-center text-[#2C502E] cursor-pointer">
                                     <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                                 </button>
@@ -153,9 +147,13 @@
             </article>
         @empty
             <div class="glass-card p-12 text-center text-[#556052]">
-                Tidak ada varian durian yang tersedia untuk filter ini.
+            {{ $selectedCategory ? 'Belum ada buah ' . $selectedCategory->name . ' yang tersedia.' : 'Belum ada durian yang tersedia.' }}
             </div>
         @endforelse
+
+        @if($products->hasPages())
+            <div class="pt-3">{{ $products->links() }}</div>
+        @endif
     </div>
 </div>
 @endsection

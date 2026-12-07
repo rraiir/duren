@@ -8,8 +8,6 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
-use Database\Seeders\CategorySeeder;
-use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -47,18 +45,6 @@ class CategoryManagementTest extends TestCase
     public function test_update_category_request_extends_store_category_request(): void
     {
         $this->assertTrue(is_subclass_of(UpdateCategoryRequest::class, StoreCategoryRequest::class));
-    }
-
-    public function test_seeded_products_all_belong_to_a_category(): void
-    {
-        $this->seed([CategorySeeder::class, ProductSeeder::class]);
-
-        $this->assertSame(3, Category::count());
-        $this->assertSame(8, Product::count());
-        $this->assertSame(0, Product::whereNull('category_id')->count());
-
-        $montong = Category::where('slug', 'durian-montong')->firstOrFail();
-        $this->assertSame(2, $montong->products()->count());
     }
 
     public function test_non_admin_cannot_access_admin_category_routes(): void
@@ -106,6 +92,7 @@ class CategoryManagementTest extends TestCase
         $storeRes = $this->actingAs($admin)->post(route('admin.categories.store'), [
             'name' => 'Durian Organik Pilihan',
             'slug' => '',
+            'price_per_kg' => '30.000',
             'description' => 'Hasil kebun organik tanpa karbit.',
         ]);
         $storeRes->assertRedirect(route('admin.categories.index'));
@@ -117,6 +104,7 @@ class CategoryManagementTest extends TestCase
         $updateRes = $this->actingAs($admin)->put(route('admin.categories.update', $created), [
             'name' => 'Durian Organik Super',
             'slug' => 'durian-organik-pilihan',
+            'price_per_kg' => '35.000',
             'description' => 'Deskripsi diperbarui.',
         ]);
         $updateRes->assertRedirect(route('admin.categories.index'));
@@ -179,29 +167,21 @@ class CategoryManagementTest extends TestCase
 
         // Missing category_id fails validation
         $badRes = $this->actingAs($admin)->post(route('admin.durian.store'), [
-            'name' => 'Montong Baru',
             'size' => 'M',
             'est_weight_gram' => 2200,
-            'price' => '210.000',
-            'stock' => 7,
-            'type' => 'ready',
         ]);
         $badRes->assertSessionHasErrors('category_id');
 
         // Valid category_id creates product linked to category
         $goodRes = $this->actingAs($admin)->post(route('admin.durian.store'), [
             'category_id' => $category->id,
-            'name' => 'Montong Baru',
             'size' => 'M',
             'est_weight_gram' => 2200,
-            'price' => '210.000',
-            'stock' => 7,
-            'type' => 'ready',
             'is_active' => '1',
         ]);
         $goodRes->assertRedirect(route('admin.durian.index'));
         $this->assertDatabaseHas('products', [
-            'name' => 'Montong Baru',
+            'name' => 'Durian Montong',
             'category_id' => $category->id,
         ]);
 
@@ -210,5 +190,38 @@ class CategoryManagementTest extends TestCase
         $durianPage->assertStatus(200);
         $durianPage->assertSee('Durian Montong');
         $durianPage->assertSee('Kategori Durian');
+    }
+
+    public function test_category_rate_update_reprices_unsold_weighed_fruit(): void
+    {
+        $admin = $this->createAdmin();
+        $category = Category::create([
+            'name' => 'Musang King',
+            'slug' => 'musang-king',
+            'price_per_kg' => 150000,
+        ]);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => $category->name,
+            'size' => 'M',
+            'est_weight_gram' => 1650,
+            'price_per_kg' => 150000,
+            'price' => 247500,
+            'stock' => 1,
+            'type' => Product::TYPE_READY,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->put(route('admin.categories.update', $category), [
+            'name' => 'Musang King',
+            'slug' => 'musang-king',
+            'price_per_kg' => '175.000',
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'price_per_kg' => 175000,
+            'price' => 288750,
+        ]);
     }
 }

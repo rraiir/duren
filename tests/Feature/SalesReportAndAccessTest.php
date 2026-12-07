@@ -265,7 +265,7 @@ class SalesReportAndAccessTest extends TestCase
         $allRes->assertSee('4 Buah');
         $allRes->assertSee('4 Transaksi');
         $allRes->assertSee('DRN-REP-OLD');
-        $allRes->assertSeeInOrder(['Montong Parigi (L)', 'Musang King (M)']);
+        $allRes->assertSeeInOrder(['Montong Parigi (3.200 gr)', 'Musang King (1.800 gr)']);
 
         // 30 hari terakhir: DRN-REP-OLD tidak ikut terhitung
         $days30Res = $this->actingAs($admin)->get(route('admin.reports', ['period' => '30days']));

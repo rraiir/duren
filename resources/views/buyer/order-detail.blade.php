@@ -44,8 +44,8 @@
     <div role="alert" class="mb-6 p-4 rounded-[20px] bg-[#FEE4E2]/90 border border-white text-[#912018] flex items-start gap-3 text-[13.5px]">
         <span class="material-symbols-outlined text-[#B42318] text-[22px] shrink-0">warning</span>
         <div>
-            <p class="font-bold">Bukti Pembayaran Ditolak Admin</p>
-            <p>{{ $order->reject_reason }}. Silakan unggah ulang bukti transfer yang valid.</p>
+            <p class="font-bold">Bukti bayar ditolak</p>
+            <p>{{ $order->reject_reason }}. Unggah bukti bayar yang baru.</p>
         </div>
     </div>
 @endif
@@ -54,8 +54,8 @@
     <div class="mb-6 p-5 rounded-[22px] bg-[#FFF3C9]/90 border border-white flex items-start gap-3.5 text-[#5C4A12]">
         <span class="material-symbols-outlined text-[#695212] text-[24px] shrink-0 mt-0.5">hourglass_top</span>
         <div class="text-[13.5px] leading-relaxed">
-            <p class="font-bold text-[#1B1E19]">Tawaran Harga Sedang Ditinjau Admin</p>
-            <p class="mt-0.5">Penawaran Anda sebesar <strong>{{ numberToRupiah($orderTotal) }}</strong> menunggu persetujuan. Setelah disetujui, tagihan QRIS akan terbuka otomatis.</p>
+            <p class="font-bold text-[#1B1E19]">Tawaran menunggu persetujuan</p>
+            <p class="mt-0.5">Bayar <strong>{{ numberToRupiah($orderTotal) }}</strong> lewat QRIS setelah admin menyetujui tawaran.</p>
         </div>
     </div>
 @endif
@@ -65,7 +65,7 @@
     <div class="lg:col-span-8 space-y-5">
         {{-- Tracker Alur Status --}}
         <div class="glass-card p-6">
-            <h2 class="font-bold text-[17px] text-[#1B1E19] mb-5">Alur Status Pesanan</h2>
+            <h2 class="font-bold text-[17px] text-[#1B1E19] mb-5">Status pesanan</h2>
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 text-center">
                 @foreach($steps as $s)
                     <div class="flex flex-col items-center gap-1.5">
@@ -88,14 +88,14 @@
                             <img src="{{ $item->product ? $item->product->photo_url : asset('images/showcase-durian.jpg') }}" alt="{{ $item->product->name ?? 'Durian' }}"
                                  class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
                             <div class="min-w-0">
-                                <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} ({{ $item->product->size ?? '-' }}) × {{ $item->quantity }}</p>
-                                <p class="text-[12px] text-[#556052]">Est. {{ $item->product?->formatted_weight ?? '2,5 kg' }} / buah</p>
+                                <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} ({{ $item->product?->formatted_weight ?? 'berat tidak tersedia' }}) × {{ $item->quantity }}</p>
+                                <p class="text-[12px] text-[#556052]">Berat timbang {{ $item->product?->formatted_weight ?? '—' }}</p>
                             </div>
                         </div>
                         <span class="font-extrabold text-[15.5px] text-[#1B1E19] shrink-0">{{ numberToRupiah($item->price_at_purchase * $item->quantity) }}</span>
                     </div>
                 @empty
-                    <p class="text-[13.5px] text-[#556052]">Belum ada item tercatat.</p>
+                    <p class="text-[13.5px] text-[#556052]">Belum ada barang di pesanan ini.</p>
                 @endforelse
             </div>
         </div>
@@ -127,7 +127,7 @@
         @if ($orderStatus === 'completed' || $hasReview)
             <div class="glass-card p-6">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-bold text-[17px] text-[#1B1E19]">Ulasan Kualitas Durian</h2>
+                    <h2 class="font-bold text-[17px] text-[#1B1E19]">Ulasan durian</h2>
                     <span class="px-3 py-1 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11.5px] font-bold">
                         {{ $hasReview ? 'Sudah Diulas' : 'Tulis Ulasan' }}
                     </span>
@@ -145,7 +145,7 @@
                     <form action="{{ route('buyer.review.store', $displayCode) }}" method="POST" class="space-y-4">
                         @csrf
                         <fieldset>
-                            <legend class="block text-[13px] font-bold text-[#1B1E19] mb-2">Rating Kualitas Durian</legend>
+                            <legend class="block text-[13px] font-bold text-[#1B1E19] mb-2">Nilai durian</legend>
                             <div class="flex items-center gap-2" id="star-rating-container">
                                 @for ($i = 1; $i <= 5; $i++)
                                     <button type="button" class="star-btn text-[#D4A017] hover:scale-110 transition-transform cursor-pointer" data-val="{{ $i }}" aria-label="Beri {{ $i }} bintang" aria-pressed="{{ $i === 5 ? 'true' : 'false' }}">

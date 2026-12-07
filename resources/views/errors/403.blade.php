@@ -35,7 +35,7 @@
                 </a>
                 @auth
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('buyer.catalog') }}" class="glass-nav-admin px-4 py-2 rounded-full text-[12.5px] font-semibold">
-                        {{ auth()->user()->isAdmin() ? 'Portal Admin' : 'Katalog Toko' }}
+                        {{ auth()->user()->isAdmin() ? 'Admin' : 'Katalog' }}
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="glass-nav-pill-active px-4 py-2 rounded-full text-[12.5px] font-bold">
@@ -75,7 +75,7 @@
                     @if(auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="pill-btn-dark h-11 px-6 text-[13.5px] inline-flex items-center gap-2">
                             <span aria-hidden="true" class="material-symbols-outlined text-[18px]">space_dashboard</span>
-                            <span>Kembali ke Portal Admin</span>
+                            <span>Kembali ke halaman admin</span>
                         </a>
                     @elseif(auth()->user()->isBuyer())
                         <a href="{{ route('buyer.catalog') }}" class="pill-btn-dark h-11 px-6 text-[13.5px] inline-flex items-center gap-2">

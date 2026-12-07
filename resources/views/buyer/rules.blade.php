@@ -5,7 +5,7 @@
 @section('content')
 <div class="mb-7">
     <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Aturan &amp; Garansi</h1>
-    <p class="text-[14px] text-[#556052] mt-1">Ketentuan pemesanan durian utuh, batas bayar QRIS, pengiriman, dan klaim penggantian.</p>
+    <p class="text-[14px] text-[#556052] mt-1">Cara bayar, aturan pengiriman, dan syarat klaim.</p>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -15,7 +15,7 @@
         </div>
         <h2 class="text-[18px] font-bold text-[#1B1E19] mb-2">1. Pemesanan &amp; Tawar Harga</h2>
         <p class="text-[13.5px] text-[#3E473B] leading-relaxed">
-            Pembeli dapat memesan durian <strong>Ready Stock</strong> maupun <strong>Pre-Order</strong>, serta mengajukan tawar harga di halaman detail varian. Untuk pesanan dengan penawaran harga, tagihan QRIS dibuka setelah Admin menyetujui tawaran Anda.
+            Setiap durian yang tampil sudah ditimbang dan dijual utuh. Harga buah dihitung dari tarif per kilogram dan beratnya. Pembeli juga dapat mengajukan tawar harga di halaman detail; tagihan QRIS dibuka setelah Admin menyetujui tawaran.
         </p>
     </div>
 
@@ -25,7 +25,7 @@
         </div>
         <h2 class="text-[18px] font-bold text-[#1B1E19] mb-2">2. Batas Pembayaran QRIS</h2>
         <p class="text-[13.5px] text-[#3E473B] leading-relaxed">
-            Pembayaran menggunakan QRIS resmi toko berlaku selama <strong>{{ $payDeadlineMinutes }} menit</strong> sejak tagihan dibuka. Pembeli dapat mengunggah bukti bayar maksimal {{ \App\Models\Order::MAX_PROOF_UPLOADS }} kali untuk diverifikasi manual oleh Admin.
+            Bayar lewat QRIS dalam <strong>{{ $payDeadlineMinutes }} menit</strong> setelah tagihan tersedia. Pembeli dapat mengunggah bukti bayar maksimal {{ \App\Models\Order::MAX_PROOF_UPLOADS }} kali untuk diverifikasi manual oleh Admin.
         </p>
     </div>
 
@@ -41,7 +41,7 @@
         <div class="w-12 h-12 rounded-[16px] bg-[#A8E832] flex items-center justify-center text-[#1B1E19] mb-4">
             <span class="material-symbols-outlined text-[24px]">verified_user</span>
         </div>
-        <h2 class="text-[18px] font-bold text-white mb-2">4. Garansi Video Unboxing</h2>
+        <h2 class="text-[18px] font-bold text-white mb-2">4. Klaim garansi</h2>
         <p class="text-[13.5px] text-[#DCEAD0] leading-relaxed whitespace-pre-line">{{ $setting->warranty_text ?? 'Klaim wajib disertai video unboxing tanpa dipotong dan diajukan maksimal 24 jam setelah durian diterima.' }}</p>
     </div>
 </div>

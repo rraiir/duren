@@ -21,13 +21,14 @@ Kami mengerjakan proyek ini bertiga. Setiap anggota bertanggung jawab pada bagia
 ### 3 Data Master
 
 1. **M1 — Durian (`products` / `ProductController`)**
-   - Admin bisa menambah, melihat, mengubah, dan menghapus data durian lewat resource controller (`index`, `store`, `update`, `destroy`). Ada juga aksi `toggleStatus` untuk mengaktifkan atau menonaktifkan produk.
-   - Produk terhubung ke kategori lewat relasi `belongsTo`. Produk juga berhubungan dengan `OrderItem`, `CartItem`, dan `Review` lewat relasi `hasMany`.
-   - Daftar produk bisa difilter berdasarkan status (`ready`, `preorder`, `inactive`), dicari dengan `whereLike()`, dan dibuka per 8 produk. Data divalidasi oleh `StoreProductRequest` dan `UpdateProductRequest`. Produk yang sudah dipakai di `order_items` atau `cart_items` tidak bisa dihapus.
+   - Satu baris produk mewakili satu buah durian fisik yang sudah ditimbang. Admin memilih kategori, lalu memasukkan berat aktual dalam gram.
+   - Harga buah dihitung otomatis dengan rumus `tarif per kg × berat gram ÷ 1.000`, dibulatkan ke rupiah terdekat. Produk menyimpan tarif per kg sebagai snapshot dan jumlah stoknya satu buah.
+   - Produk terhubung ke kategori lewat relasi `belongsTo`, serta ke `OrderItem`, `CartItem`, dan `Review` lewat relasi `hasMany`. Admin dapat mengelola, mencari, dan memfilter produk. Produk yang sudah masuk pesanan tidak dapat diubah; produk yang masih terikat keranjang atau pesanan tidak dapat dihapus.
+   - Produk lama harus ditimbang dan disimpan ulang oleh admin sebelum bisa dijual. Sistem menyembunyikan produk lama yang beratnya belum dikonfirmasi.
 2. **M2 — Kategori Durian (`categories` / `CategoryController`)**
-   - Admin bisa menambah, melihat, mengubah, dan menghapus kategori melalui resource controller (`index`, `store`, `update`, `destroy`).
-   - Satu kategori bisa memiliki beberapa produk melalui relasi `hasMany` ke `Product` (`products`).
-   - Sistem membuat `slug` unik secara otomatis. Kategori bisa dicari berdasarkan nama atau slug, dan daftar menampilkan 10 kategori per halaman. Data divalidasi oleh `StoreCategoryRequest` dan `UpdateCategoryRequest`. Kategori yang masih dipakai produk tidak bisa dihapus.
+   - Kategori mewakili jenis durian dan menyimpan tarif harga per kg. Admin mengatur tarif satu kali untuk tiap jenis.
+   - Satu kategori memiliki banyak buah melalui relasi `hasMany` ke `Product` (`products`). Perubahan tarif memperbarui harga buah terkonfirmasi yang belum masuk pesanan; harga pesanan yang sudah dibuat tetap memakai snapshot transaksi.
+   - Sistem membuat `slug` unik secara otomatis. Kategori dapat dicari dan dikelola lewat halaman admin. Kategori yang masih dipakai produk tidak dapat dihapus.
 3. **M3 — Artikel Edukasi (`articles` / `ArticleController`)**
    - Admin bisa menambah, melihat, mengubah, dan menghapus artikel melalui resource controller (`index`, `store`, `update`, `destroy`).
    - Artikel dapat memakai gambar sampul yang disimpan di `public/covers`, lalu ditandai sebagai `terbit` atau `draft`. Admin bisa mencari artikel dengan `whereLike()` dan melihat 8 artikel per halaman. Data divalidasi oleh `StoreArticleRequest` dan `UpdateArticleRequest`.
@@ -99,6 +100,7 @@ erDiagram
         varchar name
         varchar slug UK
         text description
+        integer price_per_kg
         timestamp created_at
         timestamp updated_at
     }
@@ -110,11 +112,13 @@ erDiagram
         varchar size
         integer est_weight_gram
         integer price
+        integer price_per_kg
         integer stock
         varchar type
         varchar eta_text
         text description
         boolean is_active
+        boolean is_weight_confirmed
         timestamp created_at
         timestamp updated_at
     }
@@ -242,7 +246,7 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
 - Port `8080` untuk web dan port `5432` untuk PostgreSQL harus tersedia.
 
 ### Opsi B: Lingkungan Lokal Tanpa Docker
-- PHP 8.3 atau lebih baru (disarankan PHP 8.4+) dengan ekstensi `pdo_pgsql` dan `pgsql` aktif.
+- PHP 8.3 atau lebih baru (disarankan PHP 8.4+) dengan ekstensi `pdo_pgsql`, `pgsql`, dan `gd` aktif.
 - Composer.
 - Node.js dan npm.
 - PostgreSQL 16 atau lebih baru, biasanya berjalan di port `5432`.
@@ -258,7 +262,7 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
    cp .env.example .env
    npm install && npm run build
    ```
-   Perintah pertama menyalin contoh konfigurasi ke `.env`. Perintah kedua memasang paket tampilan dan menyiapkan aset agar bisa dipakai aplikasi. `.env.example` sudah berisi akun admin demo; ganti kredensialnya jika aplikasi akan dipakai di luar demo.
+   Perintah pertama menyalin contoh konfigurasi ke `.env`. Perintah kedua memasang paket tampilan dan menyiapkan aset agar bisa dipakai aplikasi. Isi `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder.
 
 2. **Bangun dan jalankan seluruh container (`app`, `web`, `db`):**
    ```bash
@@ -274,7 +278,7 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
    docker compose exec app php artisan migrate --seed
    docker compose exec app chmod -R 777 storage bootstrap/cache
    ```
-   `composer install` memasang paket PHP. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan folder file publik ke folder penyimpanan Laravel, dan `migrate --seed` membuat tabel sekaligus mengisi data demo. Perintah terakhir memberi akses tulis ke folder penyimpanan dan cache.
+   `composer install` memasang paket PHP. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan folder file publik ke folder penyimpanan Laravel, dan `migrate --seed` membuat tabel serta mengisi data demo. `chmod` memberi akses tulis ke folder penyimpanan dan cache.
 
 4. **Jalankan tes dan pastikan container aktif:**
    ```bash
@@ -298,14 +302,14 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
 2. **Siapkan konfigurasi, paket, dan data awal:**
    ```bash
    cp .env.example .env
-   # Sesuaikan DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, dan DB_PASSWORD di .env
+   # Isi ADMIN_PASSWORD dan sesuaikan koneksi database di .env
    composer install
    npm install && npm run build
    php artisan key:generate
    php artisan storage:link
    php artisan migrate --seed
    ```
-   Setelah menyalin `.env.example`, isi koneksi database sesuai PostgreSQL di komputer Anda. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan file publik ke penyimpanan Laravel, dan `migrate --seed` membuat tabel beserta data demo.
+   Setelah menyalin `.env.example`, isi `ADMIN_PASSWORD` dan koneksi PostgreSQL sesuai komputer Anda. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan file publik ke penyimpanan Laravel, dan `migrate --seed` membuat tabel serta mengisi data demo.
 
 3. **Tes dan jalankan aplikasi:**
    ```bash
@@ -316,14 +320,13 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
 
 ---
 
-## Daftar Akun Seeder Demo
+## Akun demo
 
-Setelah Anda menjalankan `php artisan migrate --seed` (atau `migrate:fresh --seed`), akun demo berikut bisa dipakai untuk masuk:
+Isi `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder: `docker compose exec app php artisan migrate --seed` untuk Docker, atau `php artisan migrate --seed` untuk lingkungan lokal.
+Seeder otomatis membuat 3 akun, 6 kategori durian, 12 buah contoh yang sudah ditimbang, dan 3 artikel. Berat buah di seeder hanya contoh; admin perlu memasukkan berat hasil timbangan aktual untuk stok nyata. Seeder tidak membuat pesanan demo.
 
-| Peran | Nama | Nomor WhatsApp (Login) | Password | Sumber Seeder |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin** | `rrai` | `62881081111833` | `durenadmin123` | `AdminSeeder` (`ADMIN_PHONE` / `ADMIN_PASSWORD`) |
-| **Pembeli 1** | `Siti Rahmawati` | `6281234567890` | `pembeli123` | `BuyerSeeder` |
-| **Pembeli 2** | `Budi Santoso` | `6285678901234` | `pembeli123` | `BuyerSeeder` |
-
-Kredensial admin berasal dari `.env.example`. Sebelum memakai aplikasi untuk keperluan selain demo, ganti `ADMIN_PHONE` dan `ADMIN_PASSWORD` di `.env`.
+| Peran | Nama | Nomor WhatsApp | Password |
+| :--- | :--- | :--- | :--- |
+| Admin | Rai Valdi | `0881081111833` | Nilai `ADMIN_PASSWORD` di `.env` |
+| Pembeli | Fikri | `088122223333` | `12345678` |
+| Pembeli | Naufal | `088222223333` | `123456789` |

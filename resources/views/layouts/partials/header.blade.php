@@ -13,13 +13,13 @@
         @if(auth()->check() && auth()->user()->isBuyer())
             <nav aria-label="Navigasi pembeli" class="hidden md:flex items-center gap-2">
                 <a href="{{ route('buyer.catalog') }}" @if(request()->is('katalog*')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13px] transition-all {{ request()->is('katalog*') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
-                    Jelajah
+                    Katalog
                 </a>
                 <a href="{{ route('buyer.orders') }}" @if(request()->is('pesanan*')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13px] transition-all {{ request()->is('pesanan*') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
                     Riwayat
                 </a>
                 <a href="{{ route('articles.index') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13px] transition-all {{ request()->is('artikel*') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
-                    Edukasi
+                    Artikel
                 </a>
                 <a href="{{ route('buyer.rules') }}" @if(request()->is('aturan-garansi*')) aria-current="page" @endif class="px-[16px] py-[8px] rounded-full text-[13px] transition-all {{ request()->is('aturan-garansi*') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
                     Garansi
@@ -38,7 +38,9 @@
             @endif
 
             <a href="{{ route('buyer.profile') }}" @if(request()->is('profil*')) aria-current="page" @endif class="glass-nav-admin pl-1.5 pr-3 py-1 rounded-full flex items-center gap-2 text-[12.5px] font-semibold" title="Akun Saya">
-                <img src="{{ asset('images/avatar-buyer.jpg') }}" alt="{{ auth()->user()->name ?? 'Pembeli' }}" class="w-7 h-7 rounded-full object-cover border border-white/85 shrink-0">
+                <span aria-hidden="true" class="w-7 h-7 inline-flex items-center justify-center rounded-full bg-[#DCEAD0] text-[#2C502E] shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">person</span>
+                </span>
                 <span class="hidden lg:inline max-w-[110px] truncate">{{ auth()->user()->name ?? 'Akun' }}</span>
             </a>
 
@@ -60,13 +62,13 @@
 
     @if(auth()->check() && auth()->user()->isBuyer())
         <nav id="buyer-mobile-menu" popover="auto" aria-label="Menu navigasi mobile pembeli" class="glass-popover-nav text-white space-y-1.5">
-            <a href="{{ route('buyer.catalog') }}" @if(request()->is('katalog*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('katalog*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Jelajah Katalog</a>
+            <a href="{{ route('buyer.catalog') }}" @if(request()->is('katalog*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('katalog*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Katalog</a>
             <a href="{{ route('buyer.cart') }}" @if(request()->is('keranjang*')) aria-current="page" @endif class="flex items-center justify-between px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('keranjang*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">
                 <span>Keranjang</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#A8E832] text-[#1B1E19]">{{ $cartItemCount ?? 0 }}</span>
             </a>
             <a href="{{ route('buyer.orders') }}" @if(request()->is('pesanan*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('pesanan*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Riwayat Pesanan</a>
-            <a href="{{ route('articles.index') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('artikel*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Edukasi Durian</a>
+            <a href="{{ route('articles.index') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('artikel*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Artikel</a>
             <a href="{{ route('buyer.rules') }}" @if(request()->is('aturan-garansi*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('aturan-garansi*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Aturan &amp; Garansi</a>
             <a href="{{ route('buyer.profile') }}" @if(request()->is('profil*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('profil*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Profil &amp; Alamat</a>
         </nav>

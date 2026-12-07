@@ -35,7 +35,7 @@
             </div>
             <div>
                 <p class="font-extrabold text-[15px] leading-tight text-white">DuREN</p>
-                <p class="text-[10.5px] font-semibold text-[#A8E832] leading-tight">Admin Portal</p>
+                <p class="text-[10.5px] font-semibold text-[#A8E832] leading-tight">Admin</p>
             </div>
         </a>
         <div class="flex items-center gap-2">
@@ -73,7 +73,7 @@
         </div>
         <div>
             <p class="font-extrabold text-[19px] leading-tight text-white">DuREN</p>
-            <p class="text-[11.5px] font-semibold text-[#A8E832] leading-tight">Admin Portal</p>
+            <p class="text-[11.5px] font-semibold text-[#A8E832] leading-tight">Admin</p>
         </div>
     </a>
 
@@ -91,10 +91,12 @@
     {{-- Bagian Bawah: Kartu Profil Foto Asli + Mode Beranda + Keluar --}}
     <div class="pt-4 mt-3 space-y-2.5 shrink-0">
         <a href="{{ route('admin.profile') }}" @if($isProfileActive) aria-current="page" @endif class="flex items-center gap-2.5 p-2.5 rounded-[18px] border {{ $isProfileActive ? 'border-white bg-white/95 text-[#1B1E19]' : 'border-white/45 bg-white/10 text-white hover:bg-white/18' }} transition-colors">
-            <img src="{{ asset('images/avatar-admin.jpg') }}" alt="{{ auth()->user()->name ?? 'rrai' }}" class="w-9 h-9 rounded-full object-cover object-top border border-white/85 shrink-0">
+            <span aria-hidden="true" class="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#DCEAD0] text-[#2C502E] shrink-0">
+                <span class="material-symbols-outlined text-[18px]">person</span>
+            </span>
             <div class="min-w-0 flex-1">
-                <p class="text-[12.5px] font-bold truncate leading-tight">{{ auth()->user()->name ?? 'rrai' }}</p>
-                <p class="text-[10.5px] {{ $isProfileActive ? 'text-[#556052]' : 'text-[#DCEAD0]' }} truncate leading-tight mt-0.5">Admin Operasional</p>
+                <p class="text-[12.5px] font-bold truncate leading-tight">{{ auth()->user()->name ?? 'Admin' }}</p>
+                <p class="text-[10.5px] {{ $isProfileActive ? 'text-[#556052]' : 'text-[#DCEAD0]' }} truncate leading-tight mt-0.5">Admin</p>
             </div>
         </a>
 

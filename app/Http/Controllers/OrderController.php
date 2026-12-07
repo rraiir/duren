@@ -276,13 +276,18 @@ class OrderController extends Controller
     {
         $cartItems = CartItem::with('product')
             ->where('user_id', Auth::id())
-            ->whereHas('product', fn ($q) => $q->where('is_active', true))
             ->orderByDesc('created_at')
             ->get();
 
-        $subtotal = $cartItems->sum(fn ($item) => ($item->product->price ?? 0) * $item->quantity);
+        $unavailableCartItems = $cartItems->filter(fn ($item) => ! $item->product
+            || ! $item->product->is_active
+            || ! $item->product->is_weight_confirmed
+            || $item->product->stock <= 0
+            || $item->quantity > $item->product->stock);
+        $availableCartItems = $cartItems->reject(fn ($item) => $unavailableCartItems->contains('id', $item->id));
+        $subtotal = $availableCartItems->sum(fn ($item) => $item->product->price * $item->quantity);
 
-        return view('buyer.cart', compact('cartItems', 'subtotal'));
+        return view('buyer.cart', compact('cartItems', 'availableCartItems', 'unavailableCartItems', 'subtotal'));
     }
 
     /**
@@ -295,7 +300,7 @@ class OrderController extends Controller
             'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
         ]);
 
-        $product = Product::where('is_active', true)->findOrFail($validated['product_id']);
+        $product = Product::availableForSale()->findOrFail($validated['product_id']);
         $qtyToAdd = (int) ($validated['quantity'] ?? 1);
 
         $existing = CartItem::where('user_id', Auth::id())
@@ -305,7 +310,7 @@ class OrderController extends Controller
         $newQty = ($existing ? $existing->quantity : 0) + $qtyToAdd;
 
         if ($product->isReady() && $newQty > $product->stock) {
-            return back()->with('error', "Stok {$product->name} ({$product->size}) hanya tersisa {$product->stock} buah.");
+            return back()->with('error', "Stok {$product->name} ({$product->formatted_weight}) hanya tersisa {$product->stock} buah.");
         }
 
         CartItem::updateOrCreate(
@@ -313,7 +318,7 @@ class OrderController extends Controller
             ['quantity' => $newQty]
         );
 
-        return back()->with('success', "{$product->name} ({$product->size}) ditambahkan ke keranjang.");
+        return back()->with('success', "{$product->name} ({$product->formatted_weight}) ditambahkan ke keranjang.");
     }
 
     /**
@@ -366,9 +371,9 @@ class OrderController extends Controller
         $primaryAddress = $addresses->firstWhere('is_primary', true) ?? $addresses->first();
 
         if ($request->filled('product_id')) {
-            $product = Product::where('is_active', true)->find($request->input('product_id'));
-            if (! $product) {
-                return redirect()->route('buyer.catalog')->with('error', 'Durian tidak ditemukan atau sedang nonaktif.');
+            $product = Product::availableForSale()->find($request->input('product_id'));
+            if (! $product || $product->stock <= 0) {
+                return redirect()->route('buyer.catalog')->with('error', 'Durian tidak ditemukan, sudah terjual, atau sedang tidak tersedia.');
             }
 
             $quantity = max(1, (int) $request->input('quantity', 1));
@@ -384,11 +389,25 @@ class OrderController extends Controller
         } else {
             $cartItems = CartItem::with('product')
                 ->where('user_id', $user->id)
-                ->get()
-                ->filter(fn ($ci) => $ci->product && $ci->product->is_active);
+                ->get();
 
             if ($cartItems->isEmpty()) {
                 return redirect()->route('buyer.cart')->with('info', 'Keranjang belanja Anda masih kosong. Pilih durian terlebih dahulu.');
+            }
+
+            $unavailableCartItems = $cartItems->filter(fn ($item) => ! $item->product
+                || ! $item->product->is_active
+                || ! $item->product->is_weight_confirmed
+                || $item->product->stock <= 0
+                || $item->quantity > $item->product->stock);
+
+            if ($unavailableCartItems->isNotEmpty()) {
+                $fruitNames = $unavailableCartItems
+                    ->map(fn ($item) => $item->product?->name ?? 'Durian')
+                    ->unique()
+                    ->join(', ');
+
+                return redirect()->route('buyer.cart')->with('error', "{$fruitNames} sudah tidak tersedia atau stoknya habis. Hapus dari keranjang atau pilih buah lain dari katalog.");
             }
 
             $fromCart = true;
@@ -471,8 +490,8 @@ class OrderController extends Controller
                 }
 
                 $productIds = array_values(array_unique(array_column($lineSpecs, 'product_id')));
-                $products = Product::whereIn('id', $productIds)
-                    ->where('is_active', true)
+                $products = Product::availableForSale()
+                    ->whereIn('id', $productIds)
                     ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
@@ -483,7 +502,7 @@ class OrderController extends Controller
                         throw new \DomainException('Salah satu produk sudah tidak aktif atau tidak tersedia.');
                     }
                     if ($product->isReady() && $product->stock < $spec['quantity']) {
-                        throw new \DomainException("Stok durian {$product->name} ({$product->size}) tidak mencukupi (sisa {$product->stock}).");
+                        throw new \DomainException("Stok durian {$product->name} ({$product->formatted_weight}) tidak mencukupi (sisa {$product->stock}).");
                     }
                 }
 

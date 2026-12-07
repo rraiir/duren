@@ -28,16 +28,16 @@
 </div>
 
 <div class="mb-6">
-    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Selesaikan Pembayaran</h1>
-    <p class="text-[14px] text-[#556052] mt-1">Pindai kode QRIS di bawah lalu unggah bukti transfer sebelum {{ $order->pay_deadline?->format('H:i') }} WIB.</p>
+    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Bayar pesanan</h1>
+    <p class="text-[14px] text-[#556052] mt-1">Bayar lewat QRIS dan unggah bukti paling lambat {{ $order->pay_deadline?->format('H:i') }} WIB.</p>
 </div>
 
 @if($order->status === 'payment_rejected' && $order->reject_reason)
     <div role="alert" class="mb-6 p-4 rounded-[20px] bg-[#FEE4E2]/90 border border-white text-[#912018] flex items-start gap-3 text-[13.5px]">
         <span class="material-symbols-outlined text-[#B42318] text-[22px] shrink-0">warning</span>
         <div>
-            <p class="font-bold">Bukti Pembayaran Sebelumnya Ditolak</p>
-            <p class="mt-0.5">{{ $order->reject_reason }}. Silakan unggah ulang bukti yang valid.</p>
+            <p class="font-bold">Bukti bayar ditolak</p>
+            <p class="mt-0.5">{{ $order->reject_reason }}. Unggah bukti bayar yang baru.</p>
         </div>
     </div>
 @endif
@@ -46,16 +46,16 @@
     {{-- KIRI (7 COLS): QRIS + INSTRUKSI + BANNER VERIFIKASI HIJAU --}}
     <div class="lg:col-span-7 glass-card p-6 space-y-5">
         <div class="flex items-center justify-between">
-            <h2 class="font-bold text-[18px] text-[#1B1E19]">Pembayaran QRIS Resmi</h2>
+            <h2 class="font-bold text-[18px] text-[#1B1E19]">Pembayaran QRIS</h2>
             <span class="px-3 py-1 rounded-full bg-[#1B1E19] text-white text-[11.5px] font-bold">{{ $order->code }}</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
             <div class="glass-card-inset p-5 flex flex-col items-center justify-center">
                 <div class="w-[210px] h-[210px] bg-white rounded-[16px] p-2.5 flex items-center justify-center border border-[#D7DDD0] shadow-xs">
-                    <img src="{{ $qrisSrc }}" alt="Kode QRIS Resmi DuREN" class="w-full h-full object-contain rounded-[10px]">
+                    <img src="{{ $qrisSrc }}" alt="Kode QRIS DuREN" class="w-full h-full object-contain rounded-[10px]">
                 </div>
-                <span class="mt-2.5 text-[12px] font-bold text-[#1B1E19]">QRIS {{ $namaSistem ?? 'DuREN' }} Official</span>
+                <span class="mt-2.5 text-[12px] font-bold text-[#1B1E19]">QRIS DuREN</span>
                 <a href="{{ $qrisSrc }}" download="QRIS-DuREN-{{ $order->code }}.jpg" class="pill-btn-glass mt-2.5 px-3.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 text-[#2C502E]">
                     <span class="material-symbols-outlined text-[15px]">download</span>
                     <span>Unduh Gambar QRIS</span>
@@ -68,9 +68,9 @@
                     <span class="text-[26px] font-extrabold text-[#1B1E19] block mt-0.5">{{ numberToRupiah($order->total_price) }}</span>
                 </div>
                 <div class="space-y-2 text-[12.5px] text-[#3E473B]">
-                    <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">1</span><span>Scan QRIS melalui m-Banking / e-Wallet</span></p>
-                    <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">2</span><span>Transfer persis {{ numberToRupiah($order->total_price) }}</span></p>
-                    <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">3</span><span>Unggah bukti di panel sebelah</span></p>
+                    <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">1</span><span>Pindai QRIS dari aplikasi bank atau dompet digital</span></p>
+                    <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">2</span><span>Bayar {{ numberToRupiah($order->total_price) }}</span></p>
+                    <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">3</span><span>Unggah bukti bayar</span></p>
                 </div>
             </div>
         </div>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Katalog Durian — DuREN Admin')
+@section('title', 'Katalog durian — DuREN Admin')
 
 @section('content')
 @php
@@ -11,8 +11,7 @@
     {{-- HEADER --}}
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kelola Katalog Durian</h1>
-            <p class="text-[13.5px] text-[#556052] mt-1">Atur varian durian, ukuran, berat estimasi, stok, dan jadwal pre-order.</p>
+            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Katalog durian</h1>
         </div>
         <button id="btnOpenDrawer" type="button" data-durian-create class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
             <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
@@ -68,18 +67,20 @@
     {{-- TABEL DURIAN KACA (DENGAN THUMBNAIL FOTO ASLI) --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar varian durian" class="w-full overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[720px]">
-                <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-2.5">Produk &amp; Ukuran</th>
-                        <th scope="col" class="py-3 px-2.5">Kategori</th>
-                        <th scope="col" class="py-3 px-2.5">Tipe</th>
-                        <th scope="col" class="py-3 px-2.5">Harga</th>
-                        <th scope="col" class="py-3 px-2.5">Stok</th>
-                        <th scope="col" class="py-3 px-2.5">Status</th>
-                        <th scope="col" class="py-3 px-2.5 text-right">Aksi</th>
-                    </tr>
-                </thead>
+            <table @class(['w-full text-left border-collapse', 'min-w-[720px]' => $products->isNotEmpty()])>
+                @if($products->isNotEmpty())
+                    <thead>
+                        <tr class="border-b border-[#D7DDD0] text-[11px] font-bold text-[#556052] uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-2.5">Buah &amp; Berat</th>
+                            <th scope="col" class="py-3 px-2.5">Kategori</th>
+                            <th scope="col" class="py-3 px-2.5">Tipe</th>
+                            <th scope="col" class="py-3 px-2.5">Harga / kg</th>
+                            <th scope="col" class="py-3 px-2.5">Harga buah</th>
+                            <th scope="col" class="py-3 px-2.5">Status</th>
+                            <th scope="col" class="py-3 px-2.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13px]">
                     @forelse ($products as $p)
                         @php
@@ -87,12 +88,9 @@
                                 'id' => $p->id,
                                 'category_id' => $p->category_id,
                                 'name' => $p->name,
-                                'size' => $p->size,
                                 'weight' => $p->est_weight_gram,
-                                'price' => number_format($p->price, 0, ',', '.'),
-                                'stock' => $p->stock,
-                                'type' => $p->type,
-                                'eta' => $p->eta_text ?? '',
+                                'pricePerKg' => number_format($p->price_per_kg, 0, ',', '.'),
+                                'canEdit' => $p->order_items_count === 0,
                                 'description' => $p->description ?? '',
                                 'is_active' => (bool) $p->is_active,
                             ];
@@ -102,8 +100,8 @@
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" class="w-11 h-11 rounded-[12px] object-cover bg-white border border-[#D7DDD0] shrink-0">
                                     <div class="min-w-0">
-                                        <p class="font-bold text-[#1B1E19] leading-snug">{{ $p->name }} (Uk. {{ $p->size }})</p>
-                                        <p class="text-[11.5px] text-[#556052]">Est. {{ number_format($p->est_weight_gram, 0, ',', '.') }} gr</p>
+                                        <p class="font-bold text-[#1B1E19] leading-snug">{{ $p->name }} ({{ $p->formatted_weight }})</p>
+                                        <p class="text-[11.5px] text-[#556052]">Berat timbang</p>
                                     </div>
                                 </div>
                             </td>
@@ -113,20 +111,25 @@
                                 </span>
                             </td>
                             <td class="py-3 px-2.5"><x-badge-status :type="$p->type" /></td>
-                            <td class="py-3 px-2.5 font-extrabold text-[#1B1E19] whitespace-nowrap">{{ numberToRupiah($p->price) }}</td>
+                            <td class="py-3 px-2.5 whitespace-nowrap">{{ numberToRupiah($p->price_per_kg) }}</td>
                             <td class="py-3 px-2.5 whitespace-nowrap">
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ $p->stock <= 5 ? 'bg-[#FEE4E2] text-[#B42318]' : 'bg-[#DCEAD0] text-[#2C502E]' }}">
-                                    {{ $p->stock }} buah
-                                </span>
+                                <span class="font-extrabold text-[#1B1E19]">{{ numberToRupiah($p->price) }}</span>
                             </td>
-                            <td class="py-3 px-2.5"><x-badge-status :type="$p->is_active ? 'active' : 'inactive'" /></td>
+                            <td class="py-3 px-2.5">
+                                @if(! $p->is_weight_confirmed)
+                                    <span class="px-2.5 py-1 rounded-full bg-[#FFF3C9] text-[#695212] text-[11px] font-bold">Perlu timbang ulang</span>
+                                @else
+                                    <x-badge-status :type="$p->is_active ? 'active' : 'inactive'" />
+                                @endif
+                            </td>
                             <td class="py-3 px-2.5 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" data-durian='@json($productPayload)'
-                                            aria-label="Ubah {{ $p->name }} {{ $p->size }}"
-                                            class="pill-btn-dark h-8 px-3 text-[11.5px] cursor-pointer">
-                                        Edit
+                                    <button type="button" @disabled(!$productPayload['canEdit']) @if($productPayload['canEdit']) data-durian='@json($productPayload)' @endif
+                                            aria-label="Ubah {{ $p->name }} {{ $p->formatted_weight }}"
+                                            class="pill-btn-dark h-8 px-3 text-[11.5px] {{ $productPayload['canEdit'] ? 'cursor-pointer' : 'cursor-not-allowed opacity-50' }}">
+                                        {{ $productPayload['canEdit'] ? 'Edit' : 'Sudah dipesan' }}
                                     </button>
+                                    @if($p->is_weight_confirmed)
                                     <form method="POST" action="{{ route('admin.durian.toggle', $p->id) }}" class="inline">
                                         @csrf
                                         <button type="submit" aria-label="{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $p->name }}"
@@ -134,10 +137,11 @@
                                             {{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     </form>
-                                    <form method="POST" action="{{ route('admin.durian.destroy', $p->id) }}" class="inline" data-confirm="Apakah Anda yakin ingin menghapus durian {{ $p->name }} ({{ $p->size }})?">
+                                    @endif
+                                    <form method="POST" action="{{ route('admin.durian.destroy', $p->id) }}" class="inline" data-confirm="Apakah Anda yakin ingin menghapus durian {{ $p->name }} ({{ $p->formatted_weight }})?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" aria-label="Hapus {{ $p->name }} {{ $p->size }}"
+                                        <button type="submit" aria-label="Hapus {{ $p->name }} {{ $p->formatted_weight }}"
                                                 class="pill-btn-glass w-8 h-8 inline-flex items-center justify-center hover:text-[#B42318] cursor-pointer" title="Hapus Durian">
                                             <span aria-hidden="true" class="material-symbols-outlined text-[16px]">delete</span>
                                         </button>
@@ -147,9 +151,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-10 text-center text-[#556052]">
-                                Tidak ada data durian yang sesuai filter.
-                            </td>
+                            <td colspan="7" class="py-10 text-center text-[#556052]">{{ request()->filled('search') || $currentFilter ? 'Tidak ada durian yang cocok.' : 'Belum ada durian.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -192,8 +194,6 @@
                 @csrf
                 <input type="hidden" name="_method" id="durianFormMethod" value="POST">
                 <input type="hidden" name="_editing_id" id="durianEditingId" value="">
-                <input type="hidden" name="size" id="inputSizeHidden" value="M">
-                <input type="hidden" name="type" id="inputTypeHidden" value="ready">
                 <input type="hidden" name="is_active" id="inputActiveHidden" value="1">
 
                 <div>
@@ -201,52 +201,25 @@
                     <select class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputCategory" name="category_id" required>
                         <option value="" disabled>Pilih kategori durian...</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                            <option value="{{ $category->id }}" data-price-per-kg="{{ $category->price_per_kg }}">{{ $category->name }}</option>
                         @endforeach
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputName">Nama Varian</label>
-                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputName" name="name" placeholder="Contoh: Montong Parigi, Musang King" type="text" required autofocus>
-                </div>
-
-                <div>
-                    <span class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Ukuran</span>
-                    <div class="grid grid-cols-3 gap-2" id="sizeOptions">
-                        <button type="button" data-size-choice="S" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">S</button>
-                        <button type="button" data-size-choice="M" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">M</button>
-                        <button type="button" data-size-choice="L" class="h-10 rounded-full text-[13px] cursor-pointer size-btn">L</button>
-                    </div>
-                </div>
-
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputWeight">Estimasi Berat (gr)</label>
-                        <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputWeight" name="est_weight_gram" type="number" value="1800" required>
+                        <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputWeight">Berat timbang (gram)</label>
+                        <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputWeight" name="est_weight_gram" type="number" min="100" max="10000" value="1800" required>
                     </div>
-                    <div>
-                        <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputStock">Stok / Kuota</label>
-                        <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputStock" name="stock" type="number" value="10" required>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputPrice">Harga Jual (Rp)</label>
-                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputPrice" name="price" type="text" value="250.000" required>
-                </div>
-
-                <div>
-                    <span class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5">Tipe Ketersediaan</span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="btnTypeReady" type="button" data-type-choice="ready" class="h-10 rounded-full text-[12.5px] cursor-pointer type-btn">Ready Stock</button>
-                        <button id="btnTypePreorder" type="button" data-type-choice="preorder" class="h-10 rounded-full text-[12.5px] cursor-pointer type-btn">Pre-Order</button>
+                    <div class="flex flex-col justify-center rounded-[14px] bg-[#DCEAD0]/60 px-3">
+                        <span class="text-[11px] font-semibold text-[#556052]">Stok per data</span>
+                        <span class="text-[13px] font-bold text-[#2C502E]">1 buah</span>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-[12.5px] font-bold text-[#3E473B] mb-1.5" for="inputEta">Estimasi Tiba (Khusus Pre-Order)</label>
-                    <input class="glass-input w-full h-11 px-4 text-[13.5px]" id="inputEta" name="eta_text" placeholder="Contoh: panen akhir bulan" type="text" disabled>
+                    <p class="text-[12.5px] font-bold text-[#3E473B]">Tarif jenis ini: <span id="pricePerKgDisplay">Rp 100.000 / kg</span></p>
+                    <p class="mt-2 text-[12px] text-[#556052]">Harga buah: <output id="pricePreview" class="font-bold text-[#2C502E]">Rp 180.000</output></p>
                 </div>
 
                 <div>
@@ -309,16 +282,11 @@
                 categorySelect.selectedIndex = 1;
             }
         }
-        document.getElementById('inputName').value = item.name || '';
         document.getElementById('inputWeight').value = item.weight || '1800';
-        document.getElementById('inputPrice').value = item.price || '250.000';
-        document.getElementById('inputStock').value = item.stock ?? '10';
-        document.getElementById('inputEta').value = item.eta || '';
         document.getElementById('inputDescription').value = item.description || '';
 
-        selectSize(item.size || 'M');
-        selectType(item.type || 'ready');
         setActiveStatus(item.is_active !== undefined ? Boolean(item.is_active) : true);
+        updatePricePreview();
 
         durianDialog.showModal();
     }
@@ -327,32 +295,16 @@
         if (durianDialog && durianDialog.open) durianDialog.close();
     }
 
-    function selectSize(size) {
-        document.getElementById('inputSizeHidden').value = size;
-        document.querySelectorAll('#sizeOptions button').forEach((btn) => {
-            btn.className = btn.textContent.trim() === size
-                ? 'h-10 rounded-full bg-[#1B1E19] text-white text-[13px] font-bold cursor-pointer size-btn'
-                : 'h-10 rounded-full pill-btn-glass text-[13px] font-semibold cursor-pointer size-btn';
-        });
-    }
-
-    function selectType(type) {
-        document.getElementById('inputTypeHidden').value = type;
-        const btnReady = document.getElementById('btnTypeReady');
-        const btnPreorder = document.getElementById('btnTypePreorder');
-        const inputEta = document.getElementById('inputEta');
-
-        if (type === 'ready') {
-            btnReady.className = 'h-10 rounded-full bg-[#1B1E19] text-white text-[12.5px] font-bold cursor-pointer type-btn';
-            btnPreorder.className = 'h-10 rounded-full pill-btn-glass text-[12.5px] font-semibold cursor-pointer type-btn';
-            inputEta.disabled = true;
-            inputEta.classList.add('opacity-50');
-        } else {
-            btnPreorder.className = 'h-10 rounded-full bg-[#1B1E19] text-white text-[12.5px] font-bold cursor-pointer type-btn';
-            btnReady.className = 'h-10 rounded-full pill-btn-glass text-[12.5px] font-semibold cursor-pointer type-btn';
-            inputEta.disabled = false;
-            inputEta.classList.remove('opacity-50');
-        }
+    function updatePricePreview() {
+        const weight = Number(document.getElementById('inputWeight').value || 0);
+        const selectedCategory = document.getElementById('inputCategory').selectedOptions[0];
+        const rate = Number(selectedCategory?.dataset.pricePerKg || 0);
+        document.getElementById('pricePerKgDisplay').textContent = new Intl.NumberFormat('id-ID', {
+            style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
+        }).format(rate) + ' / kg';
+        document.getElementById('pricePreview').textContent = new Intl.NumberFormat('id-ID', {
+            style: 'currency', currency: 'IDR', maximumFractionDigits: 0,
+        }).format(Math.round(weight * rate / 1000));
     }
 
     function setActiveStatus(active) {
@@ -379,22 +331,16 @@
         btn.addEventListener('click', () => openDrawer(JSON.parse(btn.dataset.durian)));
     });
     document.querySelectorAll('[data-durian-close]').forEach((btn) => btn.addEventListener('click', closeDrawer));
-    document.querySelectorAll('[data-size-choice]').forEach((btn) => btn.addEventListener('click', () => selectSize(btn.dataset.sizeChoice)));
-    document.querySelectorAll('[data-type-choice]').forEach((btn) => btn.addEventListener('click', () => selectType(btn.dataset.typeChoice)));
     document.getElementById('btnToggleActive')?.addEventListener('click', () => setActiveStatus(!currentActive));
+    document.getElementById('inputWeight')?.addEventListener('input', updatePricePreview);
+    document.getElementById('inputCategory')?.addEventListener('change', updatePricePreview);
 
     @if ($errors->any())
         @php
             $oldDurianPayload = [
                 'id' => old('_editing_id'),
                 'category_id' => old('category_id', ''),
-                'name' => old('name', ''),
-                'size' => old('size', 'M'),
                 'weight' => old('est_weight_gram', '1800'),
-                'price' => old('price', '250000'),
-                'stock' => old('stock', '10'),
-                'type' => old('type', 'ready'),
-                'eta' => old('eta_text', ''),
                 'description' => old('description', ''),
                 'is_active' => (bool) old('is_active', 1),
             ];

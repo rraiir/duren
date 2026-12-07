@@ -1,17 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Profil & Alamat Akun — DuREN')
+@section('title', 'Profil — DuREN')
 
 @section('content')
 @php
     $savedAddresses = $user->addresses ?? collect();
     $primaryAddr = $user->primaryAddress ?? $savedAddresses->first();
-    $avatarPath = $user->isAdmin() ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg';
 @endphp
 
 <div class="mb-6">
-    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Profil &amp; Alamat Akun</h1>
-    <p class="text-[14px] text-[#556052] mt-1">Kelola biodata akun, alamat pengiriman tersimpan, dan pintasan aktivitas Anda.</p>
+    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Profil</h1>
 </div>
 
 {{-- TATA LETAK PROFIL MATCH FIGMA 300:7391 --}}
@@ -19,12 +17,14 @@
     {{-- KIRI (5 COLS): KARTU HUTAN PROFIL + FOTO NYATA --}}
     <div class="lg:col-span-5 glass-forest p-6 flex flex-col justify-between space-y-6">
         <div class="flex items-center gap-4">
-            <img src="{{ asset($avatarPath) }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover object-top border-2 border-[#DCEAD0] shrink-0">
+            <span aria-hidden="true" class="w-20 h-20 inline-flex items-center justify-center rounded-full bg-[#DCEAD0] text-[#2C502E] shrink-0">
+                <span class="material-symbols-outlined text-[32px]">person</span>
+            </span>
             <div class="min-w-0">
                 <h2 class="font-extrabold text-[22px] text-white truncate">{{ $user->name }}</h2>
                 <p class="text-[13px] text-[#DCEAD0] font-mono">{{ $user->phone }}</p>
                 <span class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold bg-[#A8E832] text-[#1B1E19] mt-2">
-                    {{ $user->isAdmin() ? 'Administrator Toko' : 'Pembeli Terverifikasi' }}
+                    {{ $user->isAdmin() ? 'Admin' : 'Pembeli' }}
                 </span>
             </div>
         </div>
@@ -40,12 +40,12 @@
         <div class="space-y-2.5">
             @if($user->isAdmin())
                 <a href="{{ route('admin.dashboard') }}" class="pill-btn-lime w-full h-11 text-[13.5px] flex items-center justify-center gap-2">
-                    <span>Masuk Portal Admin</span>
+                    <span>Buka halaman admin</span>
                     <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
                 </a>
             @else
                 <a href="{{ route('buyer.catalog') }}" class="pill-btn-lime w-full h-11 text-[13.5px] flex items-center justify-center gap-2">
-                    <span>Jelajahi Katalog Durian</span>
+                    <span>Lihat katalog</span>
                     <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
                 </a>
             @endif

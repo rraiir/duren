@@ -24,7 +24,7 @@ class DashboardController extends Controller
             Order::STATUS_PROCESSING,
             Order::STATUS_SHIPPED,
         ])->count();
-        $readyStockCount = Product::where('type', Product::TYPE_READY)->where('is_active', true)->sum('stock');
+        $readyStockCount = Product::availableForSale()->where('type', Product::TYPE_READY)->sum('stock');
         $monthlyRevenue = Order::where('status', Order::STATUS_COMPLETED)
             ->whereYear('completed_at', Carbon::now()->year)
             ->whereMonth('completed_at', Carbon::now()->month)
@@ -191,12 +191,12 @@ class DashboardController extends Controller
             ->select(
                 'products.id as product_id',
                 'products.name as product_name',
-                'products.size as product_size',
+                'products.est_weight_gram as product_weight',
                 'products.type as product_type',
                 DB::raw('SUM(order_items.quantity) as total_qty'),
                 DB::raw('SUM(order_items.quantity * order_items.price_at_purchase) as total_sales')
             )
-            ->groupBy('products.id', 'products.name', 'products.size', 'products.type')
+            ->groupBy('products.id', 'products.name', 'products.est_weight_gram', 'products.type')
             ->orderByDesc('total_qty')
             ->orderByDesc('total_sales')
             ->limit(5)

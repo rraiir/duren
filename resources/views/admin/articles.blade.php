@@ -10,8 +10,7 @@
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kelola Artikel Edukasi</h1>
-            <p class="text-[13.5px] text-[#556052] mt-1">Tulis dan kelola panduan durian serta ketentuan garansi untuk pengunjung.</p>
+            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Artikel</h1>
         </div>
         <button id="btn-open-drawer" type="button" data-article-create class="pill-btn-dark h-11 px-6 text-[13px] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
             <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add</span>
@@ -62,15 +61,17 @@
     {{-- DAFTAR ARTIKEL KACA + FOTO ASLI --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar artikel" class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[720px]">
-                <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-3">Artikel</th>
-                        <th scope="col" class="py-3 px-3">Tanggal</th>
-                        <th scope="col" class="py-3 px-3">Status</th>
-                        <th scope="col" class="py-3 px-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
+            <table @class(['w-full text-left border-collapse', 'min-w-[720px]' => $articles->isNotEmpty()])>
+                @if($articles->isNotEmpty())
+                    <thead>
+                        <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-3">Artikel</th>
+                            <th scope="col" class="py-3 px-3">Tanggal</th>
+                            <th scope="col" class="py-3 px-3">Status</th>
+                            <th scope="col" class="py-3 px-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse ($articles as $a)
                         @php
@@ -114,7 +115,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-10 text-center text-[#556052]">Belum ada artikel.</td>
+                            <td colspan="4" class="py-10 text-center text-[#556052]">Belum ada artikel yang cocok.</td>
                         </tr>
                     @endforelse
                 </tbody>

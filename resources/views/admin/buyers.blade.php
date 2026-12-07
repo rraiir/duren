@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Data Pembeli — DuREN Admin')
+@section('title', 'Pembeli — DuREN Admin')
 
 @section('content')
 @php
@@ -9,8 +9,7 @@
 
 <div class="space-y-6">
     <div>
-        <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Kelola Pembeli</h1>
-        <p class="text-[13.5px] text-[#556052] mt-1">Lihat daftar akun pembeli terdaftar, ubah informasi, atau atur ulang kata sandi.</p>
+        <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Pembeli</h1>
     </div>
 
     @if ($errors->any())
@@ -56,18 +55,20 @@
     {{-- TABEL PEMBELI KACA --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar akun pembeli" class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[780px]">
-                <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-3">Pembeli</th>
-                        <th scope="col" class="py-3 px-3">WhatsApp</th>
-                        <th scope="col" class="py-3 px-3">Alamat</th>
-                        <th scope="col" class="py-3 px-3 text-center">Transaksi</th>
-                        <th scope="col" class="py-3 px-3 text-center">Status</th>
-                        <th scope="col" class="py-3 px-3">Terdaftar</th>
-                        <th scope="col" class="py-3 px-3 text-right">Aksi</th>
-                    </tr>
-                </thead>
+            <table @class(['w-full text-left border-collapse', 'min-w-[780px]' => $buyers->isNotEmpty()])>
+                @if($buyers->isNotEmpty())
+                    <thead>
+                        <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-3">Pembeli</th>
+                            <th scope="col" class="py-3 px-3">WhatsApp</th>
+                            <th scope="col" class="py-3 px-3">Alamat</th>
+                            <th scope="col" class="py-3 px-3 text-center">Transaksi</th>
+                            <th scope="col" class="py-3 px-3 text-center">Status</th>
+                            <th scope="col" class="py-3 px-3">Terdaftar</th>
+                            <th scope="col" class="py-3 px-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse ($buyers as $b)
                         @php
@@ -82,7 +83,9 @@
                         <tr class="hover:bg-white/55 transition-colors {{ ! $b->is_active ? 'opacity-70' : '' }}">
                             <td class="py-3.5 px-3">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ asset('images/avatar-buyer.jpg') }}" alt="{{ $b->name }}" class="w-9 h-9 rounded-full object-cover border border-white shrink-0">
+                                    <span aria-hidden="true" class="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[#DCEAD0] text-[#2C502E] shrink-0">
+                                        <span class="material-symbols-outlined text-[18px]">person</span>
+                                    </span>
                                     <span class="font-bold text-[#1B1E19]">{{ $b->name }}</span>
                                 </div>
                             </td>
@@ -113,9 +116,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-10 text-center text-[#556052]">
-                                Belum ada akun pembeli yang terdaftar.
-                            </td>
+                            <td colspan="7" class="py-10 text-center text-[#556052]">Belum ada pembeli yang cocok.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -130,7 +131,6 @@
         <div class="flex items-center justify-between pb-4 border-b border-[#D7DDD0] shrink-0">
             <div>
                 <h1 class="text-[19px] font-extrabold text-[#1B1E19]" id="drawer-title">Ubah Data Pembeli</h1>
-                <p class="text-[12.5px] text-[#556052] mt-0.5">Perbarui nama, WhatsApp, alamat, atau status akun.</p>
             </div>
             <button aria-label="Tutup panel pembeli" data-buyer-close type="button" class="pill-btn-glass w-9 h-9 flex items-center justify-center cursor-pointer">
                 <span aria-hidden="true" class="material-symbols-outlined text-[19px]">close</span>

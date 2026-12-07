@@ -7,7 +7,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">Laporan Penjualan</h1>
-            <p class="text-[13.5px] text-[#556052] mt-1">Rekapitulasi transaksi, varian durian terlaris, dan realisasi omzet.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -51,22 +50,24 @@
     <section class="glass-card p-5 sm:p-6">
         <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Varian Durian Terlaris</h2>
         <div tabindex="0" role="region" aria-label="Tabel produk terlaris" class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[600px]">
-                <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-3">Varian</th>
-                        <th scope="col" class="py-3 px-3">Tipe</th>
-                        <th scope="col" class="py-3 px-3 text-right">Terjual</th>
-                        <th scope="col" class="py-3 px-3 text-right">Total Nilai</th>
-                    </tr>
-                </thead>
+            <table @class(['w-full text-left border-collapse', 'min-w-[600px]' => $topProducts->isNotEmpty()])>
+                @if($topProducts->isNotEmpty())
+                    <thead>
+                        <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-3">Varian</th>
+                            <th scope="col" class="py-3 px-3">Tipe</th>
+                            <th scope="col" class="py-3 px-3 text-right">Terjual</th>
+                            <th scope="col" class="py-3 px-3 text-right">Total Nilai</th>
+                        </tr>
+                    </thead>
+                @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse($topProducts as $tp)
                         <tr class="hover:bg-white/55 transition-colors">
                             <td class="py-3 px-3">
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $tp->photo_url }}" alt="{{ $tp->product_name }}" class="w-10 h-10 rounded-[10px] object-cover bg-white border border-[#D7DDD0] shrink-0">
-                                    <span class="font-bold text-[#1B1E19]">{{ $tp->product_name }} ({{ $tp->product_size }})</span>
+                                    <span class="font-bold text-[#1B1E19]">{{ $tp->product_name }} ({{ number_format($tp->product_weight, 0, ',', '.') }} gr)</span>
                                 </div>
                             </td>
                             <td class="py-3 px-3">
@@ -77,7 +78,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-[#556052]">Belum ada data penjualan pada periode ini.</td>
+                            <td colspan="4" class="py-8 text-center text-[#556052]">Belum ada penjualan pada periode ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -89,16 +90,18 @@
     <section class="glass-card p-5 sm:p-6">
         <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Riwayat Pesanan</h2>
         <div tabindex="0" role="region" aria-label="Tabel riwayat pesanan" class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
-                <thead>
-                    <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
-                        <th scope="col" class="py-3 px-3">Kode</th>
-                        <th scope="col" class="py-3 px-3">Pembeli</th>
-                        <th scope="col" class="py-3 px-3">Tanggal</th>
-                        <th scope="col" class="py-3 px-3">Status</th>
-                        <th scope="col" class="py-3 px-3 text-right">Total</th>
-                    </tr>
-                </thead>
+            <table @class(['w-full text-left border-collapse', 'min-w-[680px]' => $reportOrders->isNotEmpty()])>
+                @if($reportOrders->isNotEmpty())
+                    <thead>
+                        <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
+                            <th scope="col" class="py-3 px-3">Kode</th>
+                            <th scope="col" class="py-3 px-3">Pembeli</th>
+                            <th scope="col" class="py-3 px-3">Tanggal</th>
+                            <th scope="col" class="py-3 px-3">Status</th>
+                            <th scope="col" class="py-3 px-3 text-right">Total</th>
+                        </tr>
+                    </thead>
+                @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse($reportOrders as $ro)
                         <tr class="hover:bg-white/55 transition-colors">

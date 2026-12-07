@@ -28,10 +28,9 @@ class AdminSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['phone' => $phone],
+            ['phone' => normalizePhoneNumber((string) $phone)],
             [
-                'name' => 'rrai',
-                'address' => 'Kantor DuREN',
+                'name' => 'Rai Valdi',
                 'password' => Hash::make($password),
                 'role_id' => $adminRole->id,
                 'is_active' => true,

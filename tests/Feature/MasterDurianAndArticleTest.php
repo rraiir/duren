@@ -49,11 +49,12 @@ class MasterDurianAndArticleTest extends TestCase
         ]);
     }
 
-    private function createCategory(string $name = 'Durian Montong', string $slug = 'durian-montong'): Category
+    private function createCategory(string $name = 'Durian Montong', string $slug = 'durian-montong', int $rate = 100000): Category
     {
         return Category::create([
             'name' => $name,
             'slug' => $slug,
+            'price_per_kg' => $rate,
             'description' => 'Kategori pengujian',
         ]);
     }
@@ -106,53 +107,40 @@ class MasterDurianAndArticleTest extends TestCase
     public function test_admin_can_create_update_toggle_and_delete_unused_durian(): void
     {
         $admin = $this->createAdmin();
-        $category = $this->createCategory();
+        $category = $this->createCategory('Musang King', 'musang-king', 200000);
 
         $invalid = $this->actingAs($admin)->post(route('admin.durian.store'), [
             'category_id' => $category->id,
-            'name' => '',
-            'size' => 'XL',
             'est_weight_gram' => 50,
-            'price' => '500',
-            'stock' => -1,
-            'type' => 'ready',
         ]);
-        $invalid->assertSessionHasErrors(['name', 'size', 'est_weight_gram', 'price', 'stock']);
+        $invalid->assertSessionHasErrors('est_weight_gram');
 
         $storeRes = $this->actingAs($admin)->post(route('admin.durian.store'), [
             'category_id' => $category->id,
-            'name' => 'Musang King Baru',
-            'size' => 'M',
             'est_weight_gram' => 1900,
-            'price' => '380.000',
-            'stock' => 12,
-            'type' => 'ready',
             'description' => 'Manis legit creamy',
             'is_active' => '1',
         ]);
         $storeRes->assertRedirect(route('admin.durian.index'));
         $storeRes->assertSessionHas('success');
 
-        $product = Product::where('name', 'Musang King Baru')->firstOrFail();
+        $product = Product::where('name', 'Musang King')->firstOrFail();
+        $category->update(['price_per_kg' => 175000]);
 
         $updateRes = $this->actingAs($admin)->put(route('admin.durian.update', $product->id), [
             'category_id' => $category->id,
-            'name' => 'Musang King Super',
-            'size' => 'L',
             'est_weight_gram' => 2600,
-            'price' => '450.000',
-            'stock' => 7,
-            'type' => 'preorder',
-            'eta_text' => 'Panen akhir pekan',
             'is_active' => '1',
         ]);
         $updateRes->assertRedirect(route('admin.durian.index'));
         $this->assertDatabaseHas('products', [
             'id' => $product->id,
-            'name' => 'Musang King Super',
+            'name' => 'Musang King',
             'size' => 'L',
-            'price' => 450000,
-            'type' => Product::TYPE_PREORDER,
+            'price' => 455000,
+            'stock' => 1,
+            'type' => Product::TYPE_READY,
+            'price_per_kg' => 175000,
         ]);
 
         $toggleRes = $this->actingAs($admin)->post(route('admin.durian.toggle', $product->id));
@@ -163,6 +151,148 @@ class MasterDurianAndArticleTest extends TestCase
         $deleteRes->assertRedirect(route('admin.durian.index'));
         $deleteRes->assertSessionHas('success');
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
+    }
+
+    public function test_admin_saves_one_weighed_fruit_and_calculates_price_from_kilogram_rate(): void
+    {
+        $admin = $this->createAdmin();
+        $category = $this->createCategory('Musang King', 'musang-king', 150000);
+
+        $response = $this->actingAs($admin)->post(route('admin.durian.store'), [
+            'category_id' => $category->id,
+            'est_weight_gram' => 1650,
+            'stock' => 12,
+            'type' => 'preorder',
+            'is_active' => '1',
+        ]);
+
+        $response->assertRedirect(route('admin.durian.index'));
+        $this->assertDatabaseHas('products', [
+            'size' => 'M',
+            'est_weight_gram' => 1650,
+            'price_per_kg' => 150000,
+            'price' => 247500,
+            'stock' => 1,
+            'type' => Product::TYPE_READY,
+        ]);
+        $this->assertSame('1,655 kg', (new Product(['est_weight_gram' => 1655]))->formatted_weight);
+
+        $product = Product::where('category_id', $category->id)->firstOrFail();
+        $this->assertSame('1,65 kg', $product->formatted_weight);
+        $category->update(['price_per_kg' => 200000]);
+        $this->actingAs($admin)->put(route('admin.durian.update', $product->id), [
+            'category_id' => $category->id,
+            'est_weight_gram' => 2800,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.durian.index'));
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'size' => 'L',
+            'price_per_kg' => 200000,
+            'price' => 560000,
+            'stock' => 1,
+        ]);
+    }
+
+    public function test_buyer_can_filter_weighed_fruit_by_variety_and_see_unit_rate(): void
+    {
+        $buyer = $this->createBuyer();
+        $musang = $this->createCategory('Musang King', 'musang-king', 150000);
+        $bawor = $this->createCategory('Bawor', 'bawor', 100000);
+
+        foreach ([[$musang, 'Musang King', 1650, 150000, 247500], [$bawor, 'Bawor', 2100, 100000, 210000]] as [$category, $name, $weight, $rate, $price]) {
+            Product::create([
+                'category_id' => $category->id,
+                'name' => $name,
+                'size' => Product::sizeForWeightGram($weight),
+                'est_weight_gram' => $weight,
+                'price_per_kg' => $rate,
+                'price' => $price,
+                'stock' => 1,
+                'type' => Product::TYPE_READY,
+                'is_active' => true,
+            ]);
+        }
+
+        $response = $this->actingAs($buyer)->get(route('buyer.catalog', ['category' => 'musang-king']));
+
+        $response->assertOk();
+        $response->assertSee('Musang King');
+        $response->assertDontSee('data-id="' . Product::where('category_id', $bawor->id)->value('id') . '"', false);
+        $response->assertSee('Rp 150.000 / kg');
+        $response->assertSee('Rp 247.500');
+    }
+
+    public function test_buyer_catalog_paginates_individual_fruit_listings(): void
+    {
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory('Musang King', 'musang-king', 150000);
+
+        for ($index = 1; $index <= 13; $index++) {
+            $weight = 1000 + $index * 50;
+            Product::create([
+                'category_id' => $category->id,
+                'name' => $category->name,
+                'size' => Product::sizeForWeightGram($weight),
+                'est_weight_gram' => $weight,
+                'price_per_kg' => $category->price_per_kg,
+                'price' => (int) round($category->price_per_kg * $weight / 1000),
+                'stock' => 1,
+                'type' => Product::TYPE_READY,
+                'is_active' => true,
+            ]);
+        }
+
+        $response = $this->actingAs($buyer)->get(route('buyer.catalog', ['category' => $category->slug]));
+
+        $response->assertOk();
+        $response->assertSee('page=2');
+        $response->assertDontSee('1,65 kg');
+    }
+
+    public function test_unconfirmed_legacy_fruit_stays_hidden_until_admin_reweighs_it(): void
+    {
+        $admin = $this->createAdmin();
+        $buyer = $this->createBuyer();
+        $category = $this->createCategory('Musang King', 'musang-king', 150000);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => $category->name,
+            'size' => 'M',
+            'est_weight_gram' => 1655,
+            'price_per_kg' => 150000,
+            'price' => 248250,
+            'stock' => 6,
+            'type' => Product::TYPE_READY,
+            'is_active' => false,
+            'is_weight_confirmed' => false,
+        ]);
+
+        $this->actingAs($buyer)->get(route('buyer.catalog'))
+            ->assertOk()
+            ->assertDontSee('data-id="' . $product->id . '"', false);
+
+        $this->actingAs($admin)->post(route('admin.durian.toggle', $product->id))
+            ->assertRedirect(route('admin.durian.index'))
+            ->assertSessionHas('error');
+
+        $this->actingAs($admin)->put(route('admin.durian.update', $product->id), [
+            'category_id' => $category->id,
+            'est_weight_gram' => 1700,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.durian.index'));
+
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'is_weight_confirmed' => true,
+            'stock' => 1,
+            'est_weight_gram' => 1700,
+            'price' => 255000,
+        ]);
+
+        $this->actingAs($buyer)->get(route('buyer.catalog', ['category' => 'musang-king']))
+            ->assertSee('data-id="' . $product->id . '"', false);
     }
 
     public function test_admin_cannot_delete_durian_linked_to_order_items_or_cart_items(): void
@@ -200,6 +330,19 @@ class MasterDurianAndArticleTest extends TestCase
             'product_id' => $orderedProduct->id,
             'quantity' => 1,
             'price_at_purchase' => 250000,
+        ]);
+
+        $editOrderedProduct = $this->actingAs($admin)->put(route('admin.durian.update', $orderedProduct->id), [
+            'category_id' => $category->id,
+            'est_weight_gram' => 2800,
+            'is_active' => '1',
+        ]);
+        $editOrderedProduct->assertRedirect(route('admin.durian.index'));
+        $editOrderedProduct->assertSessionHas('error');
+        $this->assertDatabaseHas('products', [
+            'id' => $orderedProduct->id,
+            'est_weight_gram' => 3000,
+            'price' => 250000,
         ]);
 
         $orderDeleteRes = $this->actingAs($admin)->delete(route('admin.durian.destroy', $orderedProduct->id));

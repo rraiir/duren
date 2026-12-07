@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'DuREN - Pusat Durian Utuh Terpilih')</title>
+    <title>@yield('title', 'DuREN — Toko durian')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,13 +34,13 @@
 
             <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-2">
                 <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13.5px] {{ request()->is('/') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
-                    Jelajah
+                    Beranda
                 </a>
                 <a href="{{ auth()->check() && auth()->user()->isBuyer() ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="glass-nav-pill font-medium px-[18px] py-[8px] rounded-full text-[13.5px]">
-                    Koleksi Durian
+                    Katalog
                 </a>
                 <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="px-[18px] py-[8px] rounded-full text-[13.5px] {{ request()->is('artikel*') ? 'glass-nav-pill-active' : 'glass-nav-pill font-medium' }}">
-                    Edukasi
+                    Artikel
                 </a>
             </nav>
 
@@ -48,10 +48,12 @@
                 @auth
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('buyer.catalog') }}" class="glass-nav-admin px-4 py-[8px] rounded-full text-[12.5px] font-semibold flex items-center gap-1.5">
                         <span aria-hidden="true" class="material-symbols-outlined text-[16px]">{{ auth()->user()->isAdmin() ? 'space_dashboard' : 'storefront' }}</span>
-                        <span>{{ auth()->user()->isAdmin() ? 'Portal Admin' : 'Katalog Toko' }}</span>
+                        <span>{{ auth()->user()->isAdmin() ? 'Admin' : 'Katalog' }}</span>
                     </a>
                     <a href="{{ auth()->user()->isAdmin() ? route('admin.profile') : route('buyer.profile') }}" aria-label="Profil {{ auth()->user()->name }}" class="w-9 h-9 rounded-full overflow-hidden border border-white/80 shrink-0 hidden sm:block">
-                        <img src="{{ asset(auth()->user()->isAdmin() ? 'images/avatar-admin.jpg' : 'images/avatar-buyer.jpg') }}" alt="{{ auth()->user()->name }}" class="w-full h-full object-cover object-top">
+                        <span aria-hidden="true" class="w-full h-full inline-flex items-center justify-center rounded-full bg-[#DCEAD0] text-[#2C502E] shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">person</span>
+                        </span>
                     </a>
                 @else
                     <a href="{{ url('/login') }}" class="glass-nav-pill hidden sm:inline-flex items-center px-4 py-[8px] rounded-full text-[13px] font-medium">
@@ -70,9 +72,9 @@
         </header>
 
         <nav id="public-mobile-menu" popover="auto" aria-label="Menu mobile" class="glass-popover-nav text-white space-y-2">
-            <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('/') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Jelajah</a>
-            <a href="{{ auth()->check() && auth()->user()->isBuyer() ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-white/90 hover:bg-white/10">Koleksi Durian</a>
-            <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('artikel*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Edukasi</a>
+            <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('/') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Beranda</a>
+            <a href="{{ auth()->check() && auth()->user()->isBuyer() ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-white/90 hover:bg-white/10">Katalog</a>
+            <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('artikel*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Artikel</a>
             @guest
                 <div class="pt-2 border-t border-white/15 flex gap-2">
                     <a href="{{ url('/login') }}" class="flex-1 text-center py-2 rounded-full border border-white/50 text-[13px] font-semibold">Masuk</a>
@@ -92,17 +94,17 @@
             <div class="flex items-center gap-3">
                 <img src="{{ asset('images/duren-logo.jpg') }}" alt="DuREN" class="w-8 h-8 rounded-[10px] object-cover border border-white">
                 <div>
-                    <p class="font-bold text-[14px] text-[#1B1E19]">{{ $namaSistem ?? 'DuREN' }} Official</p>
-                    <p class="text-[12px] text-[#556052]">{{ $taglineSistem ?? 'Pusat Durian Utuh Berkualitas' }}</p>
+                    <p class="font-bold text-[14px] text-[#1B1E19]">DuREN</p>
+                    <p class="text-[12px] text-[#556052]">{{ $taglineSistem ?? 'Toko durian utuh' }}</p>
                 </div>
             </div>
             <nav aria-label="Navigasi footer" class="flex flex-wrap items-center justify-center gap-6 text-[13px] font-semibold text-[#3E473B]">
                 <a href="{{ url('/') }}" class="hover:text-[#2C502E] transition-colors">Beranda</a>
-                <a href="{{ url('/artikel') }}" class="hover:text-[#2C502E] transition-colors">Edukasi</a>
-                <a href="{{ url('/login') }}" class="hover:text-[#2C502E] transition-colors">Masuk Pembeli</a>
-                <a href="{{ url('/daftar') }}" class="hover:text-[#2C502E] transition-colors">Daftar Gratis</a>
+                <a href="{{ url('/artikel') }}" class="hover:text-[#2C502E] transition-colors">Artikel</a>
+                <a href="{{ url('/login') }}" class="hover:text-[#2C502E] transition-colors">Masuk</a>
+                <a href="{{ url('/daftar') }}" class="hover:text-[#2C502E] transition-colors">Daftar</a>
             </nav>
-            <p class="text-[12.5px] text-[#556052]">© {{ date('Y') }} DuREN Indonesia</p>
+            <p class="text-[12.5px] text-[#556052]">© {{ date('Y') }} DuREN</p>
         </div>
     </footer>
 

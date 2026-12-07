@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', ($namaSistem ?? 'DuREN') . ' — ' . ($taglineSistem ?? 'Pusat Durian Utuh Terpilih'))
+@section('title', 'DuREN — Toko Durian')
 
 @section('content')
 @php
@@ -8,137 +8,59 @@
 @endphp
 
 {{-- HERO SECTION WITH REAL ORCHARD BACKDROP + GLASS STACKED DECK --}}
-<section class="relative overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-24">
+<section class="relative overflow-hidden pt-28 pb-6 sm:pt-32 sm:pb-10">
     {{-- Foto Kanopi Kebun Durian Nyata memudar halus ke #F1F3EC --}}
-    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[640px] z-0 overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <img src="{{ asset('images/hero-orchard.jpg') }}" alt="" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-top opacity-90">
-        <div class="absolute inset-0 bg-gradient-to-b from-[#F1F3EC]/15 via-[#F1F3EC]/55 to-[#F1F3EC]"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#F1F3EC]/35 via-[#F1F3EC]/80 to-[#F1F3EC]"></div>
     </div>
 
     <div class="relative z-10 max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-            {{-- Kolom Kiri: Emblem Kaca + Headline + Pill CTAs --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {{-- Kolom kiri: Judul dan tautan --}}
             <div class="lg:col-span-7 space-y-6">
-                <div class="inline-flex items-center gap-3.5 glass-card px-4 py-2.5 !rounded-[20px]">
-                    <div class="w-12 h-12 rounded-[14px] bg-[#F5F6F1] border border-white overflow-hidden shadow-xs shrink-0">
-                        <img src="{{ asset('images/duren-logo.jpg') }}" alt="Logo DuREN" class="w-full h-full object-cover">
-                    </div>
-                    <div>
-                        <p class="font-extrabold text-[18px] leading-tight text-[#1B1E19]">{{ $namaSistem ?? 'DuREN' }}</p>
-                        <p class="text-[11px] font-bold tracking-[0.06em] uppercase text-[#2C502E]">Pusat Durian Utuh Berkualitas</p>
-                    </div>
-                </div>
-
                 <h1 class="text-[38px] sm:text-[50px] lg:text-[56px] font-extrabold tracking-[-0.025em] leading-[1.08] text-[#1B1E19] drop-shadow-[0_2px_10px_rgba(255,255,255,0.65)]">
-                    Menikmati Durian Utuh<br class="hidden sm:inline"> Dalam Sekali Ketuk
+                    Pesan durian utuh
                 </h1>
 
                 <p class="text-[15.5px] sm:text-[17px] leading-[1.6] text-[#3E473B] max-w-[540px] font-medium">
-                    Pesan Montong Parigi, Musang King, Bawor, hingga Duri Hitam langsung dari kebun pilihan. Dilengkapi penimbangan transparan dan garansi kesegaran.
+                    Durian dijual utuh, sudah ditimbang. Harga tiap buah mengikuti beratnya.
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/login') }}" class="pill-btn-dark h-[50px] px-7 text-[14px] inline-flex items-center gap-2">
-                        <span>Mulai Belanja</span>
-                        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    <a href="{{ $isBuyerLogged ? route('buyer.catalog') : '#koleksi-durian' }}" class="pill-btn-dark h-[50px] px-7 text-[14px] inline-flex items-center gap-2">
+                        <span>Lihat durian</span>
                     </a>
                     <a href="{{ url('/artikel') }}" class="pill-btn-glass h-[50px] px-6 text-[14px] inline-flex items-center gap-2">
-                        <span>Lihat Panduan Durian</span>
+                        <span>Baca artikel</span>
                     </a>
-                    @guest
-                        <a href="{{ url('/daftar') }}" class="pill-btn-glass h-[50px] px-6 text-[14px] text-[#2C502E] inline-flex items-center">
-                            Masuk / Daftar
-                        </a>
-                    @endguest
                 </div>
             </div>
 
             {{-- Kolom Kanan: Kartu Tumpuk 3 Lapis Interaktif Bisa Digeser --}}
             <div class="lg:col-span-5 flex justify-center lg:justify-end">
-                <x-product-deck
-                    :products="$featuredProducts"
-                    badgeText="Produk Bulan Ini"
-                    :isBuyer="$isBuyerLogged"
-                    :showQuickBuy="false"
-                    maxWidth="max-w-[360px]"
-                />
+                @if($featuredProducts->isNotEmpty())
+                    <x-product-deck
+                        :products="$featuredProducts"
+                        :isBuyer="$isBuyerLogged"
+                        maxWidth="max-w-[360px]"
+                    />
+                @else
+                    <img src="{{ asset('images/showcase-durian.jpg') }}" alt="Durian utuh dan durian yang sudah dibuka"
+                         class="w-full max-w-[360px] aspect-[4/3] rounded-[20px] object-cover">
+                @endif
             </div>
         </div>
-
-        {{-- Pil Arah Gulir Bawah --}}
-        <div class="mt-12 flex justify-center">
-            <a href="#keunggulan" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#DCEAD0]/85 backdrop-blur-sm border border-white text-[12.5px] font-bold text-[#2C502E] hover:bg-[#DCEAD0] transition-colors">
-                <span>Gulir untuk Jelajahi {{ $namaSistem ?? 'DuREN' }}</span>
-                <span class="material-symbols-outlined text-[16px]">arrow_downward</span>
-            </a>
-        </div>
-    </div>
-</section>
-
-{{-- SECTION KEUNGGULAN (3 KARTU KACA) --}}
-<section id="keunggulan" class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="glass-card glass-card-hover p-6 flex items-start gap-4">
-            <div class="w-11 h-11 rounded-[14px] bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] shrink-0">
-                <span class="material-symbols-outlined text-[22px]">eco</span>
-            </div>
-            <div>
-                <h2 class="font-bold text-[16.5px] text-[#1B1E19]">Panen Matang Pohon</h2>
-                <p class="text-[13.5px] text-[#556052] mt-1 leading-relaxed">Disortir harian oleh kurator berpengalaman untuk aroma kuat dan daging legit.</p>
-            </div>
-        </div>
-        <div class="glass-card glass-card-hover p-6 flex items-start gap-4">
-            <div class="w-11 h-11 rounded-[14px] bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] shrink-0">
-                <span class="material-symbols-outlined text-[22px]">two_wheeler</span>
-            </div>
-            <div>
-                <h2 class="font-bold text-[16.5px] text-[#1B1E19]">Pengiriman Instan Aman</h2>
-                <p class="text-[13.5px] text-[#556052] mt-1 leading-relaxed">Diantar kurir instan dengan kontrol suhu ruang agar kulit dan daging tetap prima.</p>
-            </div>
-        </div>
-        <div class="glass-card glass-card-hover p-6 flex items-start gap-4">
-            <div class="w-11 h-11 rounded-[14px] bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] shrink-0">
-                <span class="material-symbols-outlined text-[22px]">verified_user</span>
-            </div>
-            <div>
-                <h2 class="font-bold text-[16.5px] text-[#1B1E19]">Garansi Video Unboxing</h2>
-                <p class="text-[13.5px] text-[#556052] mt-1 leading-relaxed">Klaim tukar durian baru atau kompensasi penuh jika buah hambar atau busuk.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- SECTION KATEGORI PILIHAN --}}
-<section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h2 class="text-[24px] sm:text-[28px] font-extrabold text-[#1B1E19]">Pilih Karakter Favoritmu</h2>
-        <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/login') }}" class="text-[13.5px] font-bold text-[#2C502E] hover:underline">Buka Katalog Lengkap →</a>
-    </div>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="{{ $isBuyerLogged ? route('buyer.catalog', ['type' => 'ready']) : url('/login') }}" class="glass-card glass-card-hover p-5">
-            <p class="font-bold text-[16px] text-[#1B1E19]">Ready Stock</p>
-            <p class="text-[12.5px] text-[#556052] mt-1">Siap kirim hari ini</p>
-        </a>
-        <a href="{{ $isBuyerLogged ? route('buyer.catalog', ['type' => 'preorder']) : url('/login') }}" class="glass-card glass-card-hover p-5">
-            <p class="font-bold text-[16px] text-[#1B1E19]">Pre-Order Panen</p>
-            <p class="text-[12.5px] text-[#556052] mt-1">Slot varietas langka</p>
-        </a>
-        <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/login') }}" class="glass-card glass-card-hover p-5">
-            <p class="font-bold text-[16px] text-[#1B1E19]">Legit Manis Pahit</p>
-            <p class="text-[12.5px] text-[#556052] mt-1">Musang King &amp; Duri Hitam</p>
-        </a>
-        <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/login') }}" class="glass-card glass-card-hover p-5">
-            <p class="font-bold text-[16px] text-[#1B1E19]">Tebal Creamy</p>
-            <p class="text-[12.5px] text-[#556052] mt-1">Montong &amp; Bawor Banyumas</p>
-        </a>
     </div>
 </section>
 
 {{-- SECTION PRODUK TERPILIH (REAL STUDIO PHOTOGRAPHY) --}}
-<section id="koleksi-durian" class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+<section id="koleksi-durian" class="scroll-mt-24 max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h2 class="text-[24px] sm:text-[28px] font-extrabold text-[#1B1E19]">Koleksi Durian {{ $namaSistem ?? 'DuREN' }}</h2>
-        <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/login') }}" class="text-[13.5px] font-bold text-[#2C502E] hover:underline">Lihat Semua Katalog →</a>
+        <h2 class="text-[24px] sm:text-[28px] font-extrabold text-[#1B1E19]">Katalog durian</h2>
+        @if($featuredProducts->isNotEmpty())
+            <a href="{{ $isBuyerLogged ? route('buyer.catalog') : url('/login') }}" class="text-[13.5px] font-bold text-[#2C502E] hover:underline">{{ $isBuyerLogged ? 'Lihat semua durian' : 'Masuk untuk pesan' }} →</a>
+        @endif
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -150,14 +72,17 @@
                     </div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <x-badge-status :type="$p->type" />
-                        <span class="text-[12px] font-semibold text-[#556052]">Ukuran {{ $p->size }} • {{ $p->formatted_weight }}</span>
+                        <span class="text-[12px] font-semibold text-[#556052]">Berat timbang {{ $p->formatted_weight }}</span>
                     </div>
                     <h3 class="font-bold text-[18px] text-[#1B1E19] group-hover:text-[#2C502E] transition-colors">{{ $p->name }}</h3>
-                    <p class="text-[13px] text-[#556052] mt-1 line-clamp-2">{{ $p->description ?: 'Durian utuh terpilih dengan ketebalan daging prima.' }}</p>
+                    @if($p->description)
+                        <p class="text-[13px] text-[#556052] mt-1 line-clamp-2">{{ $p->description }}</p>
+                    @endif
                 </div>
 
                 <div class="mt-5 pt-3 border-t border-[#D7DDD0]/70 flex items-center justify-between">
                     <span class="font-extrabold text-[18px] text-[#2C502E]">{{ numberToRupiah($p->price) }}</span>
+                    <span class="text-[11.5px] text-[#556052]">{{ numberToRupiah($p->price_per_kg) }} / kg</span>
                     <span class="w-9 h-9 rounded-full bg-[#1B1E19] group-hover:bg-[#2C502E] text-white flex items-center justify-center transition-colors">
                         <span class="material-symbols-outlined text-[17px]">north_east</span>
                     </span>
@@ -165,7 +90,7 @@
             </a>
         @empty
             <div class="col-span-full glass-card p-10 text-center text-[#556052]">
-                Stok varian sedang diperbarui oleh admin.
+                Belum ada durian di katalog.
             </div>
         @endforelse
     </div>
@@ -174,7 +99,7 @@
 {{-- ULASAN PEMBELI RIIL (TAMPIL BILA SUDAH ADA TRANSAKSI & ULASAN) --}}
 @if($customerReviews->isNotEmpty())
 <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <h2 class="text-[24px] sm:text-[28px] font-extrabold text-[#1B1E19] mb-6">Kata Pembeli Terverifikasi</h2>
+    <h2 class="text-[24px] sm:text-[28px] font-extrabold text-[#1B1E19] mb-6">Ulasan pembeli</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         @foreach($customerReviews as $rev)
             <div class="glass-card p-6 flex flex-col justify-between">
@@ -197,10 +122,11 @@
 @endif
 
 {{-- SECTION EDUKASI & PANDUAN --}}
+@if($latestArticles->isNotEmpty())
 <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h2 class="text-[24px] sm:text-[28px] font-extrabold text-[#1B1E19]">Edukasi &amp; Panduan Durian</h2>
-        <a href="{{ url('/artikel') }}" class="text-[13.5px] font-bold text-[#2C502E] hover:underline">Buka Arsip Artikel →</a>
+        <h2 class="text-[24px] sm:text-[28px] font-extrabold text-[#1B1E19]">Artikel</h2>
+        <a href="{{ url('/artikel') }}" class="text-[13.5px] font-bold text-[#2C502E] hover:underline">Lihat semua artikel →</a>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -213,7 +139,7 @@
                     <h3 class="font-bold text-[16.5px] text-[#1B1E19] leading-snug group-hover:text-[#2C502E] transition-colors line-clamp-2">{{ $la->title }}</h3>
                     <p class="text-[12.5px] text-[#556052] mt-1.5 line-clamp-2">{{ $la->summary }}</p>
                     <p class="text-[12.5px] font-bold text-[#2C502E] mt-3 inline-flex items-center gap-1">
-                        <span>Baca Panduan</span>
+                        <span>Baca artikel</span>
                         <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
                     </p>
                 </div>
@@ -221,29 +147,5 @@
         @endforeach
     </div>
 </section>
-
-{{-- DARK FOREST CALL-TO-ACTION BANNER --}}
-<section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pb-4">
-    <div class="glass-forest p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="max-w-[600px]">
-            <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white leading-tight">Siap Nikmati Panen Terbaik Hari Ini?</h2>
-            <p class="text-[14.5px] text-[#DCEAD0] mt-2">Masuk untuk mulai memesan durian utuh atau buat akun pembeli gratis dengan nomor WhatsApp aktif.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
-            @auth
-                <a href="{{ $isBuyerLogged ? route('buyer.catalog') : route('admin.dashboard') }}" class="pill-btn-lime h-12 px-7 text-[13.5px] inline-flex items-center gap-2">
-                    <span>{{ $isBuyerLogged ? 'Buka Katalog Durian' : 'Masuk Portal Admin' }}</span>
-                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </a>
-            @else
-                <a href="{{ url('/login') }}" class="h-12 px-6 rounded-full bg-white text-[#1B1E19] hover:bg-[#DCEAD0] font-bold text-[13.5px] inline-flex items-center transition-colors">
-                    Masuk Pembeli
-                </a>
-                <a href="{{ url('/daftar') }}" class="pill-btn-lime h-12 px-6 text-[13.5px] inline-flex items-center">
-                    Daftar Gratis
-                </a>
-            @endauth
-        </div>
-    </div>
-</section>
+@endif
 @endsection
