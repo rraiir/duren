@@ -51,7 +51,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {{-- KOLOM KIRI (8 COLS) --}}
         <div class="lg:col-span-8 space-y-5">
-            @if($order->status === 'waiting_price_approval' || $order->negotiation_status === 'pending')
+            @if($order->status === 'waiting_price_approval' && $order->negotiation_status === 'pending')
                 <section class="glass-card p-6 border-l-4 border-[#A8E832] space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-3">

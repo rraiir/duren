@@ -27,7 +27,6 @@
         </div>
     @endif
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {{-- KIRI: DAFTAR ITEM KERANJANG (MATCH FIGMA DESKTOP 04) --}}
         <section class="lg:col-span-8 glass-card p-4 sm:p-6 divide-y divide-[#D7DDD0]/80">
             @foreach($cartItems as $item)
                 @php($product = $item->product)
@@ -93,7 +92,6 @@
             @endforeach
         </section>
 
-        {{-- KANAN: KARTU RINGKASAN STICKY --}}
         <aside class="lg:col-span-4 glass-card p-6 lg:sticky lg:top-28 space-y-5">
             <h2 class="font-bold text-[18px] text-[#1B1E19]">Ringkasan Belanja</h2>
 
@@ -115,7 +113,7 @@
 
             @if($unavailableCartItems->isEmpty())
                 <a href="{{ route('buyer.checkout', ['from_cart' => 1]) }}" class="pill-btn-dark w-full h-[50px] text-[14px] flex items-center justify-center gap-2">
-                    <span>Lanjut Pembayaran</span>
+                    <span>Lanjut ke checkout</span>
                     <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </a>
             @else

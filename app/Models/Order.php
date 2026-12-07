@@ -127,24 +127,10 @@ class Order extends Model
         return $this->hasOne(Review::class);
     }
 
-    /**
-     * Dapatkan URL bukti pembayaran (aset bawaan maupun unggahan storage).
-     */
     public function getProofUrlAttribute(): ?string
     {
-        if (! $this->proof_path) {
-            return null;
-        }
-
-        $trimmed = ltrim($this->proof_path, '/');
-        if (str_starts_with($trimmed, 'images/') && is_file(public_path($trimmed))) {
-            return asset($trimmed);
-        }
-
-        if (Storage::disk('public')->exists($this->proof_path)) {
-            return asset('storage/' . $this->proof_path);
-        }
-
-        return null;
+        return $this->proof_path && Storage::disk('local')->exists($this->proof_path)
+            ? route('orders.proof', $this->code)
+            : null;
     }
 }

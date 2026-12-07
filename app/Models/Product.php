@@ -125,7 +125,7 @@ class Product extends Model
      */
     public function getMinNegotiationPriceAttribute(): int
     {
-        return (int) (round(($this->price * 0.85) / 5000) * 5000);
+        return (int) ceil($this->price * 85 / 100);
     }
 
     /**

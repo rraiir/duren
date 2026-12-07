@@ -13,7 +13,6 @@
 </head>
 <body class="relative min-h-dvh w-full bg-[#F1F3EC] text-[#1B1E19] overflow-x-hidden font-sans selection:bg-[#DCEAD0] selection:text-[#1B1E19]">
 
-    {{-- Ambient Blurred Glass Refraction Orbs (Mengacu Figma Canvas) --}}
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[180px] rounded-full bg-[#A8E832]/20 blur-[90px]"></div>
         <div class="absolute -top-20 -right-24 w-[520px] h-[520px] rounded-full bg-[#C5D8BC]/55 blur-[95px]"></div>

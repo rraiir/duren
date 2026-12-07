@@ -45,7 +45,7 @@
                             <span>•</span>
                             <span>{{ $o->created_at ? $o->created_at->format('d M Y, H:i') . ' WIB' : '-' }}</span>
                             @if($o->negotiation_status === 'pending')
-                                <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3C9] text-[#695212] text-[11px] font-bold">Nego inDrive</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#FFF3C9] text-[#695212] text-[11px] font-bold">Tawar Harga</span>
                             @endif
                         </div>
                         <x-badge-status :type="$o->status" />

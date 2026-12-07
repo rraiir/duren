@@ -173,10 +173,10 @@ class DashboardController extends Controller
         $cancelledCount = (int) ($summaryRow->cancelled_count ?? 0);
         $activeCount = max(0, $totalOrdersCount - $completedCount - $cancelledCount);
 
-        // Total buah terjual (pesanan non-batal) menggunakan Query Builder
+        // Hitung buah dari pesanan yang sudah selesai.
         $totalSoldQuery = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
-            ->whereNotIn('orders.status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED]);
+            ->where('orders.status', Order::STATUS_COMPLETED);
         $applyOrderPeriod($totalSoldQuery, 'orders.created_at');
         $totalSoldQty = (int) $totalSoldQuery->sum('order_items.quantity');
 
@@ -184,7 +184,7 @@ class DashboardController extends Controller
         $topProductsQuery = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
-            ->whereNotIn('orders.status', [Order::STATUS_CANCELLED, Order::STATUS_PAYMENT_REJECTED]);
+            ->where('orders.status', Order::STATUS_COMPLETED);
         $applyOrderPeriod($topProductsQuery, 'orders.created_at');
 
         $topProducts = $topProductsQuery

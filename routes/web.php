@@ -25,14 +25,17 @@ Route::get('/artikel/{id}', [PublicController::class, 'articlesShow'])->name('ar
 // Autentikasi (khusus pengguna yang belum login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
     Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/daftar', [AuthController::class, 'register']);
+    Route::post('/daftar', [AuthController::class, 'register'])->middleware('throttle:5,1');
 });
 
 // Logout (mutasi sesi wajib via POST + CSRF)
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::get('/bukti-bayar/{code}', [OrderController::class, 'showProof'])
+    ->middleware('auth')->name('orders.proof');
 
 // Area Pembeli (wajib login & peran buyer)
 Route::middleware(['auth', 'buyer'])->group(function () {

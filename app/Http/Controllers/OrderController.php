@@ -98,40 +98,42 @@ class OrderController extends Controller
      */
     public function verify(Request $request, $code)
     {
-        $order = Order::where('code', $code)->firstOrFail();
+        return DB::transaction(function () use ($request, $code) {
+            $order = Order::where('code', $code)->lockForUpdate()->firstOrFail();
 
-        if ($order->status !== Order::STATUS_WAITING_VERIFICATION) {
-            return back()->with('error', 'Hanya pesanan berstatus Menunggu Verifikasi yang dapat diproses.');
-        }
+            if ($order->status !== Order::STATUS_WAITING_VERIFICATION) {
+                return back()->with('error', 'Hanya pesanan berstatus Menunggu Verifikasi yang dapat diproses.');
+            }
 
-        $action = $request->input('action'); // 'accept' atau 'reject'
+            $action = $request->input('action'); // 'accept' atau 'reject'
 
-        if ($action === 'accept') {
-            $order->status = Order::STATUS_WAITING_SHIPPING_FEE;
-            $order->verified_at = Carbon::now();
-            $order->reject_reason = null;
-            $order->save();
+            if ($action === 'accept') {
+                $order->status = Order::STATUS_WAITING_SHIPPING_FEE;
+                $order->verified_at = Carbon::now();
+                $order->reject_reason = null;
+                $order->save();
 
-            return redirect()->route('admin.orders.show', $code)
-                ->with('success', 'Pembayaran berhasil diverifikasi. Status pesanan kini Menunggu Ongkir.');
-        }
+                return redirect()->route('admin.orders.show', $code)
+                    ->with('success', 'Pembayaran durian sudah dicek. Pesanan menunggu ongkir.');
+            }
 
-        if ($action === 'reject') {
-            $request->validate([
-                'reject_reason' => ['required', 'string', 'max:255'],
-            ], [
-                'reject_reason.required' => 'Alasan penolakan bukti bayar wajib diisi.',
-            ]);
+            if ($action === 'reject') {
+                $request->validate([
+                    'reject_reason' => ['required', 'string', 'max:255'],
+                ], [
+                    'reject_reason.required' => 'Alasan penolakan bukti bayar wajib diisi.',
+                ]);
 
-            $order->status = Order::STATUS_PAYMENT_REJECTED;
-            $order->reject_reason = trim($request->reject_reason);
-            $order->save();
+                $order->status = Order::STATUS_PAYMENT_REJECTED;
+                $order->reject_reason = trim($request->reject_reason);
+                $order->save();
 
-            return redirect()->route('admin.orders.show', $code)
-                ->with('success', 'Bukti bayar telah ditolak dengan alasan: ' . $order->reject_reason);
-        }
+                return redirect()->route('admin.orders.show', $code)
+                    ->with('success', 'Bukti bayar telah ditolak dengan alasan: ' . $order->reject_reason);
+            }
 
-        return back();
+            return back();
+        });
     }
 
     /**
@@ -139,18 +141,20 @@ class OrderController extends Controller
      */
     public function confirmShippingFee($code)
     {
-        $order = Order::where('code', $code)->firstOrFail();
+        return DB::transaction(function () use ($code) {
+            $order = Order::where('code', $code)->lockForUpdate()->firstOrFail();
 
-        if ($order->status !== Order::STATUS_WAITING_SHIPPING_FEE) {
-            return back()->with('error', 'Pesanan tidak berada pada tahap menunggu pelunasan ongkir.');
-        }
+            if ($order->status !== Order::STATUS_WAITING_SHIPPING_FEE) {
+                return back()->with('error', 'Pesanan tidak berada pada tahap menunggu pelunasan ongkir.');
+            }
 
-        $order->shipping_fee_paid_at = Carbon::now();
-        $order->status = Order::STATUS_PROCESSING;
-        $order->save();
+            $order->shipping_fee_paid_at = Carbon::now();
+            $order->status = Order::STATUS_PROCESSING;
+            $order->save();
 
-        return redirect()->route('admin.orders.show', $code)
-            ->with('success', 'Ongkos kirim dikonfirmasi lunas. Pesanan kini Diproses dan siap dikirim.');
+            return redirect()->route('admin.orders.show', $code)
+                ->with('success', 'Ongkos kirim dikonfirmasi lunas. Pesanan kini Diproses dan siap dikirim.');
+        });
     }
 
     /**
@@ -158,27 +162,29 @@ class OrderController extends Controller
      */
     public function updateShipping(Request $request, $code)
     {
-        $order = Order::where('code', $code)->firstOrFail();
+        return DB::transaction(function () use ($request, $code) {
+            $order = Order::where('code', $code)->lockForUpdate()->firstOrFail();
 
-        if (! in_array($order->status, [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED], true)) {
-            return back()->with('error', 'Pesanan belum siap untuk pengisian kurir & resi.');
-        }
+            if (! in_array($order->status, [Order::STATUS_PROCESSING, Order::STATUS_SHIPPED], true)) {
+                return back()->with('error', 'Pesanan belum siap untuk pengisian kurir & resi.');
+            }
 
-        $validated = $request->validate([
-            'courier_name' => ['required', 'string', 'max:50'],
-            'tracking_number' => ['required', 'string', 'max:50'],
-        ], [
-            'courier_name.required' => 'Nama kurir wajib diisi.',
-            'tracking_number.required' => 'Nomor resi pengiriman wajib diisi.',
-        ]);
+            $validated = $request->validate([
+                'courier_name' => ['required', 'string', 'max:50'],
+                'tracking_number' => ['required', 'string', 'max:50'],
+            ], [
+                'courier_name.required' => 'Nama kurir wajib diisi.',
+                'tracking_number.required' => 'Nomor resi pengiriman wajib diisi.',
+            ]);
 
-        $order->courier_name = trim($validated['courier_name']);
-        $order->tracking_number = trim($validated['tracking_number']);
-        $order->status = Order::STATUS_SHIPPED;
-        $order->save();
+            $order->courier_name = trim($validated['courier_name']);
+            $order->tracking_number = trim($validated['tracking_number']);
+            $order->status = Order::STATUS_SHIPPED;
+            $order->save();
 
-        return redirect()->route('admin.orders.show', $code)
-            ->with('success', 'Informasi pengiriman berhasil diperbarui. Status pesanan kini Dikirim.');
+            return redirect()->route('admin.orders.show', $code)
+                ->with('success', 'Informasi pengiriman berhasil diperbarui. Status pesanan kini Dikirim.');
+        });
     }
 
     /**
@@ -210,18 +216,18 @@ class OrderController extends Controller
         }
 
         return redirect()->route('admin.orders.show', $code)
-            ->with('success', 'Pesanan dibatalkan dan stok ready stock telah dikembalikan.');
+            ->with('success', 'Pesanan dibatalkan. Buah kembali ke stok.');
     }
 
     /**
-     * Setujui tawaran negosiasi harga pembeli oleh admin (ala inDrive approval).
+     * Setujui tawaran negosiasi harga pembeli oleh admin.
      */
     public function approveNegotiation(Request $request, $code)
     {
         $approvedOrder = DB::transaction(function () use ($code) {
             $order = Order::where('code', $code)->lockForUpdate()->firstOrFail();
 
-            if ($order->negotiation_status !== Order::NEGO_PENDING) {
+            if ($order->status !== Order::STATUS_WAITING_PRICE_APPROVAL || $order->negotiation_status !== Order::NEGO_PENDING) {
                 return null;
             }
 
@@ -249,7 +255,7 @@ class OrderController extends Controller
         $rejectedOrder = DB::transaction(function () use ($request, $code) {
             $order = Order::with('orderItems.product')->where('code', $code)->lockForUpdate()->firstOrFail();
 
-            if ($order->negotiation_status !== Order::NEGO_PENDING) {
+            if ($order->status !== Order::STATUS_WAITING_PRICE_APPROVAL || $order->negotiation_status !== Order::NEGO_PENDING) {
                 return null;
             }
 
@@ -367,7 +373,7 @@ class OrderController extends Controller
     public function showCheckout(Request $request)
     {
         $user = Auth::user();
-        $addresses = $user->addresses()->orderByDesc('is_primary')->get();
+        $addresses = $user->addresses()->orderByDesc('is_primary')->orderBy('id')->get();
         $primaryAddress = $addresses->firstWhere('is_primary', true) ?? $addresses->first();
 
         if ($request->filled('product_id')) {
@@ -438,7 +444,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Proses pembuatan pesanan pembeli (checkout) dengan penguncian stok atomik, multi-alamat & negosiasi harga inDrive.
+     * Simpan pesanan dan kurangi stok dalam satu transaksi.
      */
     public function processCheckout(Request $request)
     {
@@ -447,6 +453,7 @@ class OrderController extends Controller
 
         $rules = [
             'address_choice' => ['required', 'in:primary,saved,new'],
+            'saved_address_id' => ['required_if:address_choice,saved', 'nullable', 'integer'],
             'terms' => ['accepted'],
             'proposed_price' => ['nullable', 'integer', 'min:1'],
             'negotiation_note' => ['nullable', 'string', 'max:255'],
@@ -458,14 +465,18 @@ class OrderController extends Controller
         }
 
         if ($request->input('address_choice') === 'new') {
+            $rules['new_label'] = ['nullable', 'string', 'max:50'];
             $rules['new_recipient_name'] = ['required', 'string', 'max:100'];
-            $rules['new_phone'] = ['required', 'string', 'max:25'];
+            $rules['new_phone'] = ['required', 'string', 'regex:/^(08|628|\+628)[0-9]{8,13}$/'];
             $rules['new_address_line'] = ['required', 'string', 'max:500'];
         }
 
         $request->validate($rules, [
             'terms.accepted' => 'Anda harus menyetujui Aturan & Garansi toko untuk melanjutkan.',
             'new_recipient_name.required' => 'Nama penerima alamat baru wajib diisi.',
+            'new_label.max' => 'Label alamat maksimal 50 karakter.',
+            'new_phone.regex' => 'Masukkan nomor WhatsApp penerima yang valid.',
+            'saved_address_id.required_if' => 'Pilih alamat tersimpan.',
             'new_phone.required' => 'Nomor WhatsApp penerima wajib diisi.',
             'new_address_line.required' => 'Alamat lengkap tujuan wajib diisi.',
         ]);
@@ -508,7 +519,7 @@ class OrderController extends Controller
 
                 $shippingText = $this->resolveShippingAddress($user, $request);
 
-                // Negosiasi inDrive hanya berlaku pada pembelian langsung satu produk
+                // Tawaran hanya berlaku untuk pembelian langsung satu buah.
                 $isNego = false;
                 $proposedUnitPrice = null;
                 $totalPrice = 0;
@@ -541,10 +552,8 @@ class OrderController extends Controller
                     ? Product::TYPE_PREORDER
                     : Product::TYPE_READY;
 
-                $orderCode = $this->generateOrderCode();
-
                 $order = Order::create([
-                    'code' => $orderCode,
+                    'code' => bin2hex(random_bytes(10)),
                     'user_id' => $user->id,
                     'status' => $orderStatus,
                     'type' => $orderType,
@@ -557,6 +566,9 @@ class OrderController extends Controller
                     'pay_deadline' => $payDeadline,
                     'terms_accepted_at' => Carbon::now(),
                 ]);
+
+                $order->code = $this->generateOrderCode($order->id);
+                $order->save();
 
                 foreach ($lineSpecs as $spec) {
                     $product = $products->get($spec['product_id']);
@@ -578,7 +590,7 @@ class OrderController extends Controller
                     CartItem::where('user_id', $user->id)->delete();
                 }
 
-                return ['code' => $orderCode, 'is_nego' => $isNego];
+                return ['code' => $order->code, 'is_nego' => $isNego];
             });
         } catch (\DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
@@ -624,43 +636,79 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * Unggah bukti pembayaran QRIS oleh pembeli (maksimal 2 kali percobaan).
-     */
-    public function uploadProof(Request $request, $code)
+    public function showProof(Request $request, string $code)
     {
-        $order = Order::where('code', $code)
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
+        $order = Order::where('code', $code)->firstOrFail();
+        $user = $request->user();
+        abort_unless($user->is_active && ($user->isAdmin() || ($user->isBuyer() && $order->user_id === $user->id)), 404);
 
-        if (! in_array($order->status, [Order::STATUS_WAITING_PAYMENT, Order::STATUS_PAYMENT_REJECTED], true)) {
-            return back()->with('error', 'Pesanan ini tidak berada dalam status menunggu pembayaran.');
-        }
+        $disk = Storage::disk('local');
+        abort_unless($order->proof_path && $disk->exists($order->proof_path), 404);
 
-        if ($order->proof_upload_count >= Order::MAX_PROOF_UPLOADS) {
-            return back()->with('error', 'Batas unggah bukti pembayaran (maksimal ' . Order::MAX_PROOF_UPLOADS . ' kali) sudah tercapai. Silakan hubungi Admin via WhatsApp.');
-        }
+        return $disk->response($order->proof_path, null, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => 'sandbox',
+        ]);
+    }
 
+    public function uploadProof(Request $request, string $code)
+    {
         $request->validate([
             'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:2048'],
         ], [
-            'proof.required' => 'File bukti pembayaran wajib dipilih.',
-            'proof.mimes' => 'Format bukti harus berupa gambar JPG, PNG, WebP, atau PDF.',
+            'proof.required' => 'Pilih file bukti pembayaran.',
+            'proof.mimes' => 'Gunakan file JPG, PNG, WebP, atau PDF.',
             'proof.max' => 'Ukuran file bukti maksimal 2 MB.',
         ]);
 
-        if ($order->proof_path && Storage::disk('public')->exists($order->proof_path)) {
-            Storage::disk('public')->delete($order->proof_path);
+        $newPath = null;
+        try {
+            $oldPath = DB::transaction(function () use ($request, $code, &$newPath) {
+                $order = Order::where('code', $code)->where('user_id', Auth::id())->lockForUpdate()->firstOrFail();
+
+                if (! in_array($order->status, [Order::STATUS_WAITING_PAYMENT, Order::STATUS_PAYMENT_REJECTED], true)) {
+                    throw new \DomainException('Pesanan ini tidak sedang menunggu bukti bayar.');
+                }
+
+                if ($order->pay_deadline?->isPast()) {
+                    throw new \DomainException('Batas waktu unggah sudah lewat. Jika sudah bayar, hubungi admin.');
+                }
+
+                if ($order->proof_upload_count >= Order::MAX_PROOF_UPLOADS) {
+                    throw new \DomainException('Bukti sudah diunggah dua kali. Hubungi admin untuk bantuan.');
+                }
+
+                $newPath = $request->file('proof')->store('proofs', 'local');
+                if (! $newPath) {
+                    throw new \DomainException('Bukti bayar gagal disimpan. Coba lagi.');
+                }
+
+                $oldPath = $order->proof_path;
+                $order->proof_path = $newPath;
+                $order->proof_upload_count++;
+                $order->status = Order::STATUS_WAITING_VERIFICATION;
+                $order->reject_reason = null;
+                $order->save();
+
+                return $oldPath;
+            });
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            if ($newPath) {
+                Storage::disk('local')->delete($newPath);
+            }
+
+            throw $e;
         }
 
-        $order->proof_path = $request->file('proof')->store('proofs', 'public');
-        $order->proof_upload_count = $order->proof_upload_count + 1;
-        $order->status = Order::STATUS_WAITING_VERIFICATION;
-        $order->reject_reason = null;
-        $order->save();
+        if ($oldPath) {
+            Storage::disk('local')->delete($oldPath);
+        }
 
-        return redirect()->route('buyer.orders.show', $order->code)
-            ->with('success', 'Bukti pembayaran berhasil diunggah. Pesanan sedang diverifikasi oleh Admin.');
+        return redirect()->route('buyer.orders.show', $code)
+            ->with('success', 'Bukti bayar sudah dikirim. Admin akan mengeceknya.');
     }
 
     /**
@@ -757,7 +805,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Selesaikan string alamat pengiriman berdasarkan pilihan checkout pembeli.
+     * Ambil alamat pengiriman yang dipilih pembeli.
      */
     private function resolveShippingAddress($user, Request $request): string
     {
@@ -765,7 +813,7 @@ class OrderController extends Controller
             $isFirst = $user->addresses()->count() === 0;
             $newAddr = BuyerAddress::create([
                 'user_id' => $user->id,
-                'label' => $request->input('new_label', 'Alamat Tambahan'),
+                'label' => $request->input('new_label') ?? 'Alamat Tambahan',
                 'recipient_name' => trim((string) $request->new_recipient_name),
                 'phone' => normalizePhoneNumber((string) $request->new_phone),
                 'address_line' => trim((string) $request->new_address_line),
@@ -776,37 +824,27 @@ class OrderController extends Controller
                 $user->addresses()->where('id', '!=', $newAddr->id)->update(['is_primary' => false]);
             }
 
-            return "{$newAddr->recipient_name} ({$newAddr->phone}) - {$newAddr->address_line}";
+            $address = $newAddr;
+        } elseif ($request->address_choice === 'saved') {
+            $address = $user->addresses()->find($request->saved_address_id);
+        } else {
+            $address = $user->primaryAddress ?? $user->addresses()->oldest('id')->first();
         }
 
-        if ($request->address_choice === 'saved' && $request->filled('saved_address_id')) {
-            $savedAddr = $user->addresses()->findOrFail($request->saved_address_id);
-
-            return "{$savedAddr->recipient_name} ({$savedAddr->phone}) - {$savedAddr->address_line}";
+        if (! $address || blank($address->recipient_name) || blank($address->phone) || blank($address->address_line)) {
+            throw new \DomainException('Pilih alamat yang valid atau masukkan alamat baru.');
         }
 
-        $primary = $user->primaryAddress ?? $user->addresses()->first();
-        if ($primary) {
-            return "{$primary->recipient_name} ({$primary->phone}) - {$primary->address_line}";
-        }
-
-        return "{$user->name} ({$user->phone}) - " . ($user->address ?? 'Alamat toko');
+        return "{$address->recipient_name} ({$address->phone}) - {$address->address_line}";
     }
 
-    /**
-     * Hasilkan kode pesanan unik berformat DRN-XXXX.
-     */
-    private function generateOrderCode(): string
+    private function generateOrderCode(int $orderId): string
     {
-        $latestId = (int) Order::orderByDesc('id')->lockForUpdate()->value('id') + 1;
-        $orderCode = 'DRN-' . str_pad((string) $latestId, 4, '0', STR_PAD_LEFT);
+        $number = str_pad((string) $orderId, 4, '0', STR_PAD_LEFT);
+        $code = 'DRN-' . $number;
 
-        while (Order::where('code', $orderCode)->exists()) {
-            $latestId++;
-            $orderCode = 'DRN-' . str_pad((string) $latestId, 4, '0', STR_PAD_LEFT);
-        }
-
-        return $orderCode;
+        // Kode lama bisa memakai angka yang berbeda dari ID pesanan.
+        return Order::where('code', $code)->exists() ? 'DRN-N' . $number : $code;
     }
 
     /**

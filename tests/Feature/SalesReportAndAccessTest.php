@@ -12,6 +12,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SalesReportAndAccessTest extends TestCase
@@ -258,20 +259,20 @@ class SalesReportAndAccessTest extends TestCase
             'price_at_purchase' => 250000,
         ]);
 
-        // Semua waktu: Omzet selesai = 500.000 + 250.000 = 750.000; Terjual valid = 4 Buah
+        // Semua waktu: Omzet selesai = 500.000 + 250.000 = 750.000; Terjual = 3 buah
         $allRes = $this->actingAs($admin)->get(route('admin.reports', ['period' => 'all']));
         $allRes->assertStatus(200);
         $allRes->assertSee('Rp 750.000');
-        $allRes->assertSee('4 Buah');
+        $allRes->assertSee('3 Buah');
         $allRes->assertSee('4 Transaksi');
         $allRes->assertSee('DRN-REP-OLD');
-        $allRes->assertSeeInOrder(['Montong Parigi (3.200 gr)', 'Musang King (1.800 gr)']);
+        $this->assertSame(['Montong Parigi'], $allRes->viewData('topProducts')->pluck('product_name')->all());
 
         // 30 hari terakhir: DRN-REP-OLD tidak ikut terhitung
         $days30Res = $this->actingAs($admin)->get(route('admin.reports', ['period' => '30days']));
         $days30Res->assertStatus(200);
         $days30Res->assertSee('Rp 500.000');
-        $days30Res->assertSee('3 Buah');
+        $days30Res->assertSee('2 Buah');
         $days30Res->assertDontSee('DRN-REP-OLD');
 
         // Bulan ini
@@ -315,11 +316,14 @@ class SalesReportAndAccessTest extends TestCase
         $page2->assertSee('DRN-PAG-01');
     }
 
-    public function test_order_proof_url_renders_asset_path_in_admin_order_detail(): void
+    public function test_only_order_owner_and_admin_can_view_private_proof(): void
     {
         $admin = $this->createAdmin();
         $buyer = $this->createBuyer();
         $ts = Carbon::now();
+
+        Storage::fake('local')->put('proofs/receipt.jpg', 'private proof');
+        $otherBuyer = $this->createBuyer('6281234567891');
 
         Order::create([
             'code' => 'DRN-PROOF-01',
@@ -331,12 +335,16 @@ class SalesReportAndAccessTest extends TestCase
             'shipping_address' => 'Surabaya',
             'checkout_at' => $ts,
             'terms_accepted_at' => $ts,
-            'proof_path' => 'images/qris-duren.jpg',
+            'proof_path' => 'proofs/receipt.jpg',
             'proof_upload_count' => 1,
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.orders.show', 'DRN-PROOF-01'));
         $response->assertStatus(200);
-        $response->assertSee('images/qris-duren.jpg', false);
+        $url = route('orders.proof', 'DRN-PROOF-01');
+        $response->assertSee($url);
+        $this->get($url)->assertOk()->assertStreamedContent('private proof');
+        $this->actingAs($buyer)->get($url)->assertOk()->assertStreamedContent('private proof');
+        $this->actingAs($otherBuyer)->get($url)->assertNotFound();
     }
 }

@@ -64,7 +64,6 @@
     </nav>
 </div>
 
-{{-- DESKTOP FLOATING DARK FROSTED GLASS SIDEBAR (lg+) --}}
 <aside class="hidden lg:flex flex-col glass-sidebar fixed top-4 left-4 bottom-4 w-[244px] rounded-[28px] p-4 z-40">
     {{-- Brand Top --}}
     <a href="{{ url('/admin') }}" class="flex items-center gap-3 px-1.5 pt-1 pb-5 shrink-0">

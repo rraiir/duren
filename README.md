@@ -1,12 +1,10 @@
 # DuREN
 
-**DuREN** adalah aplikasi toko durian utuh yang kami buat dengan **Laravel 13** dan **PostgreSQL**. Pembeli bisa melihat durian, memesan, menawar harga, membayar lewat QRIS, dan memberi ulasan setelah pesanan selesai. Admin mengelola produk, kategori, artikel, pesanan, pengiriman, dan laporan penjualan. Aplikasi juga menyediakan pilihan *ready stock* atau *pre-order*, beberapa alamat untuk pembeli, serta pengecekan pembayaran secara manual.
+DuREN adalah aplikasi toko durian utuh yang kami buat dengan Laravel 13 dan PostgreSQL. Admin menimbang tiap buah dan mencatat beratnya. Pembeli bisa memilih buah di katalog, langsung pesan dengan harga pas, atau menawar satu buah. Pembayaran buah lewat QRIS. Admin mengecek bukti bayar, mengurus ongkir, lalu memasukkan resi.
 
 ---
 
-## Lampiran B — Pembagian Peran Anggota Kelompok
-
-Kami mengerjakan proyek ini bertiga. Setiap anggota bertanggung jawab pada bagian yang tercantum di tabel. Pekerjaan mencakup database, proses aplikasi, validasi, tampilan, dan pengujian.
+## Lampiran B: Pembagian Peran Anggota Kelompok
 
 | Nama | NIM | Peran | Master / Transaksi | Bagian yang dikerjakan |
 | :--- | :--- | :--- | :--- | :--- |
@@ -18,47 +16,31 @@ Kami mengerjakan proyek ini bertiga. Setiap anggota bertanggung jawab pada bagia
 
 ## Tiga Data Master & Lima Transaksi
 
-### 3 Data Master
+### 3 data master
 
-1. **M1 — Durian (`products` / `ProductController`)**
-   - Satu baris produk mewakili satu buah durian fisik yang sudah ditimbang. Admin memilih kategori, lalu memasukkan berat aktual dalam gram.
-   - Harga buah dihitung otomatis dengan rumus `tarif per kg × berat gram ÷ 1.000`, dibulatkan ke rupiah terdekat. Produk menyimpan tarif per kg sebagai snapshot dan jumlah stoknya satu buah.
-   - Produk terhubung ke kategori lewat relasi `belongsTo`, serta ke `OrderItem`, `CartItem`, dan `Review` lewat relasi `hasMany`. Admin dapat mengelola, mencari, dan memfilter produk. Produk yang sudah masuk pesanan tidak dapat diubah; produk yang masih terikat keranjang atau pesanan tidak dapat dihapus.
-   - Produk lama harus ditimbang dan disimpan ulang oleh admin sebelum bisa dijual. Sistem menyembunyikan produk lama yang beratnya belum dikonfirmasi.
-2. **M2 — Kategori Durian (`categories` / `CategoryController`)**
-   - Kategori mewakili jenis durian dan menyimpan tarif harga per kg. Admin mengatur tarif satu kali untuk tiap jenis.
-   - Satu kategori memiliki banyak buah melalui relasi `hasMany` ke `Product` (`products`). Perubahan tarif memperbarui harga buah terkonfirmasi yang belum masuk pesanan; harga pesanan yang sudah dibuat tetap memakai snapshot transaksi.
-   - Sistem membuat `slug` unik secara otomatis. Kategori dapat dicari dan dikelola lewat halaman admin. Kategori yang masih dipakai produk tidak dapat dihapus.
-3. **M3 — Artikel Edukasi (`articles` / `ArticleController`)**
-   - Admin bisa menambah, melihat, mengubah, dan menghapus artikel melalui resource controller (`index`, `store`, `update`, `destroy`).
-   - Artikel dapat memakai gambar sampul yang disimpan di `public/covers`, lalu ditandai sebagai `terbit` atau `draft`. Admin bisa mencari artikel dengan `whereLike()` dan melihat 8 artikel per halaman. Data divalidasi oleh `StoreArticleRequest` dan `UpdateArticleRequest`.
+1. **M1 Durian (`products`, `ProductController`)**. Satu baris produk mewakili satu buah. Admin memilih jenis dan memasukkan berat dalam gram. Harga buah dihitung dengan rumus `tarif per kg × berat gram ÷ 1.000`, dibulatkan ke rupiah terdekat. Buah baru masuk dengan stok 1. Buah lama yang belum dikonfirmasi harus ditimbang ulang sebelum tampil di katalog. Admin bisa mencari buah dan memfilter stok tersedia, habis, atau nonaktif.
+2. **M2 Kategori Durian (`categories`, `CategoryController`)**. Admin menetapkan tarif per kg untuk tiap jenis. Satu kategori punya banyak buah (`hasMany`). Saat tarif berubah, harga buah terkonfirmasi yang belum masuk pesanan ikut berubah. Harga yang sudah dicatat di pesanan tetap sama.
+3. **M3 Artikel (`articles`, `ArticleController`)**. Admin bisa menambah artikel dan gambar sampul, menyimpannya sebagai draf, lalu menerbitkannya. Pengunjung bisa membaca artikel yang sudah terbit.
 
-### 5 Transaksi Berbeda
+Ketiga master memakai `Route::resource`, Form Request, pencarian, dan pagination. Kategori yang masih dipakai produk tidak bisa dihapus. Buah yang masih terikat pesanan atau keranjang juga tidak bisa dihapus.
 
-1. **T1 — Keranjang & Checkout (`cart_items`, `orders`, `order_items`, `buyer_addresses` / `OrderController`)**
-   - Saat checkout, data pesanan disimpan dalam dua bagian: informasi utama di `orders` dan daftar barang di `order_items`. `DB::transaction()` menyimpan kedua bagian sebagai satu proses, supaya tidak tertinggal setengah jalan jika terjadi kegagalan. `lockForUpdate()` membantu mencegah stok yang sama dipakai bersamaan.
-   - Pembeli bisa memilih alamat dari `buyer_addresses`. Jika checkout berhasil, stok produk `ready` berkurang otomatis.
-2. **T2 — Tawar Harga / Negosiasi (`orders` / `OrderController`)**
-   - Pembeli bisa mengajukan harga dengan potongan maksimal 15%, sesuai batas di `Product::min_negotiation_price`. Admin lalu menyetujui tawaran lewat `approveNegotiation` atau menolaknya lewat `rejectNegotiation`.
-   - Tawaran yang disetujui membuat pesanan masuk status `waiting_payment` dengan batas pembayaran 15 menit. Jika ditolak, pesanan menjadi `cancelled` dan stok produk `ready` dikembalikan.
-3. **T3 — Pembayaran & Verifikasi QRIS (`orders`, `settings` / `OrderController`)**
-   - Pembeli melihat QRIS dari tabel `settings`, lalu mengunggah bukti pembayaran. Bukti bisa diunggah maksimal dua kali.
-   - Admin memeriksa bukti melalui `verify`. Jika diterima, status pesanan berubah menjadi `waiting_shipping_fee`. Jika ditolak, status menjadi `payment_rejected` dan alasan penolakan dicatat.
-4. **T4 — Ongkir & Pengiriman (`orders` / `OrderController`)**
-   - Admin mengonfirmasi pembayaran ongkir lewat `confirmShippingFee`, lalu status pesanan menjadi `processing`. Admin mengisi nama kurir dan nomor resi lewat `updateShipping`, sehingga status berubah menjadi `shipped`.
-   - Admin juga bisa membatalkan pesanan lewat `cancelOrder`; stok akan dikembalikan. Setelah paket diterima, pembeli mengonfirmasi pesanan lewat `completeOrder` dan status berubah menjadi `completed`.
-5. **T5 — Ulasan Produk (`reviews` / `OrderController`)**
-   - Setelah pesanan berstatus `completed`, pembeli bisa memberi rating 1–5 bintang dan menulis ulasan lewat `storeReview`. Ulasan tampil di katalog dan halaman depan.
+### 5 transaksi
 
-### Laporan Rekap Penjualan
+1. **T1 Keranjang dan checkout**. Untuk membeli beberapa buah sejenis, pilih tiap buah lalu masukkan ke keranjang. Pembeli memilih alamat tersimpan atau mengisi alamat baru. Checkout menyimpan pesanan di `orders` dan rincian harga tiap buah di `order_items`. Laravel memakai `DB::transaction()` dan mengunci stok saat menyimpan pesanan.
+2. **T2 Tawar harga**. Pembeli bisa menawar satu buah saat pesan langsung. Batas tawar adalah 85% dari harga buah, dibulatkan ke atas ke rupiah. Admin bisa menerima atau menolak. Jika ditolak, stok kembali tersedia.
+3. **T3 Pembayaran dan verifikasi QRIS**. Pembeli punya 15 menit untuk mengunggah bukti sejak checkout harga pas atau sejak tawaran diterima. Pembeli bisa unggah dua kali selama tenggat masih berlaku. Bukti tersimpan di disk privat dan hanya bisa dibuka pemilik pesanan atau admin. Jika tenggat lewat, unggahan ditolak. Admin bisa membatalkan pesanan secara manual untuk mengembalikan stok.
+4. **T4 Ongkir dan pengiriman**. Setelah pembayaran buah lolos verifikasi, admin mengabari ongkir lewat WhatsApp. Admin menandai ongkir lunas, lalu mencatat kurir dan resi. Pembeli menandai pesanan selesai saat barang tiba.
+5. **T5 Ulasan**. Pembeli bisa memberi satu ulasan setelah pesanan selesai. Ulasan dikaitkan ke buah pertama jika pesanan berisi beberapa buah.
 
-Admin bisa melihat omzet, jumlah durian terjual, varian terlaris, dan riwayat pesanan di halaman `/admin/laporan`. Laporan dibuat dengan **Laravel Query Builder**, cara Laravel menyusun pencarian dan perhitungan data. Di sini, `join` menggabungkan data dari beberapa tabel, `groupBy` mengelompokkan hasil, dan `SUM` menjumlahkan nilainya.
+### Laporan penjualan
+
+Buka `/admin/laporan` untuk melihat omzet, jumlah buah terjual, varian terlaris, dan riwayat pesanan. Omzet, buah terjual, dan varian terlaris hanya menghitung pesanan selesai. Rekap memakai Query Builder dengan `join`, `groupBy`, dan `SUM`.
 
 ---
 
 ## Entity Relationship Diagram (ERD)
 
-ERD berikut menggambarkan tabel dan hubungan yang dibuat lewat migration di `database/migrations/`.
+Migration di `database/migrations/` membuat tabel dan relasi berikut.
 
 ```mermaid
 erDiagram
@@ -219,15 +201,15 @@ erDiagram
 
 ---
 
-## Lampiran A — Matriks Hak Akses (RBAC)
+## Lampiran A: Matriks Hak Akses (RBAC)
 
-Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U** = mengubah data (*Update*), dan **D** = menghapus data (*Delete*). Tanda **-** berarti peran tersebut tidak punya akses. `Middleware` memeriksa akses di server; Guest akan diarahkan ke halaman login, sedangkan peran yang tidak berhak mendapat HTTP `403`.
+**C** berarti tambah, **R** lihat, **U** ubah, dan **D** hapus. Tanda **-** berarti tidak punya akses. Middleware memeriksa peran di server. Pengunjung yang belum masuk diarahkan ke halaman login. Akses ke area peran lain mendapat HTTP `403`.
 
 | Fitur / Modul | Guest (Belum login) | Pembeli (`buyer`) | Admin (`admin`) |
 | :--- | :--- | :--- | :--- |
 | **Akun Pembeli** | C (daftar) | R (miliknya) | R U (kelola akun) |
 | **Pengaturan Toko** | - | R (aturan & QRIS) | R U |
-| **M1 Durian (Produk)** | R (beranda) | R (katalog & detail aktif) | C R U D |
+| **M1 Durian (Produk)** | R (beranda) | R (katalog & detail yang tersedia) | C R U D |
 | **M2 Kategori Durian** | - | - | C R U D |
 | **M3 Artikel Edukasi** | R (artikel terbit) | R (artikel terbit) | C R U D |
 | **T1 Keranjang & Checkout** | - | C R U D (keranjang miliknya); C R (checkout & pesanan miliknya) | R (pesanan) |
@@ -241,34 +223,33 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
 
 ## Kebutuhan Sistem
 
-### Opsi A: Menggunakan Docker (Direkomendasikan)
+### Dengan Docker
 - Docker Desktop (Windows/macOS), atau Docker Engine dan plugin Docker Compose (Linux).
-- Port `8080` untuk web dan port `5432` untuk PostgreSQL harus tersedia.
+- Port `8080` dan `5432` harus tersedia. Siapkan juga Node.js dan npm untuk build aset di komputer.
 
-### Opsi B: Lingkungan Lokal Tanpa Docker
-- PHP 8.3 atau lebih baru (disarankan PHP 8.4+) dengan ekstensi `pdo_pgsql`, `pgsql`, dan `gd` aktif.
+### Tanpa Docker
+- PHP 8.4.1 atau lebih baru sesuai versi paket di `composer.lock` dengan ekstensi `pdo_pgsql`, `pgsql`, dan `gd` aktif.
 - Composer.
-- Node.js dan npm.
+- Node.js dan npm. Untuk Vite, gunakan Node.js 20.19+ pada seri 20 atau 22.12 ke atas.
 - PostgreSQL 16 atau lebih baru, biasanya berjalan di port `5432`.
 
 ---
 
 ## Cara Instalasi & Menjalankan Aplikasi
 
-### Opsi A: Menggunakan Docker Compose
+### Dengan Docker Compose
 
 1. **Siapkan konfigurasi dan aset web:**
    ```bash
    cp .env.example .env
    npm install && npm run build
    ```
-   Perintah pertama menyalin contoh konfigurasi ke `.env`. Perintah kedua memasang paket tampilan dan menyiapkan aset agar bisa dipakai aplikasi. Isi `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder.
+   Isi `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder.
 
 2. **Bangun dan jalankan seluruh container (`app`, `web`, `db`):**
    ```bash
    docker compose up -d --build
    ```
-   Docker Compose menyiapkan container Laravel (`app`), web server (`web`), dan PostgreSQL (`db`).
 
 3. **Siapkan Laravel, database, dan penyimpanan file:**
    ```bash
@@ -278,7 +259,7 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
    docker compose exec app php artisan migrate --seed
    docker compose exec app chmod -R 777 storage bootstrap/cache
    ```
-   `composer install` memasang paket PHP. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan folder file publik ke folder penyimpanan Laravel, dan `migrate --seed` membuat tabel serta mengisi data demo. `chmod` memberi akses tulis ke folder penyimpanan dan cache.
+   Perintah ini memasang paket PHP, menyiapkan kunci dan penyimpanan, lalu mengisi data demo.
 
 4. **Jalankan tes dan pastikan container aktif:**
    ```bash
@@ -294,7 +275,7 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
    ```
    Data database tetap tersimpan di volume Docker. Gunakan `docker compose down -v` hanya jika Anda memang ingin menghapus volume dan mengulang database dari awal.
 
-### Opsi B: Lingkungan Lokal Tanpa Docker
+### Tanpa Docker
 
 1. **Buat database PostgreSQL:**
    - Buat database `duren`.
@@ -309,7 +290,7 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
    php artisan storage:link
    php artisan migrate --seed
    ```
-   Setelah menyalin `.env.example`, isi `ADMIN_PASSWORD` dan koneksi PostgreSQL sesuai komputer Anda. `key:generate` membuat kunci aplikasi, `storage:link` menghubungkan file publik ke penyimpanan Laravel, dan `migrate --seed` membuat tabel serta mengisi data demo.
+   Isi `ADMIN_PASSWORD` dan koneksi PostgreSQL setelah menyalin `.env.example`. Jalankan seeder setelah keduanya siap.
 
 3. **Tes dan jalankan aplikasi:**
    ```bash
@@ -323,10 +304,13 @@ Keterangan: **C** = menambah data (*Create*), **R** = melihat data (*Read*), **U
 ## Akun demo
 
 Isi `ADMIN_PASSWORD` di `.env` sebelum menjalankan seeder: `docker compose exec app php artisan migrate --seed` untuk Docker, atau `php artisan migrate --seed` untuk lingkungan lokal.
-Seeder otomatis membuat 3 akun, 6 kategori durian, 12 buah contoh yang sudah ditimbang, dan 3 artikel. Berat buah di seeder hanya contoh; admin perlu memasukkan berat hasil timbangan aktual untuk stok nyata. Seeder tidak membuat pesanan demo.
+Seeder mengisi 3 akun, 6 kategori durian, 12 buah contoh, dan 3 artikel. Untuk stok toko, masukkan berat hasil timbangan tiap buah. Pesanan dibuat saat demo.
 
 | Peran | Nama | Nomor WhatsApp | Password |
 | :--- | :--- | :--- | :--- |
 | Admin | Rai Valdi | `0881081111833` | Nilai `ADMIN_PASSWORD` di `.env` |
 | Pembeli | Fikri | `088122223333` | `12345678` |
 | Pembeli | Naufal | `088222223333` | `123456789` |
+
+
+Jika instalasi lama punya bukti bayar di `storage/app/public/proofs`, pindahkan file tersebut ke `storage/app/private/proofs` sebelum memakai versi ini. Pertahankan nama file agar pesanan lama tetap bisa membuka buktinya lewat route privat.

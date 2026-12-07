@@ -14,9 +14,7 @@
     </a>
 </div>
 
-{{-- SPLIT PRODUK: SHOWCASE FOTO ASLI + 3 BUBBLE KACA MELAYANG & PANEL PEMBELIAN KACA --}}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-    {{-- KIRI (5 COLS): SHOWCASE FOTO + 3 FROSTED SPEC BUBBLES --}}
     <div class="lg:col-span-5 glass-card p-5 relative flex flex-col justify-between min-h-[420px] sm:min-h-[480px] overflow-hidden">
         <div class="flex items-center justify-between gap-2 z-10">
             <x-badge-status :type="$product->type" />
@@ -53,7 +51,6 @@
         </div>
     </div>
 
-    {{-- KANAN (7 COLS): DETAIL & MODUL PEMBELIAN + TAWAR HARGA INDRIVE --}}
     <div class="lg:col-span-7 glass-card p-6 sm:p-8 flex flex-col justify-between">
         <div>
             <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
@@ -105,13 +102,12 @@
                     <span class="text-[13.5px] font-extrabold text-[#1B1E19]">1 buah • {{ $product->formatted_weight }}</span>
                 </div>
 
-                {{-- Modul Tawar Harga ala inDrive --}}
                 @if ($product->stock > 0)
                     <div class="glass-card-inset p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2 text-[13px] font-bold text-[#2C502E]">
                                 <span aria-hidden="true" class="material-symbols-outlined text-[18px]">handshake</span>
-                                <span>Ajukan Tawar Harga (Opsional)</span>
+                                <span>Tawar harga</span>
                             </div>
                             <div class="flex gap-1.5">
                                 <button type="button" id="btnModeNormal" data-nego-toggle="0" aria-pressed="true" class="px-3 py-1 rounded-full text-[11.5px] font-bold bg-[#1B1E19] text-white cursor-pointer">Harga Pas</button>

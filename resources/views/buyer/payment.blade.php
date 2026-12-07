@@ -7,8 +7,9 @@
     $payDeadlineMinutes = \App\Models\Order::PAY_DEADLINE_MINUTES;
     $maxUploads = \App\Models\Order::MAX_PROOF_UPLOADS;
     $qrisSrc = $setting ? $setting->qris_url : asset('images/qris-duren.jpg');
+    $deadlinePassed = $order->pay_deadline?->isPast();
     $canUpload = in_array($order->status, [\App\Models\Order::STATUS_WAITING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED], true)
-        && $order->proof_upload_count < $maxUploads;
+        && ! $deadlinePassed && $order->proof_upload_count < $maxUploads;
     $waAdmin = $setting->admin_whatsapp ?: ($waAdminSistem ?? config('duren.wa_admin'));
 @endphp
 
@@ -29,7 +30,11 @@
 
 <div class="mb-6">
     <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Bayar pesanan</h1>
-    <p class="text-[14px] text-[#556052] mt-1">Bayar lewat QRIS dan unggah bukti paling lambat {{ $order->pay_deadline?->format('H:i') }} WIB.</p>
+    @if($deadlinePassed)
+        <p class="text-[14px] text-[#556052] mt-1">Batas unggah sudah lewat. Jika sudah bayar, hubungi admin.</p>
+    @elseif($order->pay_deadline)
+        <p class="text-[14px] text-[#556052] mt-1">Bayar lewat QRIS dan unggah bukti paling lambat {{ $order->pay_deadline->format('H:i') }} WIB.</p>
+    @endif
 </div>
 
 @if($order->status === 'payment_rejected' && $order->reject_reason)

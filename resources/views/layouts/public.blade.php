@@ -22,7 +22,6 @@
         <div class="absolute top-[600px] -left-24 w-[460px] h-[460px] rounded-full bg-[#E3ECD2]/65 blur-[95px]"></div>
     </div>
 
-    {{-- Floating Dark Frosted Glass Top Navbar --}}
     <div class="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
         <header class="glass-navbar max-w-[1220px] mx-auto h-[64px] rounded-full pl-3 sm:pl-4 pr-2.5 flex items-center justify-between gap-3">
             <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-white">

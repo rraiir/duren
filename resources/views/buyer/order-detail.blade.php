@@ -209,6 +209,10 @@
                     <span class="material-symbols-outlined text-[16px]">chat</span>
                     <span>Hubungi Admin WhatsApp</span>
                 </a>
+
+                @if($proofUrl = $order->proof_url)
+                    <a href="{{ $proofUrl }}" class="block text-center text-sm font-semibold text-[#2C502E]">Lihat bukti bayar</a>
+                @endif
             </div>
         </div>
 

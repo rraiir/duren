@@ -14,8 +14,8 @@ class PublicController extends Controller
      */
     public function landing()
     {
-        // Produk aktif untuk showcase carousel & koleksi
-        $featuredProducts = Product::availableForSale()
+        // Pilih buah yang tersedia untuk beranda.
+        $featuredProducts = Product::availableForSale()->where('stock', '>', 0)
             ->with('reviews')
             ->orderBy('name')
             ->get()

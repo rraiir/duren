@@ -12,14 +12,12 @@
 </head>
 <body class="bg-[#F1F3EC] text-[#1B1E19] relative antialiased flex flex-col min-h-dvh w-full overflow-x-hidden font-sans selection:bg-[#DCEAD0] selection:text-[#1B1E19]">
 
-    {{-- Ambient Blurred Glass Refraction Orbs --}}
     <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[160px] rounded-full bg-[#A8E832]/20 blur-[90px]"></div>
         <div class="absolute top-28 -left-24 w-[480px] h-[480px] rounded-full bg-[#C5D8BC]/55 blur-[95px]"></div>
         <div class="absolute bottom-0 -right-24 w-[520px] h-[520px] rounded-full bg-[#DCEAD0]/65 blur-[95px]"></div>
     </div>
 
-    {{-- Floating Dark Frosted Glass Navbar --}}
     <div class="relative z-40 px-4 sm:px-6 lg:px-8 pt-4">
         <header class="glass-navbar max-w-[1220px] mx-auto h-[64px] rounded-full pl-3.5 pr-3 flex items-center justify-between gap-3">
             <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0">

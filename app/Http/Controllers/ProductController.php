@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
 {
@@ -22,13 +23,12 @@ class ProductController extends Controller
             $query->whereLike('name', '%' . $request->search . '%');
         }
 
-        // Filter tipe / status
-        if ($request->filter === 'ready') {
-            $query->where('type', Product::TYPE_READY)->where('is_active', true);
-        } elseif ($request->filter === 'preorder') {
-            $query->where('type', Product::TYPE_PREORDER)->where('is_active', true);
+        if ($request->filter === 'available') {
+            $query->availableForSale()->where('stock', '>', 0);
+        } elseif ($request->filter === 'sold-out') {
+            $query->availableForSale()->where('stock', '<=', 0);
         } elseif ($request->filter === 'inactive') {
-            $query->where('is_active', false);
+            $query->where(fn ($query) => $query->where('is_active', false)->orWhere('is_weight_confirmed', false));
         }
 
         $products = $query->orderBy('name')->orderBy('est_weight_gram')->paginate(8)->withQueryString();
@@ -64,27 +64,29 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, $id)
     {
-        $product = Product::findOrFail($id);
+        return DB::transaction(function () use ($request, $id) {
+            $product = Product::lockForUpdate()->findOrFail($id);
 
-        if ($product->orderItems()->exists()) {
-            return redirect()->route('admin.durian.index')->with('error', 'Durian yang sudah masuk pesanan tidak dapat diubah. Tambahkan data baru untuk buah berikutnya.');
-        }
+            if ($product->orderItems()->exists()) {
+                return redirect()->route('admin.durian.index')->with('error', 'Durian yang sudah masuk pesanan tidak dapat diubah. Tambahkan data baru untuk buah berikutnya.');
+            }
 
-        $data = $request->validated();
-        $category = Category::findOrFail($data['category_id']);
-        $data['name'] = $category->name;
-        $data['price_per_kg'] = $category->price_per_kg;
-        $data['is_active'] = $request->boolean('is_active', $product->is_active);
-        $data['size'] = Product::sizeForWeightGram((int) $data['est_weight_gram']);
-        $data['price'] = (int) round($data['price_per_kg'] * $data['est_weight_gram'] / 1000);
-        $data['stock'] = 1;
-        $data['is_weight_confirmed'] = true;
-        $data['type'] = Product::TYPE_READY;
-        $data['eta_text'] = null;
+            $data = $request->validated();
+            $category = Category::findOrFail($data['category_id']);
+            $data['name'] = $category->name;
+            $data['price_per_kg'] = $category->price_per_kg;
+            $data['is_active'] = $request->boolean('is_active', $product->is_active);
+            $data['size'] = Product::sizeForWeightGram((int) $data['est_weight_gram']);
+            $data['price'] = (int) round($data['price_per_kg'] * $data['est_weight_gram'] / 1000);
+            $data['stock'] = 1;
+            $data['is_weight_confirmed'] = true;
+            $data['type'] = Product::TYPE_READY;
+            $data['eta_text'] = null;
 
-        $product->update($data);
+            $product->update($data);
 
-        return redirect()->route('admin.durian.index')->with('success', 'Data durian ' . $product->name . ' berhasil diperbarui.');
+            return redirect()->route('admin.durian.index')->with('success', 'Data durian ' . $product->name . ' berhasil diperbarui.');
+        });
     }
 
     /**

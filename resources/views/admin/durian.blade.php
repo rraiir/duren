@@ -37,13 +37,13 @@
                class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ empty($currentFilter) ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
                 Semua ({{ $products->total() }})
             </a>
-            <a href="{{ route('admin.durian.index', array_filter(['filter' => 'ready', 'search' => request('search')])) }}"
-               class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'ready' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
-                Ready Stock
+            <a href="{{ route('admin.durian.index', array_filter(['filter' => 'available', 'search' => request('search')])) }}"
+               class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'available' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
+                Tersedia
             </a>
-            <a href="{{ route('admin.durian.index', array_filter(['filter' => 'preorder', 'search' => request('search')])) }}"
-               class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'preorder' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
-                Pre-Order
+            <a href="{{ route('admin.durian.index', array_filter(['filter' => 'sold-out', 'search' => request('search')])) }}"
+               class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'sold-out' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
+                Habis
             </a>
             <a href="{{ route('admin.durian.index', array_filter(['filter' => 'inactive', 'search' => request('search')])) }}"
                class="px-4 py-2 rounded-full text-[12.5px] transition-colors {{ $currentFilter === 'inactive' ? 'bg-[#1B1E19] text-white font-bold' : 'pill-btn-glass font-semibold' }}">
@@ -119,7 +119,11 @@
                                 @if(! $p->is_weight_confirmed)
                                     <span class="px-2.5 py-1 rounded-full bg-[#FFF3C9] text-[#695212] text-[11px] font-bold">Perlu timbang ulang</span>
                                 @else
-                                    <x-badge-status :type="$p->is_active ? 'active' : 'inactive'" />
+                                    @if($p->is_active && $p->stock <= 0)
+                                        <span>Habis</span>
+                                    @else
+                                        <x-badge-status :type="$p->is_active ? 'active' : 'inactive'" />
+                                    @endif
                                 @endif
                             </td>
                             <td class="py-3 px-2.5 text-right whitespace-nowrap">

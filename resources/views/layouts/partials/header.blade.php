@@ -1,4 +1,3 @@
-{{-- NAVBAR MENGAMBANG PEMBELI: Kaca Frosted Gelap Pil (Non-Dashboard Consumer Storefront) --}}
 <div class="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
     <header class="glass-navbar max-w-[1220px] mx-auto h-[64px] rounded-full pl-3 sm:pl-4 pr-2.5 flex items-center justify-between gap-2 sm:gap-4">
         {{-- Kiri: Logo Emblem Asli + Nama Brand --}}

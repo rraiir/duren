@@ -71,9 +71,8 @@ class MasterDurianAndArticleTest extends TestCase
                 'size' => 'M',
                 'est_weight_gram' => 2000,
                 'price' => 200000 + ($i * 5000),
-                'stock' => 10,
-                'type' => $i === 10 ? Product::TYPE_PREORDER : Product::TYPE_READY,
-                'eta_text' => $i === 10 ? 'Panen pekan depan' : null,
+                'stock' => $i === 10 ? 0 : 1,
+                'type' => Product::TYPE_READY,
                 'is_active' => $i !== 9,
             ]);
         }
@@ -93,10 +92,10 @@ class MasterDurianAndArticleTest extends TestCase
         $searchRes->assertSee('Varian Durian 10');
         $searchRes->assertDontSee('Varian Durian 01');
 
-        $preorderRes = $this->actingAs($admin)->get(route('admin.durian.index', ['filter' => 'preorder']));
-        $preorderRes->assertStatus(200);
-        $preorderRes->assertSee('Varian Durian 10');
-        $preorderRes->assertDontSee('Varian Durian 01');
+        $soldOutRes = $this->actingAs($admin)->get(route('admin.durian.index', ['filter' => 'sold-out']));
+        $soldOutRes->assertStatus(200);
+        $soldOutRes->assertSee('Varian Durian 10');
+        $soldOutRes->assertDontSee('Varian Durian 01');
 
         $inactiveRes = $this->actingAs($admin)->get(route('admin.durian.index', ['filter' => 'inactive']));
         $inactiveRes->assertStatus(200);
@@ -215,6 +214,10 @@ class MasterDurianAndArticleTest extends TestCase
             ]);
         }
 
+        $soldOut = Product::where('category_id', $musang->id)->firstOrFail()->replicate();
+        $soldOut->stock = 0;
+        $soldOut->save();
+
         $response = $this->actingAs($buyer)->get(route('buyer.catalog', ['category' => 'musang-king']));
 
         $response->assertOk();
@@ -222,6 +225,7 @@ class MasterDurianAndArticleTest extends TestCase
         $response->assertDontSee('data-id="' . Product::where('category_id', $bawor->id)->value('id') . '"', false);
         $response->assertSee('Rp 150.000 / kg');
         $response->assertSee('Rp 247.500');
+        $response->assertDontSee('data-id="' . $soldOut->id . '"', false);
     }
 
     public function test_buyer_catalog_paginates_individual_fruit_listings(): void

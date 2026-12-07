@@ -13,12 +13,12 @@ class CatalogController extends Controller
      */
     public function index(Request $request)
     {
-        $categories = Category::whereHas('products', fn ($query) => $query->availableForSale())
-            ->withCount(['products' => fn ($query) => $query->availableForSale()])
+        $categories = Category::whereHas('products', fn ($query) => $query->availableForSale()->where('stock', '>', 0))
+            ->withCount(['products' => fn ($query) => $query->availableForSale()->where('stock', '>', 0)])
             ->orderBy('name')
             ->get();
         $selectedCategory = $categories->firstWhere('slug', $request->query('category'));
-        $query = Product::availableForSale();
+        $query = Product::availableForSale()->where('stock', '>', 0);
 
         if ($selectedCategory) {
             $query->where('category_id', $selectedCategory->id);
@@ -38,10 +38,10 @@ class CatalogController extends Controller
      */
     public function show($id)
     {
-        $product = Product::availableForSale()->with(['reviews.user'])->findOrFail($id);
+        $product = Product::availableForSale()->where('stock', '>', 0)->with(['reviews.user'])->findOrFail($id);
 
         // Rekomendasi 3 produk aktif lainnya
-        $otherProducts = Product::availableForSale()
+        $otherProducts = Product::availableForSale()->where('stock', '>', 0)
             ->where('id', '!=', $id)
             ->with('reviews')
             ->get();

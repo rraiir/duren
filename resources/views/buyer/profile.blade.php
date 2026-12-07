@@ -12,7 +12,6 @@
     <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Profil</h1>
 </div>
 
-{{-- TATA LETAK PROFIL MATCH FIGMA 300:7391 --}}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     {{-- KIRI (5 COLS): KARTU HUTAN PROFIL + FOTO NYATA --}}
     <div class="lg:col-span-5 glass-forest p-6 flex flex-col justify-between space-y-6">

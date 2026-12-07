@@ -13,7 +13,6 @@
 
 @if($slides->isNotEmpty())
 <section id="{{ $deckId }}" class="w-full {{ $maxWidth }} mx-auto select-none" data-product-deck aria-roledescription="carousel" aria-label="{{ $badgeText }}">
-    {{-- Kartu Tumpuk 3 Lapis (Stacked Glass Showcase Deck) --}}
     <div class="relative pt-5">
         <div aria-hidden="true" class="pointer-events-none absolute top-0 inset-x-7 h-10 rounded-t-[26px] bg-[#C5D8BC]/90 border border-white/75"></div>
         <div aria-hidden="true" class="pointer-events-none absolute top-2.5 inset-x-3.5 h-10 rounded-t-[26px] bg-[#8EAF7E] border border-white/50"></div>

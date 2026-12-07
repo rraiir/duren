@@ -4,7 +4,6 @@
 
 @section('content')
 <div class="space-y-6">
-    {{-- HEADER ROW (MATCH FIGMA DESKTOP 09 ADMIN PORTAL) --}}
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h1 class="text-[28px] sm:text-[32px] font-extrabold text-[#1B1E19] tracking-tight">
@@ -100,7 +99,7 @@
                         <img src="{{ asset('images/durian/montong-parigi.jpg') }}" alt="Durian" class="w-11 h-11 rounded-[12px] object-cover border border-[#D7DDD0] shrink-0">
                         <div class="min-w-0 flex-1">
                             <p class="font-bold text-[13.5px] text-[#1B1E19] group-hover:text-[#2C502E]">Katalog dan stok</p>
-                            <p class="text-[11.5px] text-[#556052]">Atur harga, stok, dan pre-order</p>
+                            <p class="text-[11.5px] text-[#556052]">Catat buah yang sudah ditimbang</p>
                         </div>
                         <span class="material-symbols-outlined text-[18px] text-[#556052]">chevron_right</span>
                     </a>

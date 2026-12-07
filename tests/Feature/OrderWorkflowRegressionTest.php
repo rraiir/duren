@@ -11,6 +11,8 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class OrderWorkflowRegressionTest extends TestCase
@@ -105,6 +107,130 @@ class OrderWorkflowRegressionTest extends TestCase
                 ->assertRedirect(route('buyer.cart'))
                 ->assertSessionHas('error', fn ($message) => str_contains($message, 'Montong Uji') && str_contains($message, 'sudah tidak tersedia'));
         }
+    }
+
+    public function test_direct_checkout_and_private_payment_through_completion(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        [$admin, $buyer, $product, $existing] = $this->orderFixture(Order::STATUS_WAITING_PAYMENT);
+        $existing->delete();
+        $product->update(['stock' => 1, 'price' => 41001]);
+
+        $checkout = [
+            'address_choice' => 'new',
+            'new_recipient_name' => 'Pembeli Uji',
+            'new_phone' => '081234567890',
+            'new_address_line' => 'Jl. Uji No. 1',
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'terms' => '1',
+        ];
+        $this->actingAs($buyer)->post(route('buyer.checkout.process'), [
+            ...$checkout, 'new_label' => str_repeat('a', 51),
+        ])->assertSessionHasErrors('new_label');
+        $this->post(route('buyer.checkout.process'), [
+            ...$checkout, 'address_choice' => 'primary',
+        ])->assertSessionHas('error');
+        $this->post(route('buyer.checkout.process'), [
+            ...$checkout, 'is_negotiated' => '1', 'proposed_price' => 34850,
+        ])->assertSessionHas('error');
+        $this->assertSame(1, $product->fresh()->stock);
+        $this->assertDatabaseCount('orders', 0);
+
+        $this->post(route('buyer.checkout.process'), $checkout)->assertRedirect();
+        $order = Order::sole();
+        $this->assertSame('DRN-' . str_pad((string) $order->id, 4, '0', STR_PAD_LEFT), $order->code);
+        $this->assertSame(0, $product->fresh()->stock);
+
+        $uploadRoute = route('buyer.payment.upload', $order->code);
+        $this->travel(16)->minutes();
+        $this->post($uploadRoute, ['proof' => UploadedFile::fake()->image('late.jpg')])
+            ->assertSessionHas('error');
+        $this->assertNull($order->fresh()->proof_path);
+        $this->assertSame(0, $product->fresh()->stock);
+        $this->travelBack();
+
+        $this->post($uploadRoute, ['proof' => UploadedFile::fake()->image('first.jpg')])
+            ->assertRedirect(route('buyer.orders.show', $order->code));
+        $firstPath = $order->fresh()->proof_path;
+        Storage::disk('local')->assertExists($firstPath);
+        Storage::disk('public')->assertMissing($firstPath);
+
+        $this->actingAs($admin)->post(route('admin.orders.verify', $order->code), [
+            'action' => 'reject', 'reject_reason' => 'Nominal tidak cocok.',
+        ])->assertRedirect();
+        $this->actingAs($buyer)->post($uploadRoute, ['proof' => UploadedFile::fake()->image('second.jpg')])
+            ->assertRedirect(route('buyer.orders.show', $order->code));
+        Storage::disk('local')->assertMissing($firstPath);
+        Storage::disk('local')->assertExists($order->fresh()->proof_path);
+
+        $this->actingAs($admin)->post(route('admin.orders.verify', $order->code), ['action' => 'accept'])
+            ->assertSessionHas('success');
+        $this->post(route('admin.orders.shipping-fee', $order->code))->assertSessionHas('success');
+        $this->put(route('admin.orders.shipping', $order->code), [
+            'courier_name' => 'Kurir Uji', 'tracking_number' => 'RESI-123',
+        ])->assertSessionHas('success');
+        $this->actingAs($buyer)->post(route('buyer.orders.complete', $order->code))->assertSessionHas('success');
+        $this->assertSame(Order::STATUS_COMPLETED, $order->fresh()->status);
+    }
+
+    public function test_cart_checkout_and_rejected_offer_restore_only_the_reserved_fruit(): void
+    {
+        [$admin, $buyer, $fruit] = $this->orderFixture(Order::STATUS_WAITING_PAYMENT);
+        $fruit->update(['stock' => 1]);
+        $second = $fruit->replicate();
+        $second->save();
+        $third = $fruit->replicate();
+        $third->save();
+
+        foreach ([$fruit, $second] as $item) {
+            $this->actingAs($buyer)->post(route('buyer.cart.store'), ['product_id' => $item->id]);
+        }
+
+        $address = [
+            'address_choice' => 'new',
+            'new_recipient_name' => 'Pembeli Uji',
+            'new_phone' => '081234567890',
+            'new_address_line' => 'Jl. Uji No. 1',
+            'terms' => '1',
+        ];
+        $this->post(route('buyer.checkout.process'), [...$address, 'from_cart' => 1])->assertRedirect();
+        $cartOrder = Order::latest('id')->firstOrFail();
+        $this->assertSame(2, $cartOrder->orderItems()->count());
+        $this->assertSame(400000, $cartOrder->total_price);
+        $this->assertSame(0, $fruit->fresh()->stock);
+        $this->assertSame(0, $second->fresh()->stock);
+        $this->assertDatabaseCount('cart_items', 0);
+
+        $this->post(route('buyer.checkout.process'), [
+            'address_choice' => 'primary',
+            'terms' => '1',
+            'product_id' => $third->id,
+            'quantity' => 1,
+            'is_negotiated' => '1',
+            'proposed_price' => 170000,
+        ])->assertRedirect();
+        $offer = Order::latest('id')->firstOrFail();
+        $this->assertNotSame($cartOrder->code, $offer->code);
+        $this->assertSame(Order::STATUS_WAITING_PRICE_APPROVAL, $offer->status);
+
+        $this->actingAs($admin)->post(route('admin.orders.nego.reject', $offer->code), [
+            'reason' => 'Harga belum cocok.',
+        ])->assertSessionHas('info');
+        $this->assertSame(Order::STATUS_CANCELLED, $offer->fresh()->status);
+        $this->assertSame(1, $third->fresh()->stock);
+        $this->assertSame(0, $fruit->fresh()->stock);
+
+        $this->post(route('admin.orders.cancel', $cartOrder->code))->assertSessionHas('success');
+        $this->assertSame(1, $fruit->fresh()->stock);
+        $this->assertSame(1, $second->fresh()->stock);
+
+        $offer->update(['negotiation_status' => Order::NEGO_PENDING]);
+        $this->post(route('admin.orders.nego.approve', $offer->code))->assertSessionHas('error');
+        $this->post(route('admin.orders.nego.reject', $offer->code))->assertSessionHas('error');
+        $this->assertSame(Order::STATUS_CANCELLED, $offer->fresh()->status);
+        $this->assertSame(1, $third->fresh()->stock);
     }
 
     private function orderFixture(string $status): array
