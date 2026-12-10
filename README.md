@@ -8,7 +8,7 @@ DuREN adalah aplikasi toko durian utuh yang kami buat dengan Laravel 13 dan Post
 
 | Nama | NIM | Peran | Master / Transaksi | Bagian yang dikerjakan |
 | :--- | :--- | :--- | :--- | :--- |
-| **Muhammad Naufal Ammar** | `434251008` | Pengelola Repo & RBAC | `M2`, `T1`, `T2` | Mengelola repository dan Pull Request, menyiapkan RBAC dengan tabel `roles` dan halaman `403`, serta melengkapi seeder. Naufal juga mengerjakan **M2 Kategori Durian** (`CategoryController`) dan relasinya ke `products`, **T1 Keranjang & Checkout** (`DB::transaction`), serta **T2 Tawar Harga**. |
+| **Muhammad Naufal Ammar** | `434251008` | Pengelola Repo, RBAC & Deploy | `M2`, `T1`, `T2` | Mengelola repository dan Pull Request, menyiapkan RBAC dengan tabel `roles` dan halaman `403`, serta melengkapi seeder. Naufal juga mengerjakan **M2 Kategori Durian** (`CategoryController`) dan relasinya ke `products`, **T1 Keranjang & Checkout** (`DB::transaction`), **T2 Tawar Harga**, menambah pengujian alur T1/T2 (`CartAndNegotiationTest`), serta menyiapkan konfigurasi produksi (`docker-compose.prod.yml`, Caddy, proxy) dan deploy VPS. |
 | **Mohamad Rai Valdi Adistian** | `434251005` | Arsitek UI & Infrastruktur | `T3`, `T4` | Menyiapkan Laravel, PostgreSQL, dan Docker Compose; membuat layout Blade (`app`, `public`, `auth`, `@stack`, dan `<x-card>`); serta mengerjakan halaman publik, dashboard Admin dan Pembeli, **T3 Pembayaran & Verifikasi QRIS**, dan **T4 Ongkir & Pengiriman**. |
 | **Bakhits Fikri** | `434251011` | Master CRUD, Laporan & QA | `M1`, `M3`, `T5` | Mengerjakan **M1 Durian** dan **M3 Artikel Edukasi**, termasuk CRUD, pencarian, pagination, dan pencegahan penghapusan data yang masih dipakai. Fikri juga mengerjakan **T5 Ulasan Produk**, laporan dengan **Laravel Query Builder** (`join`, `groupBy`, `SUM`), pengujian (`php artisan test`), ERD, dan README ini. |
 
@@ -298,6 +298,32 @@ erDiagram
    php artisan serve --port=8001
    ```
    Buka `http://localhost:8001` untuk melihat aplikasi.
+
+### Deploy Produksi (Docker Compose + Caddy)
+
+Konfigurasi produksi memakai [docker-compose.prod.yml](docker-compose.prod.yml), [docker/nginx.prod.conf](docker/nginx.prod.conf), [docker/php-uploads.ini](docker/php-uploads.ini), dan contoh [docker/Caddyfile.example](docker/Caddyfile.example). PostgreSQL hanya berjalan di jaringan internal Compose tanpa membuka port `5432`, sedangkan Nginx hanya mendengarkan `127.0.0.1:8080` di belakang Caddy.
+
+1. **Siapkan `.env` produksi di VPS:**
+   Salin `.env.example` ke `.env`, lalu isi `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domain>`, `DB_PASSWORD`, dan `ADMIN_PASSWORD` yang kuat.
+
+2. **Bangun aset dan jalankan container produksi:**
+   ```bash
+   docker compose -f docker-compose.prod.yml run --rm --no-deps assets
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+
+3. **Pasang dependensi produksi, kunci aplikasi, izin penyimpanan, dan migrasi:**
+   ```bash
+   docker compose -f docker-compose.prod.yml exec app composer install --no-dev --optimize-autoloader
+   docker compose -f docker-compose.prod.yml exec app php artisan key:generate
+   docker compose -f docker-compose.prod.yml exec app sh -c "mkdir -p storage/app/public storage/app/private && chown -R www-data:www-data storage bootstrap/cache"
+   docker compose -f docker-compose.prod.yml exec app php artisan storage:link
+   docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+   ```
+   Tambahkan `--seed` pada perintah migrasi hanya saat mengisi database demo baru. Jangan menjalankan `key:generate` ulang pada deploy pembaruan agar sesi dan data terenkripsi tetap valid.
+
+4. **Aktifkan HTTPS dengan Caddy di host VPS:**
+   Salin `docker/Caddyfile.example` ke `/etc/caddy/Caddyfile`, ganti `domain.my.id` dengan domain Anda, validasi dengan `sudo caddy validate --config /etc/caddy/Caddyfile`, lalu muat ulang layanan Caddy. Buka port publik `80` dan `443` di firewall (bersama port SSH).
 
 ---
 
