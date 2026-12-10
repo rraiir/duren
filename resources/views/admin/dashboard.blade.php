@@ -96,7 +96,7 @@
                 <h2 class="font-bold text-[17px] text-[#1B1E19] mb-4">Tugas admin</h2>
                 <div class="space-y-3">
                     <a href="{{ route('admin.durian.index') }}" class="glass-card-inset p-3 flex items-center gap-3.5 hover:bg-white transition-colors group">
-                        <img src="{{ asset('images/durian/montong-parigi.jpg') }}" alt="Durian" class="w-11 h-11 rounded-[12px] object-cover border border-[#D7DDD0] shrink-0">
+                        <img src="{{ asset('images/durian/montong-parigi-cutout.webp') }}" alt="Durian" class="w-11 h-11 product-photo shrink-0">
                         <div class="min-w-0 flex-1">
                             <p class="font-bold text-[13.5px] text-[#1B1E19] group-hover:text-[#2C502E]">Katalog dan stok</p>
                             <p class="text-[11.5px] text-[#556052]">Catat buah yang sudah ditimbang</p>
@@ -116,7 +116,7 @@
                     </a>
 
                     <a href="{{ route('admin.articles.index') }}" class="glass-card-inset p-3 flex items-center gap-3.5 hover:bg-white transition-colors group">
-                        <img src="{{ asset('images/articles/artikel-memilih-matang.jpg') }}" alt="Artikel" class="w-11 h-11 rounded-[12px] object-cover border border-[#D7DDD0] shrink-0">
+                        <img src="{{ asset('images/articles/artikel-memilih-matang.jpg') }}" alt="Artikel" class="w-11 h-11 product-photo shrink-0">
                         <div class="min-w-0 flex-1">
                             <p class="font-bold text-[13.5px] text-[#1B1E19] group-hover:text-[#2C502E]">Artikel</p>
                             <p class="text-[11.5px] text-[#556052]">Tulis atau terbitkan artikel</p>

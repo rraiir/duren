@@ -33,8 +33,9 @@
         <div class="w-12 h-12 rounded-[16px] bg-[#DCEAD0] flex items-center justify-center text-[#2C502E] mb-4">
             <span class="material-symbols-outlined text-[24px]">local_shipping</span>
         </div>
-        <h2 class="text-[18px] font-bold text-[#1B1E19] mb-2">3. Ongkos Kirim (Maks. {{ $setting->shipping_fee_deadline_days ?? 2 }} Hari)</h2>
+        <h2 class="text-[18px] font-bold text-[#1B1E19] mb-2">3. Ongkos Kirim</h2>
         <p class="text-[13.5px] text-[#3E473B] leading-relaxed whitespace-pre-line">{{ $setting->shipping_rules_text ?? 'Ongkos kirim dikonfirmasi Admin melalui WhatsApp setelah pembayaran durian diverifikasi dan dibayar terpisah sebelum pengiriman.' }}</p>
+        <p class="mt-2 text-[13.5px] text-[#3E473B] leading-relaxed">Lunasi ongkir dalam {{ $setting->shipping_fee_deadline_days ?? 2 }} hari setelah admin memberi tahu nominalnya. Admin akan menindaklanjuti pesanan lewat WhatsApp dan mengonfirmasi pelunasan atau membatalkan pesanan secara manual.</p>
     </div>
 
     <div class="glass-forest p-6">

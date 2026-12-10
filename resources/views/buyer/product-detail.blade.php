@@ -24,8 +24,8 @@
         </div>
 
         <div class="relative my-5 flex-1 flex items-center justify-center">
-            <div class="w-full aspect-square max-w-[360px] rounded-[26px] overflow-hidden bg-[#F8FAF5] border border-white shadow-sm">
-                <img src="{{ $product->photo_url }}" alt="{{ $product->name }} {{ $product->formatted_weight }}" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
+            <div class="w-full aspect-square max-w-[360px]">
+                <img src="{{ $product->photo_url }}" alt="{{ $product->name }} {{ $product->formatted_weight }}" fetchpriority="high" decoding="async" class="w-full h-full product-photo">
             </div>
 
             {{-- Bubble 1 Kanan Atas --}}
@@ -38,7 +38,7 @@
             {{-- Bubble 2 Kiri Tengah --}}
             <div class="glass-bubble hidden sm:flex flex-col items-center justify-center text-center w-[98px] h-[118px] rounded-[48px] px-2 absolute bottom-8 left-0 z-20">
                 <span class="material-symbols-outlined text-[18px] text-white mb-1">inventory_2</span>
-                <span class="text-[11px] font-semibold text-white leading-tight">{{ $product->isPreorder() ? 'Kuota pre-order' : 'Stok' }}</span>
+                <span class="text-[11px] font-semibold text-white leading-tight">Stok</span>
                 <span class="text-[11px] font-bold text-[#A8E832] mt-1">{{ $product->stock }} Buah</span>
             </div>
 
@@ -75,13 +75,6 @@
                 <span class="px-3.5 py-1.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">Berat timbang {{ $product->formatted_weight }}</span>
                 <span class="px-3.5 py-1.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[12px] font-bold">Bisa Tawar Harga</span>
             </div>
-
-            @if($product->isPreorder() && $product->eta_text)
-                <p class="mt-3 px-3.5 py-2 rounded-[14px] bg-[#FFF3C9] text-[#695212] text-[12.5px] font-semibold inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[16px]">event</span>
-                    <span>Estimasi Panen: {{ $product->eta_text }}</span>
-                </p>
-            @endif
 
             <p class="text-[14.5px] text-[#3E473B] leading-relaxed mt-5">
                 {{ $product->description ?: 'Durian utuh pilihan dengan daging buah tebal creamy, manis berkarakter, dan aroma wangi semerbak.' }}
@@ -219,7 +212,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             @foreach ($otherProducts as $op)
                 <a href="{{ route('buyer.product.show', $op->id) }}" class="glass-card glass-card-hover p-4 flex items-center gap-4 group">
-                    <img src="{{ $op->photo_url }}" alt="{{ $op->name }}" class="w-20 h-20 rounded-[16px] object-cover bg-[#F8FAF5] border border-white shrink-0">
+                    <img src="{{ $op->photo_url }}" alt="{{ $op->name }}" class="w-20 h-20 product-photo shrink-0">
                     <div class="min-w-0 flex-1">
                         <x-badge-status :type="$op->type" />
                         <p class="font-bold text-[15px] text-[#1B1E19] group-hover:text-[#2C502E] truncate mt-1">{{ $op->name }} {{ $op->formatted_weight }}</p>

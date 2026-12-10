@@ -55,7 +55,6 @@
                     <thead>
                         <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
                             <th scope="col" class="py-3 px-3">Varian</th>
-                            <th scope="col" class="py-3 px-3">Tipe</th>
                             <th scope="col" class="py-3 px-3 text-right">Terjual</th>
                             <th scope="col" class="py-3 px-3 text-right">Total Nilai</th>
                         </tr>
@@ -66,19 +65,16 @@
                         <tr class="hover:bg-white/55 transition-colors">
                             <td class="py-3 px-3">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $tp->photo_url }}" alt="{{ $tp->product_name }}" class="w-10 h-10 rounded-[10px] object-cover bg-white border border-[#D7DDD0] shrink-0">
-                                    <span class="font-bold text-[#1B1E19]">{{ $tp->product_name }} ({{ number_format($tp->product_weight, 0, ',', '.') }} gr)</span>
+                                    <img src="{{ $tp->photo_url }}" alt="{{ $tp->product_name }}" class="w-10 h-10 product-photo shrink-0">
+                                    <span class="font-bold text-[#1B1E19]">{{ $tp->product_name }}</span>
                                 </div>
-                            </td>
-                            <td class="py-3 px-3">
-                                <x-badge-status :type="$tp->product_type" />
                             </td>
                             <td class="py-3 px-3 text-right font-semibold text-[#1B1E19]">{{ (int) $tp->total_qty }} buah</td>
                             <td class="py-3 px-3 text-right font-extrabold text-[#1B1E19]">{{ numberToRupiah((int) $tp->total_sales) }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-[#556052]">Belum ada penjualan pada periode ini.</td>
+                            <td colspan="3" class="py-8 text-center text-[#556052]">Belum ada penjualan pada periode ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -104,12 +100,13 @@
                 @endif
                 <tbody class="divide-y divide-[#D7DDD0]/70 text-[13.5px]">
                     @forelse($reportOrders as $ro)
+                        @php($reportDate = $ro->status === \App\Models\Order::STATUS_COMPLETED ? $ro->completed_at : $ro->created_at)
                         <tr class="hover:bg-white/55 transition-colors">
                             <td class="py-3 px-3">
                                 <a href="{{ route('admin.orders.show', $ro->code) }}" class="font-extrabold text-[#2C502E] hover:underline">{{ $ro->code }}</a>
                             </td>
                             <td class="py-3 px-3 font-medium text-[#1B1E19]">{{ $ro->user->name ?? '-' }}</td>
-                            <td class="py-3 px-3 text-[12.5px] text-[#556052]">{{ $ro->created_at ? $ro->created_at->format('d M Y, H:i') . ' WIB' : '-' }}</td>
+                            <td class="py-3 px-3 text-[12.5px] text-[#556052]">{{ $reportDate ? $reportDate->format('d M Y, H:i') . ' WIB' : '-' }}</td>
                             <td class="py-3 px-3"><x-badge-status :type="$ro->status" /></td>
                             <td class="py-3 px-3 text-right font-extrabold text-[#1B1E19]">{{ numberToRupiah($ro->total_price) }}</td>
                         </tr>
@@ -124,7 +121,7 @@
 
         @if($reportOrders->hasPages())
             <div class="mt-5 pt-4 border-t border-[#D7DDD0]/70">
-                {{ $reportOrders->links() }}
+                {{ $reportOrders->onEachSide(1)->links('pagination.glass') }}
             </div>
         @endif
     </section>

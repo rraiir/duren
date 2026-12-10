@@ -8,9 +8,11 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Role;
+use App\Models\Setting;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -164,9 +166,11 @@ class SalesReportAndAccessTest extends TestCase
             'type' => Product::TYPE_READY,
             'is_active' => true,
         ]);
+        $secondMontong = $montong->replicate()->fill(['est_weight_gram' => 2900]);
+        $secondMontong->save();
 
         $musang = Product::create([
-            'category_id' => $category->id,
+            'category_id' => Category::create(['name' => 'Musang King', 'slug' => 'musang-king'])->id,
             'name' => 'Musang King',
             'size' => 'M',
             'est_weight_gram' => 1800,
@@ -176,9 +180,10 @@ class SalesReportAndAccessTest extends TestCase
             'is_active' => true,
         ]);
 
-        $now = Carbon::now();
+        $now = Carbon::parse('2026-12-08 12:00:00');
+        $this->travelTo($now);
 
-        // 1. Pesanan selesai bulan ini (2x Montong = 500.000)
+        // Dibuat bulan lalu, tetapi selesai bulan ini.
         $completedOrder = Order::create([
             'code' => 'DRN-REP-001',
             'user_id' => $buyer->id,
@@ -191,12 +196,16 @@ class SalesReportAndAccessTest extends TestCase
             'terms_accepted_at' => $now,
             'completed_at' => $now,
         ]);
-        OrderItem::create([
-            'order_id' => $completedOrder->id,
-            'product_id' => $montong->id,
-            'quantity' => 2,
-            'price_at_purchase' => 250000,
-        ]);
+        $completedOrder->created_at = $now->copy()->subDays(45);
+        $completedOrder->save();
+        foreach ([$montong, $secondMontong] as $fruit) {
+            OrderItem::create([
+                'order_id' => $completedOrder->id,
+                'product_id' => $fruit->id,
+                'quantity' => 1,
+                'price_at_purchase' => 250000,
+            ]);
+        }
 
         // 2. Pesanan aktif bulan ini (1x Musang King = 420.000)
         $activeOrder = Order::create([
@@ -266,7 +275,10 @@ class SalesReportAndAccessTest extends TestCase
         $allRes->assertSee('3 Buah');
         $allRes->assertSee('4 Transaksi');
         $allRes->assertSee('DRN-REP-OLD');
-        $this->assertSame(['Montong Parigi'], $allRes->viewData('topProducts')->pluck('product_name')->all());
+        $topVariant = $allRes->viewData('topProducts')->sole();
+        $this->assertSame('Durian Montong', $topVariant->product_name);
+        $this->assertSame(3, (int) $topVariant->total_qty);
+        $this->assertSame(750000, (int) $topVariant->total_sales);
 
         // 30 hari terakhir: DRN-REP-OLD tidak ikut terhitung
         $days30Res = $this->actingAs($admin)->get(route('admin.reports', ['period' => '30days']));
@@ -279,7 +291,45 @@ class SalesReportAndAccessTest extends TestCase
         $monthRes = $this->actingAs($admin)->get(route('admin.reports', ['period' => 'month']));
         $monthRes->assertStatus(200);
         $monthRes->assertSee('Rp 500.000');
+        $monthRes->assertSee('2 Buah');
+        $monthRes->assertSee('DRN-REP-001');
         $monthRes->assertDontSee('DRN-REP-OLD');
+        $this->assertSame(2, (int) $monthRes->viewData('topProducts')->sole()->total_qty);
+    }
+
+    public function test_qris_replacement_keeps_old_file_until_settings_are_saved(): void
+    {
+        $disk = Storage::fake('public');
+        $oldPath = 'qris/old.jpg';
+        $disk->put($oldPath, 'QRIS lama');
+        $setting = new Setting(['qris_image_path' => $oldPath]);
+        $setting->id = 1;
+        $setting->save();
+        $fail = true;
+        Setting::updated(function () use (&$fail) {
+            if ($fail) {
+                throw new \RuntimeException('Simulasi kegagalan simpan pengaturan.');
+            }
+        });
+        $settings = [
+            'warranty_text' => 'Kebijakan garansi.',
+            'shipping_rules_text' => 'Admin konfirmasi ongkir.',
+            'shipping_fee_deadline_days' => 2,
+        ];
+
+        $this->actingAs($this->createAdmin())->put(route('admin.settings.update'), [
+            ...$settings, 'qris_image' => UploadedFile::fake()->image('first.jpg'),
+        ])->assertServerError();
+        $this->assertSame($oldPath, $setting->fresh()->qris_image_path);
+        $this->assertSame([$oldPath], $disk->allFiles('qris'));
+
+        $fail = false;
+        $this->put(route('admin.settings.update'), [
+            ...$settings, 'qris_image' => UploadedFile::fake()->image('second.jpg'),
+        ])->assertRedirect(route('admin.settings'));
+        $activePath = $setting->fresh()->qris_image_path;
+        $this->assertNotSame($oldPath, $activePath);
+        $this->assertSame([$activePath], $disk->allFiles('qris'));
     }
 
     public function test_admin_reports_paginates_order_history(): void

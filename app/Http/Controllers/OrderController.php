@@ -126,6 +126,9 @@ class OrderController extends Controller
 
                 $order->status = Order::STATUS_PAYMENT_REJECTED;
                 $order->reject_reason = trim($request->reject_reason);
+                if ($order->proof_upload_count < Order::MAX_PROOF_UPLOADS) {
+                    $order->pay_deadline = now()->addMinutes(Order::PAY_DEADLINE_MINUTES);
+                }
                 $order->save();
 
                 return redirect()->route('admin.orders.show', $code)
@@ -286,6 +289,7 @@ class OrderController extends Controller
             ->get();
 
         $unavailableCartItems = $cartItems->filter(fn ($item) => ! $item->product
+            || ! $item->product->isReady()
             || ! $item->product->is_active
             || ! $item->product->is_weight_confirmed
             || $item->product->stock <= 0
@@ -315,7 +319,7 @@ class OrderController extends Controller
 
         $newQty = ($existing ? $existing->quantity : 0) + $qtyToAdd;
 
-        if ($product->isReady() && $newQty > $product->stock) {
+        if ($newQty > $product->stock) {
             return back()->with('error', "Stok {$product->name} ({$product->formatted_weight}) hanya tersisa {$product->stock} buah.");
         }
 
@@ -402,6 +406,7 @@ class OrderController extends Controller
             }
 
             $unavailableCartItems = $cartItems->filter(fn ($item) => ! $item->product
+                || ! $item->product->isReady()
                 || ! $item->product->is_active
                 || ! $item->product->is_weight_confirmed
                 || $item->product->stock <= 0
@@ -512,7 +517,7 @@ class OrderController extends Controller
                     if (! $product) {
                         throw new \DomainException('Salah satu produk sudah tidak aktif atau tidak tersedia.');
                     }
-                    if ($product->isReady() && $product->stock < $spec['quantity']) {
+                    if ($product->stock < $spec['quantity']) {
                         throw new \DomainException("Stok durian {$product->name} ({$product->formatted_weight}) tidak mencukupi (sisa {$product->stock}).");
                     }
                 }
@@ -548,15 +553,11 @@ class OrderController extends Controller
                 $orderStatus = $isNego ? Order::STATUS_WAITING_PRICE_APPROVAL : Order::STATUS_WAITING_PAYMENT;
                 $negoStatus = $isNego ? Order::NEGO_PENDING : Order::NEGO_NONE;
                 $payDeadline = $isNego ? null : Carbon::now()->addMinutes(Order::PAY_DEADLINE_MINUTES);
-                $orderType = $products->contains(fn ($p) => $p->type === Product::TYPE_PREORDER)
-                    ? Product::TYPE_PREORDER
-                    : Product::TYPE_READY;
-
                 $order = Order::create([
                     'code' => bin2hex(random_bytes(10)),
                     'user_id' => $user->id,
                     'status' => $orderStatus,
-                    'type' => $orderType,
+                    'type' => Product::TYPE_READY,
                     'total_price' => $totalPrice,
                     'proposed_price' => $isNego ? $totalPrice : null,
                     'negotiation_status' => $negoStatus,
@@ -581,9 +582,7 @@ class OrderController extends Controller
                         'price_at_purchase' => $unitPrice,
                     ]);
 
-                    if ($product->isReady()) {
-                        $product->decrement('stock', $spec['quantity']);
-                    }
+                    $product->decrement('stock', $spec['quantity']);
                 }
 
                 if ($fromCart) {
@@ -737,40 +736,42 @@ class OrderController extends Controller
      */
     public function storeReview(Request $request, $code)
     {
-        $user = Auth::user();
-        $order = Order::with('orderItems')->where('code', $code)->where('user_id', $user->id)->firstOrFail();
+        return DB::transaction(function () use ($request, $code) {
+            $user = Auth::user();
+            $order = Order::with('orderItems')->where('code', $code)->where('user_id', $user->id)->lockForUpdate()->firstOrFail();
 
-        if ($order->status !== Order::STATUS_COMPLETED) {
-            return back()->with('error', 'Ulasan hanya dapat diberikan untuk pesanan yang sudah selesai.');
-        }
+            if ($order->status !== Order::STATUS_COMPLETED) {
+                return back()->with('error', 'Ulasan hanya dapat diberikan untuk pesanan yang sudah selesai.');
+            }
 
-        if ($order->review()->exists()) {
-            return back()->with('info', 'Anda sudah memberikan ulasan untuk pesanan ini.');
-        }
+            if ($order->review()->exists()) {
+                return back()->with('info', 'Anda sudah memberikan ulasan untuk pesanan ini.');
+            }
 
-        $validated = $request->validate([
-            'rating' => ['required', 'integer', 'min:1', 'max:5'],
-            'comment' => ['required', 'string', 'min:5', 'max:500'],
-        ], [
-            'rating.required' => 'Bintang rating wajib dipilih (1-5).',
-            'comment.required' => 'Tulis ulasan rasa dan kualitas buah durian.',
-            'comment.min' => 'Ulasan minimal 5 karakter.',
-        ]);
+            $validated = $request->validate([
+                'rating' => ['required', 'integer', 'min:1', 'max:5'],
+                'comment' => ['required', 'string', 'min:5', 'max:500'],
+            ], [
+                'rating.required' => 'Bintang rating wajib dipilih (1-5).',
+                'comment.required' => 'Tulis ulasan rasa dan kualitas buah durian.',
+                'comment.min' => 'Ulasan minimal 5 karakter.',
+            ]);
 
-        $firstItem = $order->orderItems->first();
-        if (! $firstItem) {
-            return back()->with('error', 'Item durian untuk pesanan ini tidak ditemukan.');
-        }
+            $firstItem = $order->orderItems->first();
+            if (! $firstItem) {
+                return back()->with('error', 'Item durian untuk pesanan ini tidak ditemukan.');
+            }
 
-        Review::create([
-            'order_id' => $order->id,
-            'user_id' => $user->id,
-            'product_id' => $firstItem->product_id,
-            'rating' => $validated['rating'],
-            'comment' => trim($validated['comment']),
-        ]);
+            Review::create([
+                'order_id' => $order->id,
+                'user_id' => $user->id,
+                'product_id' => $firstItem->product_id,
+                'rating' => $validated['rating'],
+                'comment' => trim($validated['comment']),
+            ]);
 
-        return back()->with('success', 'Terima kasih atas ulasan buah Anda! Ulasan Anda kini tampil di toko.');
+            return back()->with('success', 'Terima kasih atas ulasan buah Anda! Ulasan Anda kini tampil di toko.');
+        });
     }
 
     /**

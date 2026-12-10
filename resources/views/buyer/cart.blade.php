@@ -32,8 +32,8 @@
                 @php($product = $item->product)
                 <article class="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-center gap-4 min-w-0">
-                        <a href="{{ route('buyer.product.show', $product->id) }}" class="w-20 h-20 rounded-[18px] glass-card-inset overflow-hidden shrink-0 block">
-                            <img src="{{ $product->photo_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                        <a href="{{ route('buyer.product.show', $product->id) }}" class="w-20 h-20 rounded-[18px] shrink-0 block">
+                            <img src="{{ $product->photo_url }}" alt="{{ $product->name }}" class="w-full h-full product-photo">
                         </a>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2 mb-1">

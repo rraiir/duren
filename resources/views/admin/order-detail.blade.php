@@ -180,7 +180,7 @@
                     @foreach($order->orderItems as $item)
                         <div class="glass-card-inset p-3.5 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3.5 min-w-0">
-                                <img src="{{ $item->product ? $item->product->photo_url : asset('images/showcase-durian.jpg') }}" alt="{{ $item->product->name ?? 'Durian' }}" class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                                <img src="{{ $item->product ? $item->product->photo_url : asset('images/hero-durian.webp') }}" alt="{{ $item->product->name ?? 'Durian' }}" class="w-14 h-14 product-photo shrink-0">
                                 <div class="min-w-0">
                                     <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} ({{ $item->product?->formatted_weight ?? 'berat tidak tersedia' }}) × {{ $item->quantity }}</p>
                                     <p class="text-[12px] text-[#556052]">{{ numberToRupiah($item->price_at_purchase) }} / buah ({{ $item->product?->formatted_weight ?? 'berat tidak tersedia' }})</p>
@@ -216,6 +216,15 @@
                 <h2 class="font-bold text-[17px] text-[#1B1E19]">Ongkir &amp; Pengiriman</h2>
 
                 @if($order->status === 'waiting_shipping_fee')
+                    <p class="text-[13px] leading-relaxed text-[#556052]">Hubungi pembeli dan beri tahu nominal ongkir. Setelah pembayaran ongkir masuk, tandai lunas.</p>
+                    @if($order->user?->phone)
+                        <a href="https://wa.me/{{ normalizePhoneNumber($order->user->phone) }}?text={{ urlencode('Halo, saya admin DuREN. Pembayaran durian untuk pesanan ' . $order->code . ' sudah kami terima. Saya mau konfirmasi ongkos kirimnya.') }}"
+                           target="_blank" rel="noopener noreferrer"
+                           class="pill-btn-glass flex h-11 w-full items-center justify-center gap-1.5 text-[13px]">
+                            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">chat</span>
+                            Hubungi pembeli lewat WhatsApp
+                        </a>
+                    @endif
                     <form method="POST" action="{{ route('admin.orders.shipping-fee', $order->code) }}">
                         @csrf
                         <button type="submit" class="pill-btn-lime w-full h-11 text-[13px] flex items-center justify-center gap-1.5 cursor-pointer">

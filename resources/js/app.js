@@ -80,3 +80,56 @@ document.addEventListener('submit', (event) => {
         }
     }
 });
+
+const draggableFruits = document.querySelectorAll('[data-hero-fruit]');
+if (draggableFruits.length) {
+    const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    let drag = null;
+
+    function move(fruit, x, y) {
+        fruit.style.setProperty('--drag-x', `${x}px`);
+        fruit.style.setProperty('--drag-y', `${y}px`);
+    }
+
+    document.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== drag?.id) return;
+
+        move(drag.fruit, event.pageX - drag.x, event.pageY - drag.y);
+    });
+
+    function stopDrag(event) {
+        if (!drag || (event.type !== 'blur' && event.pointerId !== drag.id)) return;
+
+        const { fruit } = drag;
+        drag = null;
+        fruit.removeAttribute('data-dragging');
+    }
+
+    document.addEventListener('pointerup', stopDrag);
+    document.addEventListener('pointercancel', stopDrag);
+    window.addEventListener('blur', stopDrag);
+
+    for (const fruit of draggableFruits) {
+        fruit.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0 || drag) return;
+
+            const position = new DOMMatrixReadOnly(getComputedStyle(fruit).transform);
+            drag = { fruit, id: event.pointerId, x: event.pageX - position.m41, y: event.pageY - position.m42 };
+            fruit.setPointerCapture(event.pointerId);
+            fruit.setAttribute('data-dragging', '');
+            move(fruit, position.m41, position.m42);
+        });
+
+        fruit.addEventListener('lostpointercapture', stopDrag);
+        fruit.addEventListener('keydown', (event) => {
+            if (!Object.hasOwn(directions, event.key) || drag) return;
+
+            event.preventDefault();
+            const [x, y] = directions[event.key];
+            const position = new DOMMatrixReadOnly(getComputedStyle(fruit).transform);
+            move(fruit, position.m41 + x * 30, position.m42 + y * 30);
+        });
+
+        fruit.disabled = false;
+    }
+}

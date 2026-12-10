@@ -124,7 +124,7 @@
 
         @if($articles->hasPages())
             <div class="mt-5 pt-4 border-t border-[#D7DDD0]/70">
-                {{ $articles->links() }}
+                {{ $articles->onEachSide(1)->links('pagination.glass') }}
             </div>
         @endif
     </div>

@@ -60,6 +60,16 @@
     </div>
 @endif
 
+@if ($orderStatus === 'waiting_shipping_fee')
+    <section aria-label="Langkah berikutnya" class="mb-6 flex items-start gap-3 rounded-[20px] border border-white bg-[#DCEAD0]/80 p-4 text-[13.5px] leading-relaxed text-[#2C502E]">
+        <span aria-hidden="true" class="material-symbols-outlined mt-0.5 shrink-0">chat</span>
+        <div>
+            <p class="font-bold">Pembayaran durian sudah diterima</p>
+            <p>Admin akan menghubungi Anda lewat WhatsApp untuk memberi tahu nominal ongkir. Bayar ongkir setelah mendapat kabar dari admin.</p>
+        </div>
+    </section>
+@endif
+
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     {{-- KIRI (8 COLS) --}}
     <div class="lg:col-span-8 space-y-5">
@@ -85,8 +95,8 @@
                 @forelse ($order->orderItems as $item)
                     <div class="glass-card-inset p-3.5 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3.5 min-w-0">
-                            <img src="{{ $item->product ? $item->product->photo_url : asset('images/showcase-durian.jpg') }}" alt="{{ $item->product->name ?? 'Durian' }}"
-                                 class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                            <img src="{{ $item->product ? $item->product->photo_url : asset('images/hero-durian.webp') }}" alt="{{ $item->product->name ?? 'Durian' }}"
+                                 class="w-14 h-14 product-photo shrink-0">
                             <div class="min-w-0">
                                 <p class="font-bold text-[14.5px] text-[#1B1E19] truncate">{{ $item->product->name ?? 'Durian' }} ({{ $item->product?->formatted_weight ?? 'berat tidak tersedia' }}) × {{ $item->quantity }}</p>
                                 <p class="text-[12px] text-[#556052]">Berat timbang {{ $item->product?->formatted_weight ?? '—' }}</p>
@@ -184,7 +194,13 @@
                 <div class="flex items-center justify-between">
                     <span class="text-[#556052]">Ongkos Kirim</span>
                     <span class="px-2.5 py-0.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold">
-                        {{ in_array($orderStatus, ['processing', 'shipped', 'completed']) ? 'Lunas via WA' : 'Konfirmasi via WA' }}
+                        @if ($order->shipping_fee_paid_at)
+                            Lunas
+                        @elseif ($orderStatus === 'waiting_shipping_fee')
+                            Menunggu info dari admin
+                        @else
+                            Belum ditagihkan
+                        @endif
                     </span>
                 </div>
             </div>
@@ -207,7 +223,7 @@
                 <a href="https://wa.me/{{ $waAdminSistem ?? '62881081111833' }}?text={{ urlencode('Halo Admin DuREN, saya menanyakan pesanan ' . $displayCode) }}" target="_blank"
                    class="pill-btn-glass w-full h-11 text-[13px] text-[#2C502E] flex items-center justify-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px]">chat</span>
-                    <span>Hubungi Admin WhatsApp</span>
+                    <span>{{ $orderStatus === 'waiting_shipping_fee' ? 'Tanya ongkir lewat WhatsApp' : 'Hubungi admin lewat WhatsApp' }}</span>
                 </a>
 
                 @if($proofUrl = $order->proof_url)

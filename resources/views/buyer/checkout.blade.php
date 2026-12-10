@@ -154,7 +154,7 @@
                     @foreach($checkoutItems as $cItem)
                         <div class="py-3 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3.5">
-                                <img src="{{ $cItem->product->photo_url }}" alt="{{ $cItem->product->name }}" class="w-14 h-14 rounded-[14px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                                <img src="{{ $cItem->product->photo_url }}" alt="{{ $cItem->product->name }}" class="w-14 h-14 product-photo shrink-0">
                                 <div>
                                     <p class="font-bold text-[14.5px] text-[#1B1E19]">{{ $cItem->product->name }} ({{ $cItem->product->formatted_weight }}) × {{ $cItem->quantity }}</p>
                                     <p class="text-[12px] text-[#556052]">Berat timbang {{ $cItem->product->formatted_weight }} • {{ numberToRupiah($cItem->product->price_per_kg) }} / kg</p>
@@ -211,7 +211,7 @@
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-[#556052]">Pengiriman Instan</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold">Konfirmasi via WA</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#DCEAD0] text-[#2C502E] text-[11px] font-bold">Admin kabari lewat WA</span>
                 </div>
             </div>
 

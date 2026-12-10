@@ -7,19 +7,15 @@
     $isBuyerLogged = auth()->check() && auth()->user()->isBuyer();
 @endphp
 
-{{-- HERO SECTION WITH REAL ORCHARD BACKDROP + GLASS STACKED DECK --}}
-<section class="relative overflow-hidden pt-28 pb-6 sm:pt-32 sm:pb-10">
-    {{-- Foto Kanopi Kebun Durian Nyata memudar halus ke #F1F3EC --}}
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <img src="{{ asset('images/hero-orchard.jpg') }}" alt="" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-top opacity-90">
-        <div class="absolute inset-0 bg-gradient-to-b from-[#F1F3EC]/35 via-[#F1F3EC]/80 to-[#F1F3EC]"></div>
-    </div>
+{{-- Beranda --}}
+<section class="relative overflow-x-clip pt-28 pb-6 sm:pt-32 sm:pb-10 lg:pb-14">
+    <x-orchard-backdrop class="[mask-image:linear-gradient(#000_60%,transparent)]" />
 
     <div class="relative z-10 max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {{-- Kolom kiri: Judul dan tautan --}}
             <div class="lg:col-span-7 space-y-6">
-                <h1 class="text-[38px] sm:text-[50px] lg:text-[56px] font-extrabold tracking-[-0.025em] leading-[1.08] text-[#1B1E19] drop-shadow-[0_2px_10px_rgba(255,255,255,0.65)]">
+                <h1 class="text-[44px] sm:text-[58px] lg:text-[68px] font-extrabold tracking-[-0.045em] leading-[1.04] text-[#1B1E19] drop-shadow-[0_2px_10px_rgba(255,255,255,0.65)]">
                     Pesan durian utuh
                 </h1>
 
@@ -37,18 +33,20 @@
                 </div>
             </div>
 
-            {{-- Kolom Kanan: Kartu Tumpuk 3 Lapis Interaktif Bisa Digeser --}}
-            <div class="lg:col-span-5 flex justify-center lg:justify-end">
-                @if($featuredProducts->isNotEmpty())
-                    <x-product-deck
-                        :products="$featuredProducts"
-                        :isBuyer="$isBuyerLogged"
-                        maxWidth="max-w-[360px]"
-                    />
-                @else
-                    <img src="{{ asset('images/showcase-durian.jpg') }}" alt="Durian utuh dan durian yang sudah dibuka"
-                         class="w-full max-w-[360px] aspect-[4/3] rounded-[20px] object-cover">
-                @endif
+            <div class="lg:col-span-5">
+                <div class="relative mx-auto aspect-square max-w-[480px]">
+                    @foreach([
+                        ['name' => 'Montong', 'image' => 'hero-durian.webp', 'width' => 820, 'height' => 750, 'position' => 'right-0 bottom-[4%] w-[72%] lg:-right-[2%] lg:-bottom-[4%] lg:w-[77%]', 'priority' => 'high'],
+                        ['name' => 'Musang King', 'image' => 'hero-musang-king.webp', 'width' => 520, 'height' => 390, 'position' => 'top-[6%] left-[18%] w-[38%] lg:top-[17%] lg:-left-[10%]', 'priority' => 'auto'],
+                        ['name' => 'Duri Hitam', 'image' => 'hero-duri-hitam.webp', 'width' => 520, 'height' => 476, 'position' => 'left-0 bottom-0 w-[40%] lg:-left-[32%] lg:-bottom-[3%] lg:w-[43%]', 'priority' => 'auto'],
+                    ] as $fruit)
+                        <button type="button" disabled data-hero-fruit aria-label="{{ $fruit['name'] }}. Tahan atau gunakan tombol panah untuk menggeser."
+                            class="absolute {{ $fruit['position'] }} rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2C502E]">
+                            <img src="{{ asset('images/' . $fruit['image']) }}" alt="{{ $fruit['name'] }}" width="{{ $fruit['width'] }}" height="{{ $fruit['height'] }}"
+                                draggable="false" decoding="async" fetchpriority="{{ $fruit['priority'] }}" class="pointer-events-none block h-auto w-full">
+                        </button>
+                    @endforeach
+                </div>
             </div>
         </div>
     </div>
@@ -67,8 +65,8 @@
         @forelse($featuredProducts->take(3) as $p)
             <a href="{{ $isBuyerLogged ? route('buyer.product.show', $p->id) : url('/login') }}" class="glass-card glass-card-hover p-4 flex flex-col justify-between group">
                 <div>
-                    <div class="bg-[#F8FAF5] rounded-[20px] aspect-[4/3] overflow-hidden border border-[#E6ECE0] mb-4">
-                        <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                    <div class="aspect-[4/3] mb-4">
+                        <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" loading="lazy" decoding="async" class="w-full h-full product-photo group-hover:scale-[1.03] transition-transform duration-300">
                     </div>
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <x-badge-status :type="$p->type" />

@@ -41,15 +41,14 @@
     {{-- TABEL KATEGORI DURIAN KACA --}}
     <div class="glass-card p-5 sm:p-6">
         <div tabindex="0" role="region" aria-label="Tabel daftar kategori durian" class="w-full overflow-x-auto">
-            <table @class(['w-full text-left border-collapse', 'min-w-[740px]' => $categories->isNotEmpty()])>
+            <table @class(['w-full text-left border-collapse', 'min-w-[560px]' => $categories->isNotEmpty()])>
                 @if($categories->isNotEmpty())
                     <thead>
                         <tr class="border-b border-[#D7DDD0] text-[11.5px] font-bold text-[#556052] uppercase tracking-wider">
                             <th scope="col" class="py-3 px-3">Nama Kategori</th>
                             <th scope="col" class="py-3 px-3">Tarif / kg</th>
-                            <th scope="col" class="py-3 px-3">Slug</th>
-                            <th scope="col" class="py-3 px-3">Deskripsi</th>
-                            <th scope="col" class="py-3 px-3 text-center">Produk</th>
+                            <th scope="col" class="w-[42%] py-3 px-3">Deskripsi</th>
+                            <th scope="col" class="py-3 px-3 text-center">Buah</th>
                             <th scope="col" class="py-3 px-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -66,17 +65,12 @@
                             ];
                         @endphp
                         <tr class="hover:bg-white/55 transition-colors">
-                            <td class="py-3.5 px-3 font-bold text-[#1B1E19]">{{ $c->name }}</td>
+                            <td class="py-3.5 px-3 font-bold text-[#1B1E19] [overflow-wrap:anywhere]">{{ $c->name }}</td>
                             <td class="py-3.5 px-3 whitespace-nowrap">{{ numberToRupiah($c->price_per_kg) }}</td>
-                            <td class="py-3.5 px-3">
-                                <span class="px-3 py-1 rounded-full bg-white/80 border border-[#D7DDD0] font-mono text-[12px] text-[#3E473B]">
-                                    {{ $c->slug }}
-                                </span>
+                            <td class="py-3.5 px-3 leading-relaxed text-[#556052] [overflow-wrap:anywhere]">
+                                {{ $c->description ?: '—' }}
                             </td>
-                            <td class="py-3.5 px-3 text-[#556052]">
-                                <span class="block max-w-[240px] truncate">{{ $c->description ?: '—' }}</span>
-                            </td>
-                            <td class="py-3.5 px-3 text-center">
+                            <td class="py-3.5 px-3 whitespace-nowrap text-center">
                                 <span class="px-3 py-1 rounded-full text-[11.5px] font-bold {{ $c->products_count > 0 ? 'bg-[#DCEAD0] text-[#2C502E]' : 'bg-white/75 border border-[#D7DDD0] text-[#556052]' }}">
                                     {{ $c->products_count }} durian
                                 </span>
@@ -101,7 +95,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-10 text-center text-[#556052]">{{ request()->filled('search') ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.' }}</td>
+                            <td colspan="5" class="py-10 text-center text-[#556052]">{{ request()->filled('search') ? 'Tidak ada kategori yang cocok.' : 'Belum ada kategori.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -110,7 +104,7 @@
 
         @if($categories->hasPages())
             <div class="mt-5 pt-4 border-t border-[#D7DDD0]/70">
-                {{ $categories->links() }}
+                {{ $categories->onEachSide(1)->links('pagination.glass') }}
             </div>
         @endif
     </div>

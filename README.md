@@ -1,6 +1,6 @@
 # DuREN
 
-DuREN adalah aplikasi toko durian utuh yang kami buat dengan Laravel 13 dan PostgreSQL. Admin menimbang tiap buah dan mencatat beratnya. Pembeli bisa memilih buah di katalog, langsung pesan dengan harga pas, atau menawar satu buah. Pembayaran buah lewat QRIS. Admin mengecek bukti bayar, mengurus ongkir, lalu memasukkan resi.
+DuREN adalah aplikasi toko durian utuh yang kami buat dengan Laravel 13 dan PostgreSQL. Admin menimbang tiap buah dan mencatat beratnya. Pembeli bisa memilih buah di katalog, langsung pesan dengan harga pas, atau menawar satu buah. Pembeli membayar durian melalui QRIS. Admin mengecek bukti bayar, mengurus ongkir, lalu memasukkan resi.
 
 ---
 
@@ -18,7 +18,7 @@ DuREN adalah aplikasi toko durian utuh yang kami buat dengan Laravel 13 dan Post
 
 ### 3 data master
 
-1. **M1 Durian (`products`, `ProductController`)**. Satu baris produk mewakili satu buah. Admin memilih jenis dan memasukkan berat dalam gram. Harga buah dihitung dengan rumus `tarif per kg × berat gram ÷ 1.000`, dibulatkan ke rupiah terdekat. Buah baru masuk dengan stok 1. Buah lama yang belum dikonfirmasi harus ditimbang ulang sebelum tampil di katalog. Admin bisa mencari buah dan memfilter stok tersedia, habis, atau nonaktif.
+1. **M1 Durian (`products`, `ProductController`)**. Satu baris produk mewakili satu buah. Admin memilih jenis dan memasukkan berat dalam gram. Harga buah dihitung dengan rumus `tarif per kg × berat gram ÷ 1.000`, dibulatkan ke rupiah terdekat. Buah baru masuk dengan stok 1. Admin bisa mencari buah dan memfilter stok tersedia, habis, atau nonaktif.
 2. **M2 Kategori Durian (`categories`, `CategoryController`)**. Admin menetapkan tarif per kg untuk tiap jenis. Satu kategori punya banyak buah (`hasMany`). Saat tarif berubah, harga buah terkonfirmasi yang belum masuk pesanan ikut berubah. Harga yang sudah dicatat di pesanan tetap sama.
 3. **M3 Artikel (`articles`, `ArticleController`)**. Admin bisa menambah artikel dan gambar sampul, menyimpannya sebagai draf, lalu menerbitkannya. Pengunjung bisa membaca artikel yang sudah terbit.
 
@@ -28,8 +28,8 @@ Ketiga master memakai `Route::resource`, Form Request, pencarian, dan pagination
 
 1. **T1 Keranjang dan checkout**. Untuk membeli beberapa buah sejenis, pilih tiap buah lalu masukkan ke keranjang. Pembeli memilih alamat tersimpan atau mengisi alamat baru. Checkout menyimpan pesanan di `orders` dan rincian harga tiap buah di `order_items`. Laravel memakai `DB::transaction()` dan mengunci stok saat menyimpan pesanan.
 2. **T2 Tawar harga**. Pembeli bisa menawar satu buah saat pesan langsung. Batas tawar adalah 85% dari harga buah, dibulatkan ke atas ke rupiah. Admin bisa menerima atau menolak. Jika ditolak, stok kembali tersedia.
-3. **T3 Pembayaran dan verifikasi QRIS**. Pembeli punya 15 menit untuk mengunggah bukti sejak checkout harga pas atau sejak tawaran diterima. Pembeli bisa unggah dua kali selama tenggat masih berlaku. Bukti tersimpan di disk privat dan hanya bisa dibuka pemilik pesanan atau admin. Jika tenggat lewat, unggahan ditolak. Admin bisa membatalkan pesanan secara manual untuk mengembalikan stok.
-4. **T4 Ongkir dan pengiriman**. Setelah pembayaran buah lolos verifikasi, admin mengabari ongkir lewat WhatsApp. Admin menandai ongkir lunas, lalu mencatat kurir dan resi. Pembeli menandai pesanan selesai saat barang tiba.
+3. **T3 Pembayaran dan verifikasi QRIS**. Pembeli punya 15 menit untuk mengunggah bukti sejak checkout harga pas atau sejak tawaran diterima. Jika bukti pertama ditolak, pembeli mendapat 15 menit lagi sejak penolakan untuk satu unggahan perbaikan. Bukti tersimpan di disk privat dan hanya bisa dibuka pemilik pesanan atau admin. Jika tenggat lewat, unggahan ditolak. Admin bisa membatalkan pesanan secara manual untuk mengembalikan stok.
+4. **T4 Ongkir dan pengiriman**. Setelah menyetujui bukti bayar, admin memberi tahu biaya kirim lewat WhatsApp. Pembeli biasanya punya waktu dua hari untuk membayar ongkir sejak menerima kabar dari admin. Admin menindaklanjuti pesanan untuk mengonfirmasi pembayaran ongkir atau membatalkan pesanan secara manual. Setelah ongkir lunas, admin mencatat kurir dan resi. Pembeli menandai pesanan selesai saat barang tiba.
 5. **T5 Ulasan**. Pembeli bisa memberi satu ulasan setelah pesanan selesai. Ulasan dikaitkan ke buah pertama jika pesanan berisi beberapa buah.
 
 ### Laporan penjualan
@@ -228,9 +228,9 @@ erDiagram
 - Port `8080` dan `5432` harus tersedia. Siapkan juga Node.js dan npm untuk build aset di komputer.
 
 ### Tanpa Docker
-- PHP 8.4.1 atau lebih baru sesuai versi paket di `composer.lock` dengan ekstensi `pdo_pgsql`, `pgsql`, dan `gd` aktif.
+- PHP 8.4 ke atas dengan ekstensi `pdo_pgsql`, `pgsql`, dan `gd` aktif.
 - Composer.
-- Node.js dan npm. Untuk Vite, gunakan Node.js 20.19+ pada seri 20 atau 22.12 ke atas.
+- Node.js 20 ke atas dan npm.
 - PostgreSQL 16 atau lebih baru, biasanya berjalan di port `5432`.
 
 ---
@@ -311,6 +311,3 @@ Seeder mengisi 3 akun, 6 kategori durian, 12 buah contoh, dan 3 artikel. Untuk s
 | Admin | Rai Valdi | `0881081111833` | Nilai `ADMIN_PASSWORD` di `.env` |
 | Pembeli | Fikri | `088122223333` | `12345678` |
 | Pembeli | Naufal | `088222223333` | `123456789` |
-
-
-Jika instalasi lama punya bukti bayar di `storage/app/public/proofs`, pindahkan file tersebut ke `storage/app/private/proofs` sebelum memakai versi ini. Pertahankan nama file agar pesanan lama tetap bisa membuka buktinya lewat route privat.

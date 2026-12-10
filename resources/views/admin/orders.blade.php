@@ -32,13 +32,10 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <label for="adminOrderType" class="sr-only">Filter tipe durian</label>
-                    <select id="adminOrderType" name="type" class="glass-input h-10 px-4 !rounded-full text-[13px] font-semibold cursor-pointer">
-                        <option value="">Semua Tipe</option>
-                        <option value="ready" {{ request('type') === 'ready' ? 'selected' : '' }}>Ready Stock</option>
-                        <option value="preorder" {{ request('type') === 'preorder' ? 'selected' : '' }}>Pre-Order</option>
-                    </select>
-                    <button type="submit" class="pill-btn-dark h-10 px-4 text-[12.5px] cursor-pointer">Filter</button>
+                    <button type="submit" class="pill-btn-glass inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 px-4 text-[13px]">
+                        <span aria-hidden="true" class="material-symbols-outlined text-[17px] text-[#2C502E]">tune</span>
+                        Filter
+                    </button>
                 </div>
             </form>
         </search>

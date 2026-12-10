@@ -71,8 +71,8 @@
             <article class="catalog-card glass-card glass-card-hover p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 {{ $p->stock == 0 ? 'opacity-70' : '' }}"
                      data-id="{{ $p->id }}" data-name="{{ $p->name }} {{ $p->formatted_weight }}" data-type="{{ $p->type }}">
                 {{-- Thumbnail Foto Asli --}}
-                <a href="{{ route('buyer.product.show', $p->id) }}" class="w-full sm:w-[122px] h-[160px] sm:h-[122px] rounded-[20px] glass-card-inset overflow-hidden shrink-0 block">
-                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->formatted_weight }}" loading="lazy" decoding="async" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                <a href="{{ route('buyer.product.show', $p->id) }}" class="w-full sm:w-[122px] h-[160px] sm:h-[122px] rounded-[20px] shrink-0 block">
+                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->formatted_weight }}" loading="lazy" decoding="async" class="w-full h-full product-photo hover:scale-105 transition-transform duration-300">
                 </a>
 
                 {{-- Detail Kiri-Tengah --}}

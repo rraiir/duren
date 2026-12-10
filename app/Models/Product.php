@@ -71,7 +71,7 @@ class Product extends Model
 
     public function scopeAvailableForSale(Builder $query): Builder
     {
-        return $query->where('is_active', true)->where('is_weight_confirmed', true);
+        return $query->where('is_active', true)->where('is_weight_confirmed', true)->where('type', self::TYPE_READY);
     }
 
     /**
@@ -137,14 +137,6 @@ class Product extends Model
     }
 
     /**
-     * Cek apakah tipe produk adalah preorder.
-     */
-    public function isPreorder(): bool
-    {
-        return $this->type === self::TYPE_PREORDER;
-    }
-
-    /**
      * Dapatkan URL foto studio asli sesuai varietas durian.
      */
     public function getPhotoUrlAttribute(): string
@@ -152,28 +144,28 @@ class Product extends Model
         $name = strtolower((string) $this->name);
 
         if (str_contains($name, 'prigi')) {
-            return asset('images/durian/petruk-jepara.jpg');
+            return asset('images/durian/petruk-jepara-cutout.webp');
         }
         if (str_contains($name, 'sigaluh')) {
-            return asset('images/durian/bawor-banyumas.jpg');
+            return asset('images/durian/bawor-banyumas-cutout.webp');
         }
         if (str_contains($name, 'montong')) {
-            return asset('images/durian/montong-parigi.jpg');
+            return asset('images/durian/montong-parigi-cutout.webp');
         }
         if (str_contains($name, 'musang')) {
-            return asset('images/durian/musang-king.jpg');
+            return asset('images/durian/musang-king-cutout.webp');
         }
         if (str_contains($name, 'black') || str_contains($name, 'hitam') || str_contains($name, 'ochee')) {
-            return asset('images/durian/black-thorn.jpg');
+            return asset('images/durian/black-thorn-cutout.webp');
         }
         if (str_contains($name, 'bawor')) {
-            return asset('images/durian/bawor-banyumas.jpg');
+            return asset('images/durian/bawor-banyumas-cutout.webp');
         }
         if (str_contains($name, 'petruk')) {
-            return asset('images/durian/petruk-jepara.jpg');
+            return asset('images/durian/petruk-jepara-cutout.webp');
         }
 
-        return asset('images/durian/montong-parigi.jpg');
+        return asset('images/durian/montong-parigi-cutout.webp');
     }
 
     /**

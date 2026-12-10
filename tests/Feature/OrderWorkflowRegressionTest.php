@@ -94,12 +94,16 @@ class OrderWorkflowRegressionTest extends TestCase
             ->assertSee('Hapus Montong Uji dari keranjang');
     }
 
-    public function test_checkout_from_cart_redirects_when_fruit_is_sold_out_or_unconfirmed(): void
+    public function test_checkout_from_cart_redirects_when_fruit_is_unavailable(): void
     {
         [, $buyer, $product] = $this->orderFixture(Order::STATUS_WAITING_PAYMENT);
         CartItem::create(['user_id' => $buyer->id, 'product_id' => $product->id, 'quantity' => 1]);
 
-        foreach ([['stock' => 0], ['stock' => 1, 'is_weight_confirmed' => false]] as $unavailable) {
+        foreach ([
+            ['stock' => 0],
+            ['stock' => 1, 'is_weight_confirmed' => false],
+            ['is_weight_confirmed' => true, 'type' => Product::TYPE_PREORDER],
+        ] as $unavailable) {
             $product->update($unavailable);
 
             $this->actingAs($buyer)
@@ -107,6 +111,16 @@ class OrderWorkflowRegressionTest extends TestCase
                 ->assertRedirect(route('buyer.cart'))
                 ->assertSessionHas('error', fn ($message) => str_contains($message, 'Montong Uji') && str_contains($message, 'sudah tidak tersedia'));
         }
+    }
+
+    public function test_buyer_can_still_read_legacy_preorder(): void
+    {
+        [, $buyer, , $order] = $this->orderFixture(Order::STATUS_COMPLETED);
+        $order->update(['type' => Product::TYPE_PREORDER]);
+
+        $this->actingAs($buyer)->get(route('buyer.orders.show', $order->code))
+            ->assertOk()
+            ->assertSee('Pre-Order');
     }
 
     public function test_direct_checkout_and_private_payment_through_completion(): void
@@ -144,7 +158,14 @@ class OrderWorkflowRegressionTest extends TestCase
         $this->assertSame(0, $product->fresh()->stock);
 
         $uploadRoute = route('buyer.payment.upload', $order->code);
+        $paymentRoute = route('buyer.payment', $order->code);
+        $this->get($paymentRoute)->assertOk()->assertSee('Kode QRIS DuREN');
         $this->travel(16)->minutes();
+        $this->get($paymentRoute)->assertOk()
+            ->assertSee('Batas unggah sudah lewat')
+            ->assertDontSee('Kode QRIS DuREN')
+            ->assertDontSee('Unduh Gambar QRIS')
+            ->assertDontSee('Pindai QRIS');
         $this->post($uploadRoute, ['proof' => UploadedFile::fake()->image('late.jpg')])
             ->assertSessionHas('error');
         $this->assertNull($order->fresh()->proof_path);
@@ -157,9 +178,11 @@ class OrderWorkflowRegressionTest extends TestCase
         Storage::disk('local')->assertExists($firstPath);
         Storage::disk('public')->assertMissing($firstPath);
 
+        $this->travelTo($order->pay_deadline->copy()->addMinute());
         $this->actingAs($admin)->post(route('admin.orders.verify', $order->code), [
             'action' => 'reject', 'reject_reason' => 'Nominal tidak cocok.',
         ])->assertRedirect();
+        $this->assertTrue($order->fresh()->pay_deadline->equalTo(now()->addMinutes(Order::PAY_DEADLINE_MINUTES)));
         $this->actingAs($buyer)->post($uploadRoute, ['proof' => UploadedFile::fake()->image('second.jpg')])
             ->assertRedirect(route('buyer.orders.show', $order->code));
         Storage::disk('local')->assertMissing($firstPath);
@@ -173,6 +196,30 @@ class OrderWorkflowRegressionTest extends TestCase
         ])->assertSessionHas('success');
         $this->actingAs($buyer)->post(route('buyer.orders.complete', $order->code))->assertSessionHas('success');
         $this->assertSame(Order::STATUS_COMPLETED, $order->fresh()->status);
+        $this->get($paymentRoute)->assertOk()
+            ->assertSee('Pesanan sudah selesai.')
+            ->assertDontSee('Kode QRIS DuREN');
+
+        $review = ['rating' => 5, 'comment' => 'Buah duriannya enak.'];
+        $this->post(route('buyer.review.store', $order->code), $review)->assertSessionHas('success');
+        $this->post(route('buyer.review.store', $order->code), $review)->assertSessionHas('info');
+        $this->assertDatabaseCount('reviews', 1);
+    }
+
+    public function test_rejecting_the_last_proof_does_not_extend_the_deadline(): void
+    {
+        [$admin, $buyer, , $order] = $this->orderFixture(Order::STATUS_WAITING_VERIFICATION);
+        $deadline = now()->subMinute()->startOfSecond();
+        $order->update(['proof_upload_count' => Order::MAX_PROOF_UPLOADS, 'pay_deadline' => $deadline]);
+
+        $this->actingAs($admin)->post(route('admin.orders.verify', $order->code), [
+            'action' => 'reject', 'reject_reason' => 'Bukti tidak terbaca.',
+        ])->assertSessionHas('success');
+
+        $this->assertTrue($order->fresh()->pay_deadline->equalTo($deadline));
+        $this->actingAs($buyer)->get(route('buyer.payment', $order->code))->assertOk()
+            ->assertSee('Batas unggah bukti sudah tercapai')
+            ->assertDontSee('Kode QRIS DuREN');
     }
 
     public function test_cart_checkout_and_rejected_offer_restore_only_the_reserved_fruit(): void

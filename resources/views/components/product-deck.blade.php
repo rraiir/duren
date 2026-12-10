@@ -14,10 +14,10 @@
 @if($slides->isNotEmpty())
 <section id="{{ $deckId }}" class="w-full {{ $maxWidth }} mx-auto select-none" data-product-deck aria-roledescription="carousel" aria-label="{{ $badgeText }}">
     <div class="relative pt-5">
-        <div aria-hidden="true" class="pointer-events-none absolute top-0 inset-x-7 h-10 rounded-t-[26px] bg-[#C5D8BC]/90 border border-white/75"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute top-2.5 inset-x-3.5 h-10 rounded-t-[26px] bg-[#8EAF7E] border border-white/50"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute top-0 inset-x-7 h-10 rounded-t-[26px] bg-[#DCEAD0]/50 border border-white/70"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute top-2.5 inset-x-3.5 h-10 rounded-t-[26px] bg-[#C5D8BC]/60 border border-white/75"></div>
 
-        <div class="relative bg-[#2C502E] rounded-[30px] border border-[#A8E832]/40 shadow-[0_20px_42px_rgba(20,36,20,0.2)] overflow-hidden">
+        <div class="relative overflow-hidden rounded-[30px] border border-[#C5D8BC]/80 bg-[#2C502E]/80 shadow-[0_16px_36px_rgba(20,36,20,0.18)] backdrop-blur-[6px]">
             <div class="deck-track" tabindex="0" role="group" aria-label="Daftar durian">
                 @foreach($slides as $idx => $p)
                     @php
@@ -26,21 +26,21 @@
                     @endphp
                     <article class="deck-slide p-4" role="group" aria-roledescription="slide" aria-label="{{ $idx + 1 }} dari {{ $slides->count() }}: {{ $p->name }}" data-slide-index="{{ $idx }}">
                         <div class="flex items-center justify-between mb-3 px-1">
-                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/40 text-[11.5px] font-semibold text-white">
+                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#214024]/55 border border-white/40 text-[11.5px] font-semibold text-white">
                                 <span aria-hidden="true" class="w-2 h-2 rounded-full bg-[#A8E832]"></span>
                                 <span>{{ $badgeText }}</span>
                             </span>
-                            <a href="{{ $detailUrl }}" aria-label="Buka detail {{ $p->name }} {{ $p->formatted_weight }}" class="w-9 h-9 rounded-full bg-white text-[#1B1E19] flex items-center justify-center shadow-xs hover:scale-105 transition-transform">
+                            <a href="{{ $detailUrl }}" aria-label="Buka detail {{ $p->name }} {{ $p->formatted_weight }}" class="w-9 h-9 rounded-full border border-white/85 bg-white/65 text-[#2C502E] flex items-center justify-center hover:bg-white">
                                 <span aria-hidden="true" class="material-symbols-outlined text-[18px]">north_east</span>
                             </a>
                         </div>
 
-                        <div class="bg-[#F8FAF5] rounded-[22px] p-4">
-                            <a href="{{ $detailUrl }}" class="block aspect-square rounded-[16px] overflow-hidden bg-[#F7F9F4]">
+                        <div class="bg-[#F8FAF5]/85 border border-white/80 rounded-[22px] p-4">
+                            <a href="{{ $detailUrl }}" class="block aspect-square rounded-[16px]">
                                 <img src="{{ $p->photo_url }}" alt="{{ $p->name }} {{ $p->formatted_weight }}"
                                      @if($idx === 0) fetchpriority="high" loading="eager" @else fetchpriority="low" loading="lazy" @endif
                                      decoding="async"
-                                     class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-300">
+                                     class="w-full h-full product-photo hover:scale-[1.03] transition-transform duration-300">
                             </a>
 
                             <div class="mt-4">
@@ -49,7 +49,7 @@
                                         {{ $p->formatted_weight }}
                                     </span>
                                     <span class="text-[12px] font-semibold text-[#556052]">
-                                        {{ $p->isPreorder() ? 'Kuota: ' . $p->stock : 'Stok: ' . $p->stock }}
+                                        Stok: {{ $p->stock }}
                                     </span>
                                 </div>
 
@@ -102,7 +102,7 @@
             </nav>
 
             <button type="button" data-deck-next aria-label="Produk berikutnya"
-                    class="w-9 h-7 rounded-full bg-[#1B1E19] hover:bg-[#2C502E] text-white flex items-center justify-center transition-colors cursor-pointer">
+                    class="pill-btn-glass w-9 h-7 flex items-center justify-center cursor-pointer">
                 <span aria-hidden="true" class="material-symbols-outlined text-[17px]">chevron_right</span>
             </button>
         </div>

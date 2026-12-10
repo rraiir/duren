@@ -98,7 +98,7 @@
                         <tr class="hover:bg-white/55 transition-colors {{ ! $p->is_active ? 'opacity-70' : '' }}">
                             <td class="py-3 px-2.5">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" class="w-11 h-11 rounded-[12px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                                    <img src="{{ $p->photo_url }}" alt="{{ $p->name }}" class="w-11 h-11 product-photo shrink-0">
                                     <div class="min-w-0">
                                         <p class="font-bold text-[#1B1E19] leading-snug">{{ $p->name }} ({{ $p->formatted_weight }})</p>
                                         <p class="text-[11.5px] text-[#556052]">Berat timbang</p>
@@ -164,7 +164,7 @@
 
         @if($products->hasPages())
             <div class="mt-5 pt-4 border-t border-[#D7DDD0]/70">
-                {{ $products->links() }}
+                {{ $products->onEachSide(1)->links('pagination.glass') }}
             </div>
         @endif
     </div>

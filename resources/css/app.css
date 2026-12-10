@@ -56,6 +56,10 @@
 }
 
 /* ================= GLASSMORPHISM SURFACES ================= */
+:root {
+    --glass-rim: inset 0 2px 4px rgb(255 255 255 / 62%), inset 0 -2px 4px rgb(255 255 255 / 57%);
+}
+
 .glass-navbar {
     background: linear-gradient(177deg, rgba(20, 28, 19, 0.72) 0%, rgba(30, 44, 29, 0.56) 72%);
     backdrop-filter: blur(22px) saturate(160%);
@@ -104,18 +108,16 @@
 }
 
 .glass-card {
-    background: linear-gradient(142deg, rgba(255, 255, 255, 0.76) 0%, rgba(244, 247, 241, 0.58) 72%);
-    backdrop-filter: blur(18px) saturate(145%);
-    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    background: linear-gradient(155deg, rgb(250 255 245 / 78%), rgb(231 246 223 / 41%));
     border: 1.1px solid rgba(255, 255, 255, 0.96);
     border-radius: 26px;
-    box-shadow: 0 10px 28px rgba(20, 41, 23, 0.06);
+    box-shadow: var(--glass-rim), 0 10px 28px rgb(20 41 23 / 7%);
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .glass-card-hover:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 34px rgba(20, 41, 23, 0.09);
+    box-shadow: var(--glass-rim), 0 16px 34px rgb(20 41 23 / 10%);
     border-color: rgba(255, 255, 255, 1);
 }
 
@@ -123,24 +125,21 @@
     background: rgba(255, 255, 255, 0.8);
     border: 1px solid rgba(215, 221, 208, 0.9);
     border-radius: 20px;
+    box-shadow: inset 0 1px 2px rgb(255 255 255 / 80%);
 }
 
 .glass-forest {
     background: linear-gradient(132deg, rgba(44, 80, 46, 0.95) 0%, rgba(33, 64, 36, 0.92) 72%);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(168, 232, 50, 0.45);
     border-radius: 26px;
-    box-shadow: 0 14px 30px rgba(20, 36, 20, 0.16);
+    box-shadow: inset 0 1px 2px rgb(255 255 255 / 35%), 0 14px 30px rgba(20, 36, 20, 0.16);
     color: #FFFFFF;
 }
 
 .glass-bubble {
     background: linear-gradient(130deg, rgba(20, 28, 19, 0.72) 0%, rgba(30, 42, 29, 0.56) 72%);
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
     border: 1.3px solid rgba(168, 232, 50, 0.85);
-    box-shadow: 0 12px 26px rgba(10, 20, 13, 0.22);
+    box-shadow: inset 0 1px 2px rgb(255 255 255 / 35%), 0 12px 26px rgba(10, 20, 13, 0.22);
     color: #FFFFFF;
 }
 
@@ -160,27 +159,88 @@
 }
 
 .pill-btn-dark {
-    background: #1B1E19;
+    background: linear-gradient(180deg, #426d45 0%, #234426 54%, #315b36 100%);
+    border: 1px solid #315b36;
     color: #FFFFFF;
     border-radius: 9999px;
     font-weight: 600;
-    transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 47%), inset 0 -2px 3px rgb(185 227 158 / 40%),
+        0 5px 10px rgb(32 65 36 / 26%);
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .pill-btn-dark:hover {
-    background: #2C502E;
-    box-shadow: 0 8px 20px rgba(27, 30, 25, 0.16);
+    border-color: #678f61;
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 60%), inset 0 -2px 4px rgb(185 227 158 / 55%),
+        0 6px 13px rgb(32 65 36 / 32%);
+}
+
+@media (forced-colors: none) {
+    .glass-navbar-clear {
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border-color: rgb(255 255 255 / 75%);
+        box-shadow: var(--glass-rim), 0 4px 9px rgb(26 50 27 / 16%);
+    }
+
+    .glass-navbar-clear > a > span,
+    .glass-navbar-clear :is(.glass-nav-pill, .glass-nav-pill-active, .glass-nav-admin) {
+        color: #182519;
+    }
+
+    .glass-navbar-clear :is(.glass-nav-pill, .glass-nav-pill-active, .glass-nav-admin) {
+        background: transparent;
+        border-color: rgb(255 255 255 / 64%);
+        box-shadow: none;
+        filter: none;
+        font-weight: 600;
+    }
+
+    .glass-navbar-clear :is(.glass-nav-pill, .glass-nav-pill-active, .glass-nav-admin):hover {
+        border-color: #fff;
+    }
+
+    .glass-navbar-clear :is(.glass-nav-pill, .glass-nav-pill-active, .glass-nav-admin):active,
+    body:not(:has(#koleksi-durian:target)) .glass-navbar-clear [aria-current="page"],
+    body:has(#koleksi-durian:target) .glass-navbar-clear a[href$="#koleksi-durian"] {
+        background: rgb(251 255 247 / 46%);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+        box-shadow: inset 0 1px rgb(255 255 255 / 68%);
+    }
+
+    .glass-navbar-clear > a:focus-visible {
+        outline-color: #2C502E;
+    }
+
+    .glass-popover-nav.glass-navbar-clear[popover] {
+        background: rgb(241 247 235 / 90%);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+        box-shadow: inset 0 2px 4px rgb(255 255 255 / 62%), 0 6px 18px rgb(26 50 27 / 18%);
+    }
+
+    .glass-popover-nav.glass-navbar-clear::backdrop {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .auth-glass-panel {
+        background: linear-gradient(155deg, rgb(250 255 245 / 91%), rgb(231 246 223 / 76%));
+        border: 1px solid rgb(255 255 255 / 92%);
+        box-shadow: inset 0 2px 6px rgb(255 255 255 / 96%), inset 0 -3px 7px rgb(255 255 255 / 78%),
+            0 0 0 1px rgb(86 134 76 / 20%), 0 18px 40px rgb(35 67 33 / 17%);
+    }
 }
 
 .pill-btn-glass {
     background: linear-gradient(156deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 247, 241, 0.74) 72%);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.96);
     color: #1B1E19;
     border-radius: 9999px;
     font-weight: 600;
-    box-shadow: 0 4px 14px rgba(20, 41, 23, 0.06);
+    box-shadow: var(--glass-rim), 0 4px 14px rgb(20 41 23 / 8%);
     transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -274,9 +334,7 @@ dialog.duren-drawer {
     border-left: 1.2px solid rgba(255, 255, 255, 0.98);
     padding: 0;
     background: rgba(248, 250, 246, 0.98);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow: -16px 0 42px rgba(20, 36, 20, 0.18);
+    box-shadow: var(--glass-rim), -16px 0 42px rgb(20 36 20 / 18%);
 }
 
 dialog.duren-modal {
@@ -287,9 +345,7 @@ dialog.duren-modal {
     padding: 0;
     border-radius: 26px;
     background: rgba(252, 253, 250, 0.98);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow: 0 24px 48px rgba(20, 36, 20, 0.22);
+    box-shadow: var(--glass-rim), 0 24px 48px rgb(20 36 20 / 22%);
 }
 
 dialog:modal {
@@ -304,6 +360,42 @@ dialog::backdrop {
     -webkit-backdrop-filter: blur(6px);
 }
 
+.product-photo {
+    object-fit: contain;
+    filter: drop-shadow(0 5px 6px rgb(38 58 29 / 17%));
+}
+
+[data-hero-fruit] {
+    transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
+}
+
+[data-hero-fruit]:enabled {
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+[data-hero-fruit] img {
+    filter: drop-shadow(0 25px 18px rgb(38 58 29 / 23%));
+}
+
+[data-hero-fruit][data-dragging] {
+    cursor: grabbing;
+    z-index: 20;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-hero-fruit] img {
+        transition: transform 220ms ease-out;
+    }
+
+    [data-hero-fruit][data-dragging] img,
+    [data-hero-fruit]:enabled:active img {
+        transform: translateY(-8px) scale(1.04);
+    }
+}
+
 /* ================= ACCESSIBILITY & MOTION PREFERENCES ================= */
 :focus-visible {
     outline: 2px solid #2C502E;
@@ -314,9 +406,11 @@ dialog::backdrop {
     .glass-navbar,
     .glass-sidebar,
     .glass-card,
+    .auth-glass-panel,
     .glass-forest,
     .glass-nav-pill,
     .glass-nav-pill-active,
+    .glass-popover-nav[popover],
     dialog.duren-drawer,
     dialog.duren-modal {
         background: Canvas;

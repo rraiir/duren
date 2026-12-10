@@ -8,9 +8,20 @@
     $maxUploads = \App\Models\Order::MAX_PROOF_UPLOADS;
     $qrisSrc = $setting ? $setting->qris_url : asset('images/qris-duren.jpg');
     $deadlinePassed = $order->pay_deadline?->isPast();
-    $canUpload = in_array($order->status, [\App\Models\Order::STATUS_WAITING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED], true)
-        && ! $deadlinePassed && $order->proof_upload_count < $maxUploads;
-    $waAdmin = $setting->admin_whatsapp ?: ($waAdminSistem ?? config('duren.wa_admin'));
+    $awaitingProof = in_array($order->status, [\App\Models\Order::STATUS_WAITING_PAYMENT, \App\Models\Order::STATUS_PAYMENT_REJECTED], true);
+    $canUpload = $awaitingProof && ! $deadlinePassed && $order->proof_upload_count < $maxUploads;
+    $waAdmin = $setting?->admin_whatsapp ?: ($waAdminSistem ?? config('duren.wa_admin'));
+    $unavailableMessage = match ($order->status) {
+        \App\Models\Order::STATUS_WAITING_PRICE_APPROVAL => 'Tawaran masih menunggu persetujuan admin.',
+        \App\Models\Order::STATUS_WAITING_VERIFICATION => 'Bukti bayar sudah dikirim dan sedang diperiksa admin.',
+        \App\Models\Order::STATUS_CANCELLED => 'Pesanan sudah dibatalkan.',
+        \App\Models\Order::STATUS_COMPLETED => 'Pesanan sudah selesai.',
+        \App\Models\Order::STATUS_WAITING_SHIPPING_FEE => 'Pembayaran durian sudah dikonfirmasi. Tunggu kabar dari admin soal ongkir.',
+        \App\Models\Order::STATUS_PROCESSING, \App\Models\Order::STATUS_SHIPPED => 'Pembayaran sudah dikonfirmasi. Cek perkembangan pesanan di halaman detail.',
+        default => $order->proof_upload_count >= $maxUploads
+            ? 'Batas unggah bukti sudah tercapai. Jika sudah bayar, hubungi admin.'
+            : 'Batas unggah sudah lewat. Jika sudah bayar, hubungi admin.',
+    };
 @endphp
 
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -19,8 +30,8 @@
         <span>Detail Pesanan</span>
     </a>
 
-    @if($order->pay_deadline)
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DCEAD0] border border-white text-[#2C502E] text-[12.5px] font-bold">
+    @if($canUpload && $order->pay_deadline)
+        <div id="payment-countdown" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#DCEAD0] border border-white text-[#2C502E] text-[12.5px] font-bold">
             <span class="w-2 h-2 rounded-full bg-[#2C502E] animate-pulse"></span>
             <span>Menunggu Pembayaran •</span>
             <span id="countdown-timer" class="font-mono font-extrabold text-[#1B1E19]">--:--</span>
@@ -29,11 +40,9 @@
 </div>
 
 <div class="mb-6">
-    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Bayar pesanan</h1>
-    @if($deadlinePassed)
-        <p class="text-[14px] text-[#556052] mt-1">Batas unggah sudah lewat. Jika sudah bayar, hubungi admin.</p>
-    @elseif($order->pay_deadline)
-        <p class="text-[14px] text-[#556052] mt-1">Bayar lewat QRIS dan unggah bukti paling lambat {{ $order->pay_deadline->format('H:i') }} WIB.</p>
+    <h1 class="text-[28px] sm:text-[34px] font-extrabold text-[#1B1E19] tracking-tight">Pembayaran pesanan</h1>
+    @if($canUpload && $order->pay_deadline)
+        <p id="payment-deadline" class="text-[14px] text-[#556052] mt-1">Unggah bukti bayar paling lambat {{ $order->pay_deadline->format('H:i') }} WIB.</p>
     @endif
 </div>
 
@@ -42,12 +51,13 @@
         <span class="material-symbols-outlined text-[#B42318] text-[22px] shrink-0">warning</span>
         <div>
             <p class="font-bold">Bukti bayar ditolak</p>
-            <p class="mt-0.5">{{ $order->reject_reason }}. Unggah bukti bayar yang baru.</p>
+            <p class="mt-0.5">{{ $order->reject_reason }}</p>
         </div>
     </div>
 @endif
 
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+@if($canUpload)
+<div id="payment-actions" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     {{-- KIRI (7 COLS): QRIS + INSTRUKSI + BANNER VERIFIKASI HIJAU --}}
     <div class="lg:col-span-7 glass-card p-6 space-y-5">
         <div class="flex items-center justify-between">
@@ -73,6 +83,9 @@
                     <span class="text-[26px] font-extrabold text-[#1B1E19] block mt-0.5">{{ numberToRupiah($order->total_price) }}</span>
                 </div>
                 <div class="space-y-2 text-[12.5px] text-[#3E473B]">
+                    @if($order->status === \App\Models\Order::STATUS_PAYMENT_REJECTED)
+                        <p class="font-semibold">Jika sudah bayar, unggah bukti yang benar tanpa membayar lagi.</p>
+                    @endif
                     <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">1</span><span>Pindai QRIS dari aplikasi bank atau dompet digital</span></p>
                     <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">2</span><span>Bayar {{ numberToRupiah($order->total_price) }}</span></p>
                     <p class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-[#DCEAD0] text-[#2C502E] font-bold text-[11px] flex items-center justify-center shrink-0">3</span><span>Unggah bukti bayar</span></p>
@@ -89,7 +102,7 @@
         <div class="glass-forest p-4 flex items-start gap-3">
             <span class="material-symbols-outlined text-[#A8E832] text-[20px] shrink-0 mt-0.5">verified_user</span>
             <p class="text-[12.5px] text-[#DCEAD0] leading-relaxed">
-                Admin akan mengecek kesesuaian nominal pada bukti transfer lalu menghubungi nomor WhatsApp Anda untuk konfirmasi kurir pengantaran.
+                Setelah pembayaran durian diterima, admin akan menghubungi Anda lewat WhatsApp untuk memberi tahu nominal ongkir.
             </p>
         </div>
     </div>
@@ -115,21 +128,13 @@
                 </div>
                 <span id="proofFileName" class="text-[13.5px] font-bold text-[#1B1E19] block">Pilih foto atau PDF bukti transfer</span>
                 <span class="text-[11.5px] text-[#556052] block mt-1">JPG, PNG, WebP, atau PDF maks. 2 MB</span>
-                <input id="proofInput" type="file" name="proof" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only" {{ $canUpload ? 'required' : 'disabled' }}>
+                <input id="proofInput" type="file" name="proof" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only" required>
             </label>
 
-            @if($canUpload)
-                <button type="submit" class="pill-btn-dark w-full h-[50px] text-[14px] flex items-center justify-center gap-2 cursor-pointer">
-                    <span>Konfirmasi Sudah Bayar</span>
-                    <span class="material-symbols-outlined text-[18px]">send</span>
-                </button>
-            @else
-                <a href="https://wa.me/{{ $waAdmin }}?text={{ urlencode('Halo Admin DuREN, saya butuh bantuan untuk pembayaran pesanan ' . $order->code) }}" target="_blank"
-                   class="pill-btn-glass w-full h-[48px] text-[13.5px] text-[#2C502E] flex items-center justify-center gap-2">
-                    <span class="material-symbols-outlined text-[18px]">chat</span>
-                    <span>Hubungi Admin WhatsApp</span>
-                </a>
-            @endif
+            <button type="submit" class="pill-btn-dark w-full h-[50px] text-[14px] flex items-center justify-center gap-2 cursor-pointer">
+                <span>Konfirmasi Sudah Bayar</span>
+                <span class="material-symbols-outlined text-[18px]">send</span>
+            </button>
 
             <a href="{{ route('buyer.orders') }}" class="block text-center text-[13px] font-bold text-[#556052] hover:text-[#1B1E19]">
                 Lihat Riwayat Pesanan
@@ -137,8 +142,21 @@
         </form>
     </div>
 </div>
+@endif
+
+<div id="payment-unavailable" class="glass-card p-6 space-y-3" @if($canUpload) hidden @endif>
+    <p role="status" class="text-[14px] text-[#3E473B]">{{ $unavailableMessage }}</p>
+    @if($awaitingProof)
+        <a href="https://wa.me/{{ $waAdmin }}?text={{ urlencode('Halo Admin DuREN, saya butuh bantuan untuk pembayaran pesanan ' . $order->code) }}" target="_blank" rel="noopener noreferrer"
+           class="pill-btn-glass px-4 h-10 text-[13.5px] text-[#2C502E] inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">chat</span>
+            <span>Hubungi Admin WhatsApp</span>
+        </a>
+    @endif
+</div>
 @endsection
 
+@if($canUpload)
 @push('scripts')
 <script>
     const proofInput = document.getElementById('proofInput');
@@ -158,6 +176,14 @@
     const barEl = document.getElementById('countdown-bar');
 
     function tickPaymentTimer() {
+        if (Date.now() >= deadlineMs) {
+            document.getElementById('payment-actions').remove();
+            document.getElementById('payment-countdown').remove();
+            document.getElementById('payment-deadline').remove();
+            document.getElementById('payment-unavailable').hidden = false;
+            clearInterval(paymentTimer);
+            return;
+        }
         const remainingSec = Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
         const mins = Math.floor(remainingSec / 60);
         const secs = remainingSec % 60;
@@ -168,8 +194,9 @@
             barEl.style.width = pct + '%';
         }
     }
+    const paymentTimer = setInterval(tickPaymentTimer, 1000);
     tickPaymentTimer();
-    setInterval(tickPaymentTimer, 1000);
     @endif
 </script>
 @endpush
+@endif

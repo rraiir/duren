@@ -22,8 +22,8 @@
         <div class="absolute top-[600px] -left-24 w-[460px] h-[460px] rounded-full bg-[#E3ECD2]/65 blur-[95px]"></div>
     </div>
 
-    <div class="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
-        <header class="glass-navbar max-w-[1220px] mx-auto h-[64px] rounded-full pl-3 sm:pl-4 pr-2.5 flex items-center justify-between gap-3">
+    <div class="absolute top-4 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8">
+        <header class="glass-navbar glass-navbar-clear max-w-[1220px] mx-auto h-[64px] rounded-full pl-3 sm:pl-4 pr-2.5 flex items-center justify-between gap-3">
             <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-white">
                 <div class="w-9 h-9 rounded-[11px] bg-[#F5F6F1] border border-white/95 overflow-hidden flex items-center justify-center shrink-0">
                     <img src="{{ asset('images/duren-logo.jpg') }}" alt="DuREN" class="w-full h-full object-cover">
@@ -70,14 +70,14 @@
             </div>
         </header>
 
-        <nav id="public-mobile-menu" popover="auto" aria-label="Menu mobile" class="glass-popover-nav text-white space-y-2">
-            <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('/') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Beranda</a>
-            <a href="{{ auth()->check() && auth()->user()->isBuyer() ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold text-white/90 hover:bg-white/10">Katalog</a>
-            <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold {{ request()->is('artikel*') ? 'bg-white text-[#1B1E19]' : 'text-white/90 hover:bg-white/10' }}">Artikel</a>
+        <nav id="public-mobile-menu" popover="auto" aria-label="Menu mobile" class="absolute glass-popover-nav glass-navbar-clear space-y-2">
+            <a href="{{ url('/') }}" @if(request()->is('/')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold glass-nav-pill">Beranda</a>
+            <a href="{{ auth()->check() && auth()->user()->isBuyer() ? route('buyer.catalog') : url('/#koleksi-durian') }}" class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold glass-nav-pill">Katalog</a>
+            <a href="{{ url('/artikel') }}" @if(request()->is('artikel*')) aria-current="page" @endif class="block px-4 py-2.5 rounded-full text-[13.5px] font-semibold glass-nav-pill">Artikel</a>
             @guest
                 <div class="pt-2 border-t border-white/15 flex gap-2">
-                    <a href="{{ url('/login') }}" class="flex-1 text-center py-2 rounded-full border border-white/50 text-[13px] font-semibold">Masuk</a>
-                    <a href="{{ url('/daftar') }}" class="flex-1 text-center py-2 rounded-full bg-white text-[#1B1E19] text-[13px] font-bold">Daftar</a>
+                    <a href="{{ url('/login') }}" class="flex-1 text-center py-2 rounded-full glass-nav-pill text-[13px] font-semibold">Masuk</a>
+                    <a href="{{ url('/daftar') }}" class="flex-1 text-center py-2 rounded-full glass-nav-pill text-[13px] font-bold">Daftar</a>
                 </div>
             @endguest
         </nav>

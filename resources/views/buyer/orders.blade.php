@@ -53,8 +53,8 @@
 
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-4 min-w-0">
-                            <img src="{{ $firstProduct ? $firstProduct->photo_url : asset('images/showcase-durian.jpg') }}" alt="{{ $itemNames }}"
-                                 class="w-16 h-16 rounded-[16px] object-cover bg-white border border-[#D7DDD0] shrink-0">
+                            <img src="{{ $firstProduct ? $firstProduct->photo_url : asset('images/hero-durian.webp') }}" alt="{{ $itemNames }}"
+                                 class="w-16 h-16 product-photo shrink-0">
                             <div class="min-w-0">
                                 <h2 class="font-bold text-[15.5px] text-[#1B1E19] truncate">{{ $itemNames }}</h2>
                                 <p class="text-[12.5px] text-[#556052] mt-0.5">{{ $itemCount }} buah • {{ $o->type === 'preorder' ? 'Pre-Order' : 'Ready Stock' }}</p>

@@ -24,7 +24,7 @@ class DashboardController extends Controller
             Order::STATUS_PROCESSING,
             Order::STATUS_SHIPPED,
         ])->count();
-        $readyStockCount = Product::availableForSale()->where('type', Product::TYPE_READY)->sum('stock');
+        $readyStockCount = Product::availableForSale()->sum('stock');
         $monthlyRevenue = Order::where('status', Order::STATUS_COMPLETED)
             ->whereYear('completed_at', Carbon::now()->year)
             ->whereMonth('completed_at', Carbon::now()->month)
@@ -138,7 +138,7 @@ class DashboardController extends Controller
         };
         $periodEnd = $period === 'month' ? Carbon::now()->endOfMonth() : null;
 
-        $applyOrderPeriod = function ($query, string $column = 'created_at') use ($periodStart, $periodEnd) {
+        $applyOrderPeriod = function ($query, $column) use ($periodStart, $periodEnd) {
             if ($periodStart && $periodEnd) {
                 $query->whereBetween($column, [$periodStart, $periodEnd]);
             } elseif ($periodStart) {
@@ -148,9 +148,11 @@ class DashboardController extends Controller
             return $query;
         };
 
+        $transactionDate = DB::raw("CASE WHEN orders.status = '" . Order::STATUS_COMPLETED . "' THEN orders.completed_at ELSE orders.created_at END");
+
         // Rekap penjualan periode aktif menggunakan Laravel Query Builder
         $summaryQuery = DB::table('orders');
-        $applyOrderPeriod($summaryQuery, 'orders.created_at');
+        $applyOrderPeriod($summaryQuery, $transactionDate);
 
         $summaryRow = $summaryQuery
             ->selectRaw(
@@ -174,31 +176,25 @@ class DashboardController extends Controller
         $activeCount = max(0, $totalOrdersCount - $completedCount - $cancelledCount);
 
         // Hitung buah dari pesanan yang sudah selesai.
-        $totalSoldQuery = DB::table('order_items')
+        $completedItems = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->where('orders.status', Order::STATUS_COMPLETED);
-        $applyOrderPeriod($totalSoldQuery, 'orders.created_at');
-        $totalSoldQty = (int) $totalSoldQuery->sum('order_items.quantity');
+        $applyOrderPeriod($completedItems, 'orders.completed_at');
+        $totalSoldQty = (int) (clone $completedItems)->sum('order_items.quantity');
 
-        // Rekap produk terlaris menggunakan Query Builder (join + groupBy + SUM agregat)
-        $topProductsQuery = DB::table('order_items')
-            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+        $topProducts = $completedItems
             ->join('products', 'order_items.product_id', '=', 'products.id')
-            ->where('orders.status', Order::STATUS_COMPLETED);
-        $applyOrderPeriod($topProductsQuery, 'orders.created_at');
-
-        $topProducts = $topProductsQuery
+            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
             ->select(
-                'products.id as product_id',
-                'products.name as product_name',
-                'products.est_weight_gram as product_weight',
-                'products.type as product_type',
+                DB::raw('COALESCE(categories.name, products.name) as product_name'),
                 DB::raw('SUM(order_items.quantity) as total_qty'),
-                DB::raw('SUM(order_items.quantity * order_items.price_at_purchase) as total_sales')
+                DB::raw('SUM(CAST(order_items.quantity AS BIGINT) * order_items.price_at_purchase) as total_sales')
             )
-            ->groupBy('products.id', 'products.name', 'products.est_weight_gram', 'products.type')
+            ->groupBy('categories.id')
+            ->groupByRaw('COALESCE(categories.name, products.name)')
             ->orderByDesc('total_qty')
             ->orderByDesc('total_sales')
+            ->orderBy('product_name')
             ->limit(5)
             ->get()
             ->map(function ($row) {
@@ -208,8 +204,8 @@ class DashboardController extends Controller
             });
 
         // Riwayat transaksi berpaginasi
-        $reportOrdersQuery = Order::with(['user', 'orderItems.product'])->orderByDesc('created_at');
-        $applyOrderPeriod($reportOrdersQuery, 'created_at');
+        $reportOrdersQuery = Order::with(['user', 'orderItems.product'])->orderByDesc($transactionDate)->orderByDesc('id');
+        $applyOrderPeriod($reportOrdersQuery, $transactionDate);
         $reportOrders = $reportOrdersQuery->paginate(10)->withQueryString();
 
         return view('admin.reports', compact(
@@ -256,24 +252,44 @@ class DashboardController extends Controller
             'qris_image.max' => 'Ukuran gambar QRIS maksimal 2 MB.',
         ]);
 
-        $setting = Setting::firstOrCreate(['id' => 1]);
-
         $waNormalized = ! empty($validated['admin_whatsapp'])
             ? normalizePhoneNumber($validated['admin_whatsapp'])
             : null;
 
+        $newPath = null;
         if ($request->hasFile('qris_image')) {
-            if ($setting->qris_image_path && Storage::disk('public')->exists($setting->qris_image_path)) {
-                Storage::disk('public')->delete($setting->qris_image_path);
+            $newPath = $request->file('qris_image')->store('qris', 'public');
+            if ($newPath === false) {
+                return back()->withInput()->withErrors(['qris_image' => 'Gambar QRIS gagal disimpan. Coba lagi.']);
             }
-            $setting->qris_image_path = $request->file('qris_image')->store('qris', 'public');
         }
 
-        $setting->admin_whatsapp = $waNormalized;
-        $setting->warranty_text = trim($validated['warranty_text']);
-        $setting->shipping_rules_text = trim($validated['shipping_rules_text']);
-        $setting->shipping_fee_deadline_days = (int) $validated['shipping_fee_deadline_days'];
-        $setting->save();
+        try {
+            $oldPath = DB::transaction(function () use ($validated, $waNormalized, $newPath) {
+                $setting = Setting::lockForUpdate()->firstOrCreate(['id' => 1]);
+                $oldPath = $setting->qris_image_path;
+                $setting->qris_image_path = $newPath ?? $oldPath;
+                $setting->admin_whatsapp = $waNormalized;
+                $setting->warranty_text = trim($validated['warranty_text']);
+                $setting->shipping_rules_text = trim($validated['shipping_rules_text']);
+                $setting->shipping_fee_deadline_days = (int) $validated['shipping_fee_deadline_days'];
+                if (! $setting->save()) {
+                    throw new \RuntimeException('Pengaturan toko gagal disimpan.');
+                }
+
+                return $oldPath;
+            });
+        } catch (\Throwable $exception) {
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
+
+            throw $exception;
+        }
+
+        if ($newPath && $oldPath) {
+            Storage::disk('public')->delete($oldPath);
+        }
 
         return redirect()->route('admin.settings')->with('success', 'Pengaturan toko berhasil diperbarui.');
     }
