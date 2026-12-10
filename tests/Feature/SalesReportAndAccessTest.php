@@ -397,4 +397,73 @@ class SalesReportAndAccessTest extends TestCase
         $this->actingAs($buyer)->get($url)->assertOk()->assertStreamedContent('private proof');
         $this->actingAs($otherBuyer)->get($url)->assertNotFound();
     }
+
+    public function test_buyer_review_enforces_completed_status_ownership_and_validation(): void
+    {
+        $buyer = $this->createBuyer();
+        $otherBuyer = $this->createBuyer('6281234567892');
+        $category = Category::create(['name' => 'Musang King', 'slug' => 'musang-king']);
+        $product = Product::create([
+            'category_id' => $category->id,
+            'name' => 'Musang King',
+            'size' => 'M',
+            'est_weight_gram' => 1800,
+            'price' => 300000,
+            'stock' => 1,
+            'type' => Product::TYPE_READY,
+            'is_active' => true,
+        ]);
+
+        $now = Carbon::now();
+        $order = Order::create([
+            'code' => 'DRN-REV-01',
+            'user_id' => $buyer->id,
+            'status' => Order::STATUS_SHIPPED,
+            'type' => Product::TYPE_READY,
+            'total_price' => 300000,
+            'negotiation_status' => Order::NEGO_NONE,
+            'shipping_address' => 'Surabaya',
+            'checkout_at' => $now,
+            'terms_accepted_at' => $now,
+        ]);
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'price_at_purchase' => 300000,
+        ]);
+
+        // Pesanan belum selesai tidak boleh diulas
+        $this->actingAs($buyer)
+            ->post(route('buyer.review.store', $order->code), ['rating' => 5, 'comment' => 'Mantap sekali rasanya.'])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+        $this->assertDatabaseCount('reviews', 0);
+
+        $order->update(['status' => Order::STATUS_COMPLETED, 'completed_at' => $now]);
+
+        // Pembeli lain tidak boleh mengulas pesanan milik pembeli ini
+        $this->actingAs($otherBuyer)
+            ->post(route('buyer.review.store', $order->code), ['rating' => 5, 'comment' => 'Bukan pesanan saya.'])
+            ->assertNotFound();
+        $this->assertDatabaseCount('reviews', 0);
+
+        // Input rating dan komentar harus memenuhi batas validasi
+        $this->actingAs($buyer)
+            ->post(route('buyer.review.store', $order->code), ['rating' => 6, 'comment' => 'oke'])
+            ->assertSessionHasErrors(['rating', 'comment']);
+        $this->assertDatabaseCount('reviews', 0);
+
+        // Pemilik pesanan selesai dengan input valid berhasil menyimpan ulasan
+        $this->actingAs($buyer)
+            ->post(route('buyer.review.store', $order->code), ['rating' => 5, 'comment' => 'Daging tebal dan manis legit.'])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertDatabaseHas('reviews', [
+            'order_id' => $order->id,
+            'user_id' => $buyer->id,
+            'product_id' => $product->id,
+            'rating' => 5,
+        ]);
+    }
 }

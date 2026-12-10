@@ -13,10 +13,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Database\QueryException;
 use Tests\TestCase;
 
 class MasterDurianAndArticleTest extends TestCase
@@ -450,10 +448,10 @@ class MasterDurianAndArticleTest extends TestCase
 
     public function test_failed_article_update_keeps_existing_cover_file(): void
     {
-        Storage::fake('public');
+        $disk = Storage::fake('public');
         $admin = $this->createAdmin();
         $coverPath = 'covers/existing.jpg';
-        Storage::disk('public')->put($coverPath, 'existing cover');
+        $disk->put($coverPath, 'existing cover');
         $article = Article::create([
             'title' => 'Artikel Sampul',
             'summary' => 'Ringkasan artikel.',
@@ -462,9 +460,12 @@ class MasterDurianAndArticleTest extends TestCase
             'is_published' => true,
         ]);
 
-        DB::statement("CREATE TRIGGER fail_article_update BEFORE UPDATE ON articles BEGIN SELECT RAISE(ABORT, 'forced failure'); END");
-        $this->withoutExceptionHandling();
-        $updateFailed = false;
+        $fail = true;
+        Article::updating(function () use (&$fail) {
+            if ($fail) {
+                throw new \RuntimeException('Simulasi kegagalan simpan artikel.');
+            }
+        });
 
         try {
             $this->actingAs($admin)->put(route('admin.articles.update', $article), [
@@ -473,22 +474,28 @@ class MasterDurianAndArticleTest extends TestCase
                 'body' => 'Isi baru.',
                 'is_published' => '1',
                 'cover' => UploadedFile::fake()->image('replacement.jpg'),
-            ]);
-        } catch (QueryException) {
-            $updateFailed = true;
-        }
+            ])->assertServerError();
 
-        $this->assertTrue($updateFailed);
-        $this->assertSame($coverPath, $article->fresh()->cover_path);
-        Storage::disk('public')->assertExists($coverPath);
+            $this->assertDatabaseHas('articles', [
+                'id' => $article->id,
+                'title' => 'Artikel Sampul',
+                'cover_path' => $coverPath,
+            ]);
+            $this->assertSame($coverPath, $article->fresh()->cover_path);
+            $disk->assertExists($coverPath);
+            $this->assertSame([$coverPath], $disk->allFiles('covers'));
+        } finally {
+            $fail = false;
+            Article::flushEventListeners();
+        }
     }
 
     public function test_failed_article_delete_keeps_existing_cover_file(): void
     {
-        Storage::fake('public');
+        $disk = Storage::fake('public');
         $admin = $this->createAdmin();
         $coverPath = 'covers/existing.jpg';
-        Storage::disk('public')->put($coverPath, 'existing cover');
+        $disk->put($coverPath, 'existing cover');
         $article = Article::create([
             'title' => 'Artikel Sampul',
             'summary' => 'Ringkasan artikel.',
@@ -497,18 +504,26 @@ class MasterDurianAndArticleTest extends TestCase
             'is_published' => true,
         ]);
 
-        DB::statement("CREATE TRIGGER fail_article_delete BEFORE DELETE ON articles BEGIN SELECT RAISE(ABORT, 'forced failure'); END");
-        $this->withoutExceptionHandling();
-        $deleteFailed = false;
+        $fail = true;
+        Article::deleting(function () use (&$fail) {
+            if ($fail) {
+                throw new \RuntimeException('Simulasi kegagalan hapus artikel.');
+            }
+        });
 
         try {
-            $this->actingAs($admin)->delete(route('admin.articles.destroy', $article));
-        } catch (QueryException) {
-            $deleteFailed = true;
-        }
+            $this->actingAs($admin)->delete(route('admin.articles.destroy', $article))
+                ->assertServerError();
 
-        $this->assertTrue($deleteFailed);
-        $this->assertDatabaseHas('articles', ['id' => $article->id, 'cover_path' => $coverPath]);
-        Storage::disk('public')->assertExists($coverPath);
+            $this->assertDatabaseHas('articles', [
+                'id' => $article->id,
+                'title' => 'Artikel Sampul',
+                'cover_path' => $coverPath,
+            ]);
+            $disk->assertExists($coverPath);
+        } finally {
+            $fail = false;
+            Article::flushEventListeners();
+        }
     }
 }
