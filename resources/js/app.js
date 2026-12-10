@@ -85,6 +85,7 @@ const draggableFruits = document.querySelectorAll('[data-hero-fruit]');
 if (draggableFruits.length) {
     const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     let drag = null;
+    let frameId = null;
 
     function move(fruit, x, y) {
         fruit.style.setProperty('--drag-x', `${x}px`);
@@ -94,11 +95,29 @@ if (draggableFruits.length) {
     document.addEventListener('pointermove', (event) => {
         if (event.pointerId !== drag?.id) return;
 
-        move(drag.fruit, event.pageX - drag.x, event.pageY - drag.y);
+        drag.nextX = event.clientX - drag.x;
+        drag.nextY = event.clientY - drag.y;
+
+        if (frameId === null) {
+            frameId = requestAnimationFrame(() => {
+                frameId = null;
+                if (drag) {
+                    move(drag.fruit, drag.nextX, drag.nextY);
+                }
+            });
+        }
     });
 
     function stopDrag(event) {
         if (!drag || (event.type !== 'blur' && event.pointerId !== drag.id)) return;
+
+        if (frameId !== null) {
+            cancelAnimationFrame(frameId);
+            frameId = null;
+            if (drag.nextX !== undefined && drag.nextY !== undefined) {
+                move(drag.fruit, drag.nextX, drag.nextY);
+            }
+        }
 
         const { fruit } = drag;
         drag = null;
@@ -114,7 +133,14 @@ if (draggableFruits.length) {
             if (event.button !== 0 || drag) return;
 
             const position = new DOMMatrixReadOnly(getComputedStyle(fruit).transform);
-            drag = { fruit, id: event.pointerId, x: event.pageX - position.m41, y: event.pageY - position.m42 };
+            drag = {
+                fruit,
+                id: event.pointerId,
+                x: event.clientX - position.m41,
+                y: event.clientY - position.m42,
+                nextX: position.m41,
+                nextY: position.m42,
+            };
             fruit.setPointerCapture(event.pointerId);
             fruit.setAttribute('data-dragging', '');
             move(fruit, position.m41, position.m42);
