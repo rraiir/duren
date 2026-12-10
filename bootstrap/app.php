@@ -17,6 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'buyer' => \App\Http\Middleware\EnsureBuyer::class,
         ]);
 
+        $middleware->trustProxies(
+            at: ['127.0.0.1', '::1', '172.16.0.0/12'],
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isAdmin() ? '/admin' : '/katalog');
     })

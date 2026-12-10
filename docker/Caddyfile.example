@@ -1,0 +1,5 @@
+# Salin ke /etc/caddy/Caddyfile di VPS dan ganti domain.my.id dengan domain Anda.
+domain.my.id, www.domain.my.id {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080
+}
